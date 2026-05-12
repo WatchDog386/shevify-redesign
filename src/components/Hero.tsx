@@ -5,7 +5,7 @@ const heroSide3DImage = "/login.png";
 
 const Hero = () => {
   return (
-    <section className="relative min-h-[400px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors dark:bg-black dark:text-white flex flex-col justify-center md:min-h-[550px] md:pt-[56px] md:pb-9 lg:min-h-[700px]">
+    <section className="relative min-h-[400px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors dark:bg-black dark:text-white flex flex-col justify-center md:min-h-[550px] md:pt-[56px] md:pb-9 lg:min-h-[850px]">
       <img
         src="/video.png"
         alt=""

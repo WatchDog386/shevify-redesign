@@ -245,7 +245,7 @@ const VideoShowcasePreview = () => {
       >
         {/* BACKGROUND IMAGE */}
         <img
-          src="/pricing.png"
+          src="/contact.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"

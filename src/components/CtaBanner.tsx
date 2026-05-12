@@ -17,12 +17,18 @@ const CtaBanner = () => {
   };
 
   return (
-    <section className="jtech-geometric-bg relative hidden md:flex min-h-[200px] md:min-h-[250px] items-center justify-center overflow-hidden px-3 md:px-4 py-5 md:py-7 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="jtech-geometric-red-plane" />
-        <div className="jtech-geometric-right" />
-        <div className="jtech-geometric-glow" />
-      </div>
+    <section className="relative hidden min-h-[200px] items-center justify-center overflow-hidden px-3 py-5 sm:px-6 md:flex md:min-h-[250px] md:px-4 md:py-7 lg:px-8">
+      <img
+        src="/cta.png"
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
+        loading="lazy"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(223,225,227,0.1)_0%,rgba(223,225,227,0.06)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0.32)_100%)]"
+      />
 
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-5 md:gap-8 md:flex-row md:items-stretch">
         <div className="flex h-full w-full max-w-xl flex-1 translate-y-5 md:translate-y-7 flex-col justify-center space-y-4 md:space-y-6 text-left md:min-h-[180px] md:translate-y-10">

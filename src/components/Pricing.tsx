@@ -273,8 +273,7 @@ const Pricing = () => {
           </div>
         </div>
       </div>
-      <div className="mx-auto max-w-[1120px] mt-8">
-        {/* Keep contact form unchanged */}
+      <div className="mt-8 md:mt-10">
         <HomeContactForm />
       </div>
     </section>

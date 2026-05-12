@@ -11,7 +11,7 @@ const Footer = () => {
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 relative z-10 flex flex-col pb-6 md:pb-16">
         
         {/* Top Section - Header */}
-        <div className="hidden md:flex flex-col md:flex-row justify-between items-center pb-3 md:pb-4 gap-5 md:gap-8 text-center md:text-left">
+        <div className="flex flex-col md:flex-row justify-between items-center pb-3 md:pb-4 gap-5 md:gap-8 text-center md:text-left">
           {/* Logo */}
           <Link to="/" className="inline-flex items-center gap-3 shrink-0">
             <img
@@ -22,7 +22,7 @@ const Footer = () => {
           </Link>
 
           {/* Contact Info */}
-          <div className="hidden md:flex flex-col sm:flex-row items-center gap-8 md:gap-16">
+          <div className="flex flex-col sm:flex-row items-center gap-8 md:gap-16">
             <div className="flex items-center gap-3">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
@@ -47,7 +47,7 @@ const Footer = () => {
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-4 pt-1 text-white/80">
+          <div className="flex items-center gap-4 pt-1 text-white/80">
             <a href="#" className="hover:text-white transition-colors">
               <Instagram size={17} />
             </a>
@@ -66,10 +66,10 @@ const Footer = () => {
         <div className="w-full h-px bg-white/20 mb-4 md:mb-5"></div>
 
         {/* Columns Grid */}
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 pb-5 md:pb-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 pb-5 md:pb-6">
           
           {/* About */}
-          <div className="hidden sm:block">
+          <div>
             <h4 className="text-xl font-bold mb-4 tracking-wide">About</h4>
             <div className="flex items-start gap-1">
               <span className="text-[52px] font-black leading-[46px] mt-0.5 tracking-tighter">S</span>
@@ -113,7 +113,7 @@ const Footer = () => {
           </div>
 
           {/* Our Mission */}
-          <div className="hidden lg:block">
+          <div>
             <h4 className="text-xl font-bold mb-4 tracking-wide">Our Mission</h4>
             <div className="flex items-start gap-1">
               <span className="text-[52px] font-black leading-[46px] mt-0.5 tracking-tighter">S</span>
@@ -129,7 +129,7 @@ const Footer = () => {
 
       {/* Wave Design */}
       <svg
-        className="absolute bottom-0 left-0 hidden md:block w-full h-auto"
+        className="absolute bottom-0 left-0 w-full h-auto"
         viewBox="0 0 1440 100"
         preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -142,7 +142,7 @@ const Footer = () => {
       </svg>
 
       {/* Back to top button */}
-      <div className="absolute right-6 lg:right-12 bottom-10 z-20 hidden md:block">
+      <div className="absolute right-6 lg:right-12 bottom-10 z-20">
         <button 
           onClick={scrollToTop}
           className="w-10 h-10 bg-white rounded flex items-center justify-center border border-orange-500 hover:bg-orange-50 transition-colors shadow-lg"

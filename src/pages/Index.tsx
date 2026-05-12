@@ -37,12 +37,10 @@ const Index = () => {
           <HeroServicesBridge />
         </Reveal>
 
-        {/* Pricing - Hidden on mobile */}
-        <div className="hidden md:block">
-          <Reveal delay={0.08}>
-            <Pricing />
-          </Reveal>
-        </div>
+        {/* Pricing - Visible on all screen sizes */}
+        <Reveal delay={0.08}>
+          <Pricing />
+        </Reveal>
 
       </main>
 
