@@ -153,7 +153,7 @@ const Pricing = () => {
   return (
     <section
       id="pricing"
-      className="relative overflow-hidden py-6 md:py-10 lg:py-14 font-sans text-white transition-colors"
+      className="relative overflow-hidden pt-6 pb-0 md:pt-10 md:pb-0 lg:pt-14 lg:pb-0 font-sans text-white transition-colors"
     >
       {/* full-bleed background image */}
       <img

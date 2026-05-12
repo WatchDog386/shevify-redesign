@@ -5,6 +5,7 @@ import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
 import Pricing from "@/components/Pricing";
+import FAQ from "@/components/FAQ";
 import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/motion/Reveal";
@@ -41,6 +42,13 @@ const Index = () => {
         <Reveal delay={0.08}>
           <Pricing />
         </Reveal>
+
+        {/* FAQs - Mobile only */}
+        <div className="md:hidden">
+          <Reveal delay={0.08}>
+            <FAQ />
+          </Reveal>
+        </div>
 
       </main>
 
