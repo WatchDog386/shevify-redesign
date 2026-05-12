@@ -1,9 +1,39 @@
 import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 const heroSide3DImage = "/login.png";
+const heroTypingText = "Editing Videos for Your Business to Sell Online";
 
 const Hero = () => {
+  const [typedSubtitle, setTypedSubtitle] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const atEnd = typedSubtitle === heroTypingText;
+    const atStart = typedSubtitle.length === 0;
+
+    const speed = isDeleting ? 45 : 70;
+    const pause = atEnd && !isDeleting ? 1150 : atStart && isDeleting ? 280 : speed;
+
+    const timeoutId = window.setTimeout(() => {
+      if (!isDeleting) {
+        setTypedSubtitle(heroTypingText.slice(0, typedSubtitle.length + 1));
+        if (typedSubtitle.length + 1 >= heroTypingText.length) {
+          setIsDeleting(true);
+        }
+        return;
+      }
+
+      setTypedSubtitle(heroTypingText.slice(0, Math.max(typedSubtitle.length - 1, 0)));
+      if (typedSubtitle.length <= 1) {
+        setIsDeleting(false);
+      }
+    }, pause);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [typedSubtitle, isDeleting]);
+
   return (
     <section className="relative min-h-[400px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors dark:bg-black dark:text-white flex flex-col justify-center md:min-h-[550px] md:pt-[56px] md:pb-9 lg:min-h-[850px]">
       <img
@@ -26,7 +56,10 @@ const Hero = () => {
             <h2 className="hero-primary-font text-[#ff5444] text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
               Re-Imagine Shevify
             </h2>
-            <div className="text-sm font-medium text-white">Editing Videos for Your Business to Sell Online</div>
+            <div className="text-sm font-medium text-white min-h-[1.5rem]" aria-label={heroTypingText}>
+              {typedSubtitle}
+              <span className="ml-0.5 inline-block animate-pulse">|</span>
+            </div>
             <p className="mt-2 max-w-[36ch] text-[0.95rem] font-semibold text-white">
               We turn your raw footage into content that drives results.
             </p>
@@ -76,8 +109,12 @@ const Hero = () => {
             <span className="hero-primary-font block max-w-[16ch] text-[#ff5444] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
               Re-Imagine Shevify
             </span>
-            <span className="hero-secondary-font block max-w-[22ch] text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem]">
-              Editing Videos for Your Business to Sell Online
+            <span
+              className="hero-secondary-font block max-w-[22ch] text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem]"
+              aria-label={heroTypingText}
+            >
+              {typedSubtitle}
+              <span className="ml-0.5 inline-block animate-pulse">|</span>
             </span>
           </motion.h1>
 

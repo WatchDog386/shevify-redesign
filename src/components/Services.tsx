@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
-import { VideoIcon, YoutubeIcon, Podcast, Share2Icon, SendIcon, UsersIcon, BoxIcon, HomeIcon, ChevronDown } from "lucide-react";
+import { ChevronDown, VideoIcon, YoutubeIcon, Podcast, Share2Icon, SendIcon, UsersIcon, BoxIcon, HomeIcon } from "lucide-react";
 
 const topVisualImage = "/shevify.png";
 
@@ -125,8 +125,18 @@ const shevifyResultsCards = [
 }));
 
 const VISIBLE_RESULTS_MOBILE = 1;
-const VISIBLE_RESULTS_MD = 2;
-const VISIBLE_RESULTS_LG = 3;
+const VISIBLE_RESULTS_DESKTOP = 3;
+
+const resultCardFills = [
+  "#f59e0b",
+  "#16a34a",
+  "#7c3aed",
+  "#2563eb",
+  "#ea580c",
+  "#0f766e",
+  "#dc2626",
+  "#4f46e5",
+] as const;
 
 const sweepVariants = {
   enter: (direction: number) => ({ x: direction > 0 ? 90 : -90, opacity: 0 }),
@@ -137,16 +147,21 @@ const sweepVariants = {
 const Services = () => {
   const [activePage, setActivePage] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 768);
-  const [expandedStep, setExpandedStep] = useState<string | null>("tour-platform");
+  const [windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 768);
+  const [isMobileDescriptionOpen, setIsMobileDescriptionOpen] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  const visibleCount = windowWidth < 768 ? VISIBLE_RESULTS_MOBILE : windowWidth < 1280 ? VISIBLE_RESULTS_MD : VISIBLE_RESULTS_LG;
+  const visibleCount = windowWidth < 768 ? VISIBLE_RESULTS_MOBILE : VISIBLE_RESULTS_DESKTOP;
+  const isMobile = windowWidth < 768;
+
+  useEffect(() => {
+    setIsMobileDescriptionOpen(false);
+  }, [activePage, isMobile]);
 
   const visibleResults = useMemo(
     () =>
@@ -164,29 +179,32 @@ const Services = () => {
     }, 4200);
 
     return () => window.clearInterval(intervalId);
-  }, [visibleCount]);
+  }, []);
 
   return (
-    <section id="services" className="relative overflow-hidden bg-[#dfe1e3] pt-0 pb-14 font-sans transition-colors dark:bg-black md:pt-0 md:pb-20">
+    <section id="services" className="relative overflow-hidden bg-[#dfe1e3] pt-3 pb-14 font-sans transition-colors dark:bg-black md:pt-5 md:pb-20">
       {/* Dark mode overlay */}
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
         <div className="hidden dark:block absolute inset-0 bg-black/45" />
       </div>
       <div className="relative z-10">
         {/* Services Grid Section */}
-        <div className="flex flex-col items-center py-12 md:py-16 lg:py-20 font-sans transition-colors px-3 sm:px-6">
-          <div className="relative z-10 mx-auto flex w-full max-w-[1540px] flex-col items-center">
+        <div className="flex flex-col items-center py-12 md:py-16 lg:py-20 font-sans transition-colors">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1540px] flex-col items-center px-3 md:px-6 lg:px-10">
             {/* Section Title */}
-            <div className="mb-8 pt-2 text-center md:mb-12">
+            <div className="mb-8 max-w-[780px] pt-2 text-center md:mb-12">
               <motion.h3
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.4 }}
                 transition={{ duration: 0.36, ease: "easeOut" }}
-                className="text-lg font-normal leading-[1.12] tracking-tight text-[#11131a] dark:text-[#edf2ff] md:text-[1.6rem] lg:text-[2.1rem]"
+                className="trusted-display-font text-[1.7rem] font-semibold leading-[1.12] tracking-[-0.02em] text-[#11131a] dark:text-white md:text-[2.2rem] lg:text-[2.7rem]"
               >
                 Shevify delivers results
               </motion.h3>
+              <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-[#4a5568] dark:text-[#b9c2d3] md:text-base lg:text-[1.02rem]">
+                Each card now explains the outcome more clearly, with richer color, depth, and a more realistic preview feel.
+              </p>
             </div>
 
             {/* Cards Grid */}
@@ -210,22 +228,57 @@ const Services = () => {
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.06 }}
-                        className="flex flex-col items-center text-center"
+                        className="group h-full overflow-hidden rounded-[32px] border border-white/20 text-left shadow-[0_20px_48px_rgba(15,23,42,0.16)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
+                        style={{ background: resultCardFills[index % resultCardFills.length] }}
                       >
-                        {/* Icon */}
-                        <div className="mb-6 flex items-center justify-center">
-                          <Icon size={64} strokeWidth={1.5} className="text-[#ff6b35]" />
+                        <div className="flex min-h-[200px] flex-col items-center justify-center px-6 py-7 text-center sm:min-h-[290px] sm:px-7 sm:py-10">
+                          <div className="inline-flex h-28 w-28 items-center justify-center rounded-full border border-white/35 bg-white/20 shadow-[0_14px_28px_rgba(0,0,0,0.15)] backdrop-blur-[2px] transition-transform duration-300 group-hover:scale-105 md:h-32 md:w-32">
+                            <Icon size={56} strokeWidth={1.8} className="text-white md:size-14" />
+                          </div>
+
+                          {isMobile ? (
+                            <button
+                              type="button"
+                              onClick={() => setIsMobileDescriptionOpen((open) => !open)}
+                              className="mt-6 inline-flex w-full max-w-[360px] items-center justify-between gap-3 rounded-[18px] bg-white/16 px-5 py-4 text-left transition-colors hover:bg-white/22"
+                            >
+                              <h4 className="text-[1.05rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-white">
+                                {item.brand}
+                              </h4>
+                              <motion.span
+                                animate={{ rotate: isMobileDescriptionOpen ? 180 : 0 }}
+                                transition={{ duration: 0.2 }}
+                                className="shrink-0 text-white"
+                              >
+                                <ChevronDown size={20} />
+                              </motion.span>
+                            </button>
+                          ) : (
+                            <>
+                              <h4 className="mt-6 text-[1.05rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-white md:text-[1.18rem] lg:text-[1.28rem]">
+                                {item.brand}
+                              </h4>
+
+                              <div className="mt-4 max-w-[360px] rounded-[22px] bg-white/16 px-5 py-4 text-[0.95rem] leading-[1.65] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                                {item.result}
+                              </div>
+                            </>
+                          )}
+
+                          <AnimatePresence initial={false}>
+                            {isMobile && isMobileDescriptionOpen ? (
+                              <motion.div
+                                initial={{ height: 0, opacity: 0, y: -6 }}
+                                animate={{ height: "auto", opacity: 1, y: 0 }}
+                                exit={{ height: 0, opacity: 0, y: -6 }}
+                                transition={{ duration: 0.25, ease: "easeOut" }}
+                                className="mt-3 w-full max-w-[360px] overflow-hidden rounded-[22px] bg-white/16 px-5 py-4 text-[0.95rem] leading-[1.65] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                              >
+                                {item.result}
+                              </motion.div>
+                            ) : null}
+                          </AnimatePresence>
                         </div>
-
-                        {/* Title */}
-                        <h4 className="mb-4 text-lg font-bold leading-[1.1] tracking-tight text-[#ff6b35] md:text-xl">
-                          {item.brand}
-                        </h4>
-
-                        {/* Description */}
-                        <p className="mb-6 text-sm leading-[1.6] text-[#6a7280] dark:text-[#d1d5db] md:text-base">
-                          {item.result}
-                        </p>
                       </motion.article>
                     );
                   })}
@@ -237,14 +290,14 @@ const Services = () => {
 
         {/* Schedule Demo Section */}
         <div className="relative z-10 bg-[#dfe1e3] px-3 md:px-5 lg:px-8 py-0 transition-colors dark:bg-[#05070c]">
-          <div className="mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2 rounded-2xl md:rounded-none overflow-hidden shadow-md">
-            {/* Left Image - Hidden on mobile */}
+          <div className="mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2">
+            {/* Left Image */}
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
-              className="hidden md:block relative min-h-[120px] md:min-h-[180px] lg:min-h-[260px] overflow-hidden"
+              className="relative min-h-[120px] md:min-h-[180px] lg:min-h-[260px] overflow-hidden"
             >
               <img
                 src={topVisualImage}
@@ -267,52 +320,15 @@ const Services = () => {
                 Schedule <span className="text-[#11131a]">a demo</span>
               </h3>
 
-              <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
+              <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-5">
                 {scheduleDemoSteps.map((step) => (
-                  <div key={step.id}>
-                    {/* Mobile: Collapsible */}
-                    <button
-                      onClick={() => setExpandedStep(expandedStep === step.id ? null : step.id)}
-                      className="md:hidden w-full rounded-lg bg-white/35 px-4 py-3 text-left backdrop-blur-[1px] transition-colors hover:bg-white/45"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-sans text-sm font-bold leading-none tracking-tight text-[#11131a]">
-                          {step.titleStart}
-                          <span className={step.titleHighlightClass}>{step.titleHighlight}</span>
-                        </h4>
-                        <motion.div
-                          animate={{ rotate: expandedStep === step.id ? 180 : 0 }}
-                          transition={{ duration: 0.2 }}
-                          className="shrink-0"
-                        >
-                          <ChevronDown size={18} className="text-[#11131a]" />
-                        </motion.div>
-                      </div>
-                      
-                      <AnimatePresence>
-                        {expandedStep === step.id && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
-                            <p className="font-sans mt-2 text-xs leading-[1.4] text-[#11131a]/90">{step.description}</p>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </button>
-
-                    {/* Desktop: Static Cards */}
-                    <article className="hidden md:block h-full rounded-none bg-white/35 px-4 py-4 text-left backdrop-blur-[1px]">
-                      <h4 className="font-sans text-base font-bold leading-none tracking-tight text-[#11131a] md:text-lg">
-                        {step.titleStart}
-                        <span className={step.titleHighlightClass}>{step.titleHighlight}</span>
-                      </h4>
-                      <p className="font-sans mt-2 text-sm leading-[1.55] text-[#11131a]/90 md:text-base">{step.description}</p>
-                    </article>
-                  </div>
+                  <article key={step.id} className="h-full rounded-[10px] bg-white/35 px-4 py-4 text-left backdrop-blur-[1px]">
+                    <h4 className="font-sans text-base font-bold leading-none tracking-tight text-[#11131a] md:text-lg">
+                      {step.titleStart}
+                      <span className={step.titleHighlightClass}>{step.titleHighlight}</span>
+                    </h4>
+                    <p className="font-sans mt-2 text-sm leading-[1.55] text-[#11131a]/90 md:text-base">{step.description}</p>
+                  </article>
                 ))}
               </div>
 
