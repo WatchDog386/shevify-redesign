@@ -1,0 +1,13 @@
+{
+  "videos": {
+    "kandle-01": "https://your-cloudinary-url/01-CoinDCX-Kandle-Partnership-Campaign.mp4",
+    "kandle-02": "https://your-cloudinary-url/02-Kandle-Life-of-Kandler.mp4",
+    "kandle-03": "https://your-cloudinary-url/03-Kandle-Google-Ad-Campaign.mp4",
+    "kandle-04": "https://your-cloudinary-url/04-Kandle-UFC-Ad-Campaign.mp4",
+    "kandle-05": "https://your-cloudinary-url/05-Kandle-Mega-League-Giveaway-Campaign.mp4",
+    "kandle-06": "https://your-cloudinary-url/06-Kandle-Teaser-Campaign.mp4",
+    "kandle-07": "https://your-cloudinary-url/07-Kandle-Launch-Video.mp4",
+    "kandle-08": "https://your-cloudinary-url/08-Kandle-Project-Update.mp4"
+  },
+  "instructions": "Replace 'your-cloudinary-url' with your actual Cloudinary base URL from your account"
+}

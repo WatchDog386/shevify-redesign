@@ -1,0 +1,62 @@
+import Navbar from "@/components/Navbar";
+import Hero from "@/components/Hero";
+import HeroServicesBridge from "@/components/HeroServicesBridge";
+import Services from "@/components/Services";
+import HowItWorks from "@/components/HowItWorks";
+import VideoShowcasePreview from "@/components/VideoShowcasePreview";
+import Pricing from "@/components/Pricing";
+import CtaBanner from "@/components/CtaBanner";
+import Footer from "@/components/Footer";
+import { Reveal } from "@/components/motion/Reveal";
+
+const Index = () => {
+  return (
+    <div className="min-h-screen bg-transparent dark:bg-[#05070c]">
+      <Navbar overlayOnHero />
+      <main>
+        {/* Hero - Page load animation */}
+        <Hero />
+
+        {/* Our Services */}
+        <Reveal delay={0.08}>
+          <Services />
+        </Reveal>
+
+        {/* How It Works */}
+        <Reveal delay={0.08}>
+          <HowItWorks />
+        </Reveal>
+
+        {/* Portfolio Preview */}
+        <Reveal delay={0.08}>
+          <VideoShowcasePreview />
+        </Reveal>
+
+        {/* Trusted by Global Brands */}
+        <Reveal delay={0.08}>
+          <HeroServicesBridge />
+        </Reveal>
+
+        {/* Pricing - Hidden on mobile */}
+        <div className="hidden md:block">
+          <Reveal delay={0.08}>
+            <Pricing />
+          </Reveal>
+        </div>
+
+      </main>
+
+      {/* CTA Banner */}
+      <Reveal delay={0.08}>
+        <CtaBanner />
+      </Reveal>
+
+      {/* Footer - Scroll reveal */}
+      <Reveal delay={0.02}>
+        <Footer />
+      </Reveal>
+    </div>
+  );
+};
+
+export default Index;
