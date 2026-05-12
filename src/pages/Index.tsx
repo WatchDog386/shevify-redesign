@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import WhyShevify from "@/components/WhyShevify";
 import HeroServicesBridge from "@/components/HeroServicesBridge";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
@@ -18,6 +19,11 @@ const Index = () => {
         {/* Hero - Page load animation */}
         <Hero />
 
+        {/* Why Section */}
+        <Reveal delay={0.08}>
+          <WhyShevify />
+        </Reveal>
+
         {/* Our Services */}
         <Reveal delay={0.08}>
           <Services />
@@ -33,11 +39,6 @@ const Index = () => {
           <VideoShowcasePreview />
         </Reveal>
 
-        {/* Trusted by Global Brands */}
-        <Reveal delay={0.08}>
-          <HeroServicesBridge />
-        </Reveal>
-
         {/* Pricing - Visible on all screen sizes */}
         <Reveal delay={0.08}>
           <Pricing />
@@ -51,6 +52,11 @@ const Index = () => {
         </div>
 
       </main>
+
+      {/* Trusted by Global Brands */}
+      <Reveal delay={0.08}>
+        <HeroServicesBridge />
+      </Reveal>
 
       {/* CTA Banner */}
       <Reveal delay={0.08}>

@@ -13,11 +13,12 @@ const Footer = () => {
         {/* Top Section - Header */}
         <div className="flex flex-col md:flex-row justify-between items-center pb-3 md:pb-4 gap-5 md:gap-8 text-center md:text-left">
           {/* Logo */}
-          <Link to="/" className="inline-flex items-center gap-3 shrink-0">
+          <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 relative">
+            <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.6)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.15)_0%,transparent_70%)] rounded-lg" />
             <img
-              src="/logo.png"
+              src="/favicon.png"
               alt="Shevify logo"
-              className="h-9 w-auto shrink-0 object-contain"
+              className="h-48 w-auto shrink-0 object-contain sm:h-60 md:h-72 lg:h-84 relative z-10"
             />
           </Link>
 
@@ -103,14 +104,7 @@ const Footer = () => {
             </div>
           </div>
 
-          {/* Get Started */}
-          <div className="justify-self-end text-right">
-            <h4 className="text-lg md:text-xl font-bold mb-3 md:mb-4 tracking-wide">Get Started</h4>
-            <div className="flex flex-col gap-2.5 text-[13px] font-medium items-end">
-              <Link to="/login" className="hover:text-white/80 transition-colors">Sign In</Link>
-              <Link to="/contact" className="hover:text-white/80 transition-colors">Contact</Link>
-            </div>
-          </div>
+          {/* (Get Started section removed) */}
 
           {/* Our Mission */}
           <div>

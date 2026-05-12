@@ -3,6 +3,7 @@ import { ChevronDown, CircleDollarSign, Menu, UserRound, X } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useTheme } from "next-themes";
+import { heroSubtitleClassName } from "@/components/Hero";
 
 const navLinks = [
   { label: "Our Services", href: "/" },
@@ -40,8 +41,9 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
           className={
             overlayOnHero
               ? "relative overflow-hidden bg-transparent"
-              : "relative overflow-hidden bg-[#dfe1e3] dark:bg-[#05070c]"
+              : "relative overflow-hidden bg-[#dfe1e3]"
           }
+          style={{ backgroundColor: overlayOnHero ? undefined : "#dfe1e3" }}
         >
           <div className="relative z-10 mx-auto w-full max-w-[1540px] px-5 md:px-10 xl:px-14">
 
@@ -61,10 +63,10 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     <Link
                       key={link.label}
                       to={link.href}
-                      className={`moveco-link-underline header-support-font inline-flex items-center text-[0.95rem] leading-none font-bold tracking-[0.005em] transition-colors ${
+                      className={`${heroSubtitleClassName} moveco-link-underline inline-flex items-center transition-colors ${
                         overlayOnHero
                           ? "text-[#f1f4fb] hover:text-white"
-                          : "text-[#1f2a3b] hover:text-[#0a0f1b] dark:text-[#f1f4fb] dark:hover:text-white"
+                          : "text-[#1f2a3b] hover:text-[#0a0f1b]"
                       }`}
                     >
                       {link.label}
@@ -81,7 +83,7 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                   className={`inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[0.85rem] font-bold transition-colors ${
                     overlayOnHero
                       ? "text-[#d7dfec] hover:text-white"
-                      : "text-[#5d6777] hover:text-[#202a39] dark:text-[#8f96a3] dark:hover:text-[#c8cfde]"
+                      : "text-[#5d6777] hover:text-[#202a39]"
                   }`}
                   aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
                 >
@@ -99,12 +101,12 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     />
                   </span>
                 </button>
-                <a
-                  href="https://www.shevify.com/login/"
-                  className="moveco-lift-hover header-display-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5 dark:border dark:border-[#fc6558] dark:bg-[#ef443b] dark:hover:bg-[#db3d35]"
+                <Link
+                  to="/login"
+                  className="moveco-lift-hover header-display-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5"
                 >
                   Login
-                </a>
+                </Link>
               </div>
 
               <button
@@ -131,21 +133,13 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
               animate={{ x: 0, opacity: 1 }}
               exit={{ x: 320, opacity: 0 }}
               transition={{ duration: 0.24, ease: "easeOut" }}
-              className={`fixed right-0 top-0 z-50 w-[82vw] max-w-[340px] overflow-y-auto rounded-l-2xl border-l border-y px-6 pt-6 pb-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md ${
-                isDarkMode
-                  ? "border-[#ffffff2a] bg-[linear-gradient(145deg,#080d1a_0%,#050a14_100%)]"
-                  : "border-gray-200 bg-white"
-              }`}
+              className="fixed right-0 top-0 z-50 w-[82vw] max-w-[340px] overflow-y-auto rounded-l-2xl border-l border-y px-6 pt-6 pb-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)] backdrop-blur-md border-gray-200 bg-white"
             >
               <div className="flex justify-end">
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className={`inline-flex h-10 w-10 items-center justify-center rounded-full border ${
-                    isDarkMode
-                      ? "border-[#ffffff2a] bg-white/5 text-white"
-                      : "border-gray-200 bg-gray-50 text-[#1f2a3b]"
-                  }`}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-[#1f2a3b]"
                   aria-label="Close menu"
                 >
                   <X size={18} />
@@ -158,59 +152,24 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     key={link.label}
                     to={link.href}
                     onClick={() => setIsOpen(false)}
-                    className={`moveco-link-underline header-support-font text-[1rem] font-bold transition-colors ${
-                      isDarkMode
-                        ? "text-[#f1f4fb] hover:text-white"
-                        : "text-black hover:text-gray-700"
-                    }`}
+                    className={`moveco-link-underline header-support-font text-[1rem] font-bold transition-colors text-black hover:text-gray-700`}
                   >
                     {link.label}
                   </Link>
                 ))}
               </div>
 
-              <div
-                className={`mt-8 flex items-center justify-between rounded-2xl border px-4 py-3 text-[0.95rem] font-bold transition-colors ${
-                  isDarkMode
-                    ? "border-[#ffffff2a] bg-white/5 text-white"
-                    : "border-gray-200 bg-gray-50 text-[#1f2a3b]"
-                }`}
-              >
-                <span>{isDarkMode ? "Dark Mode" : "Light Mode"}</span>
-                <button
-                  type="button"
-                  onClick={handleThemeToggle}
-                  disabled={!isThemeReady}
-                  className={`inline-flex items-center gap-2.5 rounded-full px-2 py-1 transition-colors ${
-                    isDarkMode
-                      ? "text-[#d7dfec] hover:text-white"
-                      : "text-[#5d6777] hover:text-[#202a39] dark:text-[#8f96a3] dark:hover:text-[#c8cfde]"
-                  }`}
-                  aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-                >
-                  <span
-                    className={`relative inline-flex h-[24px] w-[46px] items-center rounded-full border border-[#787f89] transition-colors ${
-                      isDarkMode
-                        ? "bg-[linear-gradient(180deg,#666e79_0%,#4f5763_100%)]"
-                        : "bg-[linear-gradient(180deg,#59606a_0%,#474d55_100%)]"
-                    }`}
-                  >
-                    <span
-                      className={`h-[18px] w-[18px] rounded-full border border-white/70 bg-[#eceef2] shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-transform ${
-                        isDarkMode ? "translate-x-[24px]" : "translate-x-[2px]"
-                      }`}
-                    />
-                  </span>
-                </button>
-              </div>
+              
+
+              
 
               <div className="mt-8 grid grid-cols-1 gap-3">
-                <a
-                  href="https://www.shevify.com/login/"
-                  className="moveco-lift-hover header-support-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5 dark:border dark:border-[#fc6558] dark:bg-[#ef443b] dark:hover:bg-[#db3d35]"
+                <Link
+                  to="/login"
+                  className="moveco-lift-hover header-support-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5"
                 >
                   Login
-                </a>
+                </Link>
               </div>
             </motion.div>
           </>

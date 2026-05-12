@@ -265,11 +265,11 @@ const VideoShowcasePreview = () => {
             className="mb-6 md:mb-8 lg:mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
           >
             <div className="max-w-[760px]">
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#0f0f0f] dark:text-white flex items-center gap-2">
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
                 Shorts
               </h2>
 
-              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              <p className="mt-2 text-sm text-white/90">
                 Explore a curated slice of real campaigns.
               </p>
 
@@ -328,11 +328,11 @@ const VideoShowcasePreview = () => {
                 </div>
 
                 <div className="flex items-start justify-between px-1">
-                  <h3 className="text-[15px] font-medium leading-tight text-[#0f0f0f] dark:text-white line-clamp-2">
+                  <h3 className="text-[15px] font-medium leading-tight text-white line-clamp-2">
                     {video.title}
                   </h3>
 
-                  <button className="text-gray-900 dark:text-white opacity-0 group-hover:opacity-100 transition-opacity p-1 -mr-1 -mt-1 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full">
+                  <button className="text-white opacity-0 group-hover:opacity-100 transition-opacity p-1 -mr-1 -mt-1 hover:bg-white/10 rounded-full">
                     <MoreVertical size={18} strokeWidth={2} />
                   </button>
                 </div>
@@ -420,34 +420,33 @@ const VideoShowcasePreview = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="hidden sm:flex flex-col sm:flex-row gap-4 md:gap-6 w-full"
+            className="hidden sm:flex w-full justify-center"
           >
-            {socialLinks.map((social) => (
-              <a
-                key={social.id}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative flex flex-1 items-center justify-between rounded-[24px] border border-black/5 bg-white px-6 md:px-8 py-5 md:py-6 transition-all duration-300 hover:-translate-y-1 hover:border-black/10 hover:shadow-xl"
-              >
-                <div className="relative flex items-center gap-5 flex-1">
-                  <div className="transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                    {social.icon}
+            <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-3 rounded-[28px] border border-black/10 bg-white px-4 py-4 shadow-[0_10px_28px_rgba(2,6,23,0.12)] backdrop-blur-md md:px-6 md:py-5">
+              {socialLinks.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-1 items-center justify-center transition-transform duration-300 hover:scale-[1.02]"
+                >
+                  <div className="flex items-center gap-3 rounded-full px-4 py-2.5">
+                    <div className="transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
+                      {social.icon}
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-base md:text-lg font-bold text-[#0f0f0f] leading-tight">
+                        {social.name}
+                      </span>
+                      <span className="text-sm text-gray-500 font-medium">
+                        {social.handle}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-base md:text-lg font-bold text-[#0f0f0f] leading-tight">
-                      {social.name}
-                    </span>
-                    <span className="text-sm text-gray-500 font-medium">
-                      {social.handle}
-                    </span>
-                  </div>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 transition-colors duration-300 group-hover:bg-[#0f0f0f] group-hover:text-white">
-                  <ArrowRight size={18} className="text-gray-600 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-white" />
-                </div>
-              </a>
-            ))}
+                </a>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>

@@ -273,7 +273,7 @@ const Pricing = () => {
           </div>
         </div>
       </div>
-      <div className="mt-8 md:mt-10">
+      <div className="mt-4 md:mt-6 lg:mt-8">
         <HomeContactForm />
       </div>
     </section>

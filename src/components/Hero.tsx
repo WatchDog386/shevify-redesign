@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 const heroSide3DImage = "/login.png";
 const heroTypingText = "Editing Videos for Your Business to Sell Online";
+export const heroSubtitleClassName =
+  "hero-secondary-font mt-2 max-w-[20ch] text-[0.97rem] font-semibold tracking-[-0.01em] text-white sm:max-w-[24ch] sm:text-[1.02rem] md:max-w-[90%] lg:max-w-[90%]";
 
 const Hero = () => {
   const [typedSubtitle, setTypedSubtitle] = useState("");
@@ -35,7 +37,7 @@ const Hero = () => {
   }, [typedSubtitle, isDeleting]);
 
   return (
-    <section className="relative min-h-[400px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors dark:bg-black dark:text-white flex flex-col justify-center md:min-h-[550px] md:pt-[56px] md:pb-9 lg:min-h-[850px]">
+    <section className="relative min-h-[400px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[550px] md:pt-[56px] md:pb-9 lg:min-h-[850px]">
       <img
         src="/video.png"
         alt=""
@@ -47,11 +49,11 @@ const Hero = () => {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 z-0 bg-[linear-gradient(180deg,rgba(223,225,227,0.05)_0%,rgba(223,225,227,0.03)_34%,rgba(223,225,227,0.08)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.22)_0%,rgba(0,0,0,0.18)_40%,rgba(0,0,0,0.3)_100%)]"
+        className="absolute inset-0 z-0 bg-[linear-gradient(180deg,rgba(223,225,227,0.05)_0%,rgba(223,225,227,0.03)_34%,rgba(223,225,227,0.08)_100%)]"
       />
       {/* Mobile Card (redesigned) - visible only on small screens */}
       <div className="relative z-10 mx-auto w-full max-w-[820px] px-4 mt-6 md:hidden">
-        <div className="mx-auto w-full rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-[0_8px_28px_rgba(2,6,23,0.08)] dark:border-white/10 dark:bg-black/55 dark:shadow-[0_8px_28px_rgba(0,0,0,0.35)]">
+        <div className="mx-auto w-full rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-[0_8px_28px_rgba(2,6,23,0.08)]">
           <div className="flex flex-col items-center text-center gap-3">
             <h2 className="hero-primary-font text-[#ff5444] text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
               Re-Imagine Shevify
@@ -122,7 +124,7 @@ const Hero = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.6, ease: "easeOut" }}
-            className="hero-secondary-font mt-2 max-w-[20ch] text-[0.97rem] font-semibold tracking-[-0.01em] text-white sm:max-w-[24ch] sm:text-[1.02rem] md:max-w-[90%] lg:max-w-[90%]"
+            className={heroSubtitleClassName}
           >
             We turn your raw footage into content that drives results.
           </motion.p>
@@ -135,13 +137,13 @@ const Hero = () => {
           >
             <a
               href="#pricing"
-              className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[126px] dark:border dark:border-[#fc6558] dark:bg-[#ef443b] dark:hover:bg-[#d93b33]"
+              className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[126px]"
             >
               Get Started
             </a>
             <Link
               to="/contact"
-              className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[154px] dark:border dark:border-[#ef443b] dark:bg-transparent dark:text-[#f4f6fb] dark:hover:bg-[#ef443b]/12"
+              className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[154px]"
             >
               Schedule A Demo
             </Link>

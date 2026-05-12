@@ -18,9 +18,8 @@
         try {
           var key = 'theme';
           var stored = localStorage.getItem(key);
-          if (!stored) {
-            document.documentElement.classList.add('dark');
-          } else if (stored === 'dark') {
+          // Default to light mode when no preference is stored
+          if (stored === 'dark') {
             document.documentElement.classList.add('dark');
           } else {
             document.documentElement.classList.remove('dark');

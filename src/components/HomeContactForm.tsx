@@ -31,7 +31,7 @@ const HomeContactForm = () => {
     "h-11 w-full rounded-lg border border-[#2f2f2f] bg-[#222227] px-4 text-[13px] font-medium text-[#f4f5f6] placeholder:text-[#8f8f8f] outline-none transition-colors focus:border-[#c9a24a]";
 
   return (
-    <section className="relative overflow-hidden px-4 pt-16 pb-0 sm:px-6 sm:pt-16 sm:pb-0 md:pt-20 md:pb-0 lg:px-10 lg:pt-24 lg:pb-0 xl:px-12">
+    <section className="relative overflow-hidden px-4 pt-16 pb-16 sm:px-6 sm:pt-16 sm:pb-16 md:pt-20 md:pb-20 lg:px-10 lg:pt-24 lg:pb-24 xl:px-12 xl:pb-28">
       <img
         src="/contact.png"
         alt=""

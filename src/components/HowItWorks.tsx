@@ -101,7 +101,7 @@ const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="trusted-display-font relative overflow-hidden bg-[#dfe1e3] py-3 md:py-5 lg:py-6 transition-colors dark:bg-black"
+      className="trusted-display-font relative overflow-hidden bg-[#dfe1e3] py-10 md:py-14 lg:py-16 transition-colors dark:bg-black"
     >
       {/* Hero-style dark overlay for dark mode */}
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
@@ -116,15 +116,10 @@ const HowItWorks = () => {
           transition={{ duration: 0.35, ease: "easeOut" }}
           className="mb-3 flex justify-center md:mb-4 lg:mb-5"
         >
-          <a
-            href="https://www.postpidia.com/how-it-works/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/10 px-6 py-3 text-lg font-extrabold leading-[1.03] tracking-tight text-[#11131a] backdrop-blur-md shadow-[0_8px_24px_rgba(2,6,23,0.12)] transition-colors duration-200 hover:bg-white/15 dark:bg-black/50 dark:text-white dark:hover:bg-black/60 md:text-xl lg:text-2xl"
-          >
+          <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/10 px-6 py-3 text-lg font-extrabold leading-[1.03] tracking-tight text-[#11131a] backdrop-blur-md shadow-[0_8px_24px_rgba(2,6,23,0.12)] transition-colors duration-200 dark:bg-black/50 dark:text-white md:text-xl lg:text-2xl">
             <span>See How&nbsp;</span>
             <span className="text-[#6d28d9]">It Works</span>
-          </a>
+          </span>
         </motion.h2>
       </div>
 
