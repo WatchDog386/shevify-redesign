@@ -89,7 +89,7 @@ const Footer = () => {
           <div>
             <h4 className="text-base md:text-lg font-bold mb-6 tracking-wide">Get Started</h4>
             <div className="flex flex-col gap-3 md:gap-4 text-xs md:text-sm font-medium">
-              <Link to="/login" className="hover:text-white/80 transition-colors">Sign In</Link>
+              <Link to="/login?redirect=signin" className="hover:text-white/80 transition-colors">Sign In</Link>
               <Link to="/contact" className="hover:text-white/80 transition-colors">Contact</Link>
             </div>
           </div>

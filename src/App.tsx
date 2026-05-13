@@ -16,6 +16,7 @@ import ContactPage from "./pages/Contact";
 import WhyPage from "./pages/Why";
 import VideoShowcasePage from "./pages/VideoShowcase";
 import LoginPage from "./pages/Login";
+import SignUpPage from "./pages/SignUp";
 import ClientDashboard from "./pages/dashboard/ClientDashboard";
 import ClientMessagesPage from "./pages/dashboard/client/ClientMessagesPage";
 import ClientFeedbackPage from "./pages/dashboard/client/ClientFeedbackPage";
@@ -31,7 +32,7 @@ import EditorAssignmentsPage from "./pages/dashboard/editor/EditorAssignmentsPag
 import EditorMessagesPage from "./pages/dashboard/editor/EditorMessagesPage";
 import EditorFeedbackPage from "./pages/dashboard/editor/EditorFeedbackPage";
 import NotFound from "./pages/NotFound";
-import PageTransition from "./components/PageTransition";
+
 import YoutubeAdModal from "./components/YoutubeAdModal";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AuthProvider } from "@/context/AuthContext";
@@ -124,15 +125,16 @@ const AnimatedRoutes = () => {
     <>
       <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<PageTransition><Index /></PageTransition>} />
-        <Route path="/services" element={<PageTransition><ServicesPage /></PageTransition>} />
-        <Route path="/how-it-works" element={<PageTransition><HowItWorksPage /></PageTransition>} />
-        <Route path="/pricing" element={<PageTransition><PricingPage /></PageTransition>} />
-        <Route path="/portfolio" element={<PageTransition><VideoShowcasePage /></PageTransition>} />
-        <Route path="/success-stories" element={<PageTransition><WhyPage /></PageTransition>} />
-        <Route path="/faq" element={<PageTransition><FAQPage /></PageTransition>} />
-        <Route path="/contact" element={<PageTransition><ContactPage /></PageTransition>} />
+        <Route path="/" element={<Index />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/how-it-works" element={<HowItWorksPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
+        <Route path="/portfolio" element={<VideoShowcasePage />} />
+        <Route path="/success-stories" element={<WhyPage />} />
+        <Route path="/faq" element={<FAQPage />} />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
         <Route
           path="/dashboard/client"
           element={
@@ -317,7 +319,7 @@ const AnimatedRoutes = () => {
             </ProtectedRoute>
           }
         />
-        <Route path="*" element={<PageTransition><NotFound /></PageTransition>} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
     </>

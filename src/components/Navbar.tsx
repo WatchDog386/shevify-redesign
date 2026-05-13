@@ -46,7 +46,7 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     <Link
                       key={link.label}
                       to={link.href}
-className={`hero-primary-font moveco-link-underline inline-flex items-center transition-colors ${
+className={`trusted-display-font moveco-link-underline inline-flex items-center transition-colors text-[1.05rem] md:text-[1.15rem] font-semibold leading-[1.1] tracking-[-0.02em] ${
                         overlayOnHero
                           ? "text-[#f1f4fb] hover:text-white"
                           : "text-[#1f2a3b] hover:text-[#0a0f1b]"
@@ -60,7 +60,7 @@ className={`hero-primary-font moveco-link-underline inline-flex items-center tra
 
               <div className="hidden items-center gap-3 lg:flex">
                 <Link
-                  to="/login"
+                  to="/login?redirect=signin"
                   className="moveco-lift-hover header-display-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5"
                 >
                   Login
@@ -123,7 +123,7 @@ className={`hero-primary-font moveco-link-underline inline-flex items-center tra
 
               <div className="mt-8 grid grid-cols-1 gap-3">
                 <Link
-                  to="/login"
+                  to="/login?redirect=signin"
                   className="moveco-lift-hover header-support-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5"
                 >
                   Login

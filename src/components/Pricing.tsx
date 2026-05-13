@@ -143,7 +143,7 @@ const Pricing = () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     toast({ title: "Redirecting", description: `Please log in to continue with the ${selectedPlan.name} plan.` });
-    navigate("/login");
+    navigate("/signup");
   };
 
   const handlePlanChange = (planId: PricingPlan["id"]) => {

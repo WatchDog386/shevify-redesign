@@ -1,0 +1,256 @@
+import { FormEvent, useEffect, useState } from "react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+
+const SignUpPage = () => {
+  const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedbackTone, setFeedbackTone] = useState<"success" | "error" | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [formMessage, setFormMessage] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [showNotice, setShowNotice] = useState(true);
+
+  useEffect(() => {
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  }, []);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setFormError(null);
+    setFormMessage(null);
+    setFeedbackTone(null);
+
+    // Validation
+    if (!fullName.trim()) {
+      setIsSubmitting(false);
+      setFeedbackTone("error");
+      setFormError("Please enter your full name.");
+      return;
+    }
+
+    if (!email.trim()) {
+      setIsSubmitting(false);
+      setFeedbackTone("error");
+      setFormError("Please enter your email address.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setIsSubmitting(false);
+      setFeedbackTone("error");
+      setFormError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setIsSubmitting(false);
+      setFeedbackTone("error");
+      setFormError("Passwords do not match.");
+      return;
+    }
+
+    // Sign up is not enabled
+    setIsSubmitting(false);
+    setFeedbackTone("error");
+    setFormError("Sign up is not enabled on this page. Please contact support to create an account.");
+  };
+
+  return (
+    <section
+      className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-[#24324a] sm:px-6 lg:px-8"
+      style={{ backgroundImage: "url('/video.png')" }}
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.58)_0%,rgba(255,255,255,0.35)_45%,rgba(255,255,255,0.52)_100%)] backdrop-blur-[1px]" />
+      
+      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-[1100px] items-center justify-center">
+        <div className="relative z-10 w-full max-w-[920px] overflow-hidden rounded-3xl sm:rounded-2xl md:rounded-xl border border-black/50 bg-[linear-gradient(90deg,#24262c_0%,#2a2c31_55%,#24262c_100%)] shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
+          <div className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
+            <div className="flex flex-col items-start gap-1 sm:gap-2">
+              <h1 className="text-[1.65rem] font-black leading-none sm:text-[2.1rem] md:text-[2.65rem] bg-gradient-to-r from-[#7E3AF2] to-[#6D28D9] bg-clip-text text-transparent">
+                Create Account
+              </h1>
+              <p className="text-[0.85rem] text-white/70 sm:text-[1.05rem] md:text-[1.15rem]">
+                join our community
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
+            <div className="mx-auto grid max-w-[640px] gap-4 sm:gap-5 md:gap-6">
+              <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
+                <label htmlFor="fullName" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
+                  Full Name:
+                </label>
+                <input
+                  id="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(event) => setFullName(event.target.value)}
+                  required
+                  className="h-12 w-full rounded-full border border-white/10 bg-[#1b1d22] px-4 text-[0.95rem] text-white outline-none placeholder:text-white/35 focus:border-[#7E3AF2]"
+                  placeholder="John Doe"
+                />
+              </div>
+
+              <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
+                <label htmlFor="email" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
+                  Email:
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  className="h-12 w-full rounded-full border border-white/10 bg-[#1b1d22] px-4 text-[0.95rem] text-white outline-none placeholder:text-white/35 focus:border-[#7E3AF2]"
+                  placeholder="your@email.com"
+                />
+              </div>
+
+              <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
+                <label htmlFor="password" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
+                  Password:
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    required
+                    className="h-12 w-full rounded-full border border-white/10 bg-[#1b1d22] px-4 pr-12 text-[0.95rem] text-white outline-none placeholder:text-white/35 focus:border-[#7E3AF2]"
+                    placeholder="Min. 8 characters"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((current) => !current)}
+                    className="absolute inset-y-0 right-3 inline-flex items-center text-white/55"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
+                <label htmlFor="confirmPassword" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
+                  Confirm:
+                </label>
+                <div className="relative">
+                  <input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                    required
+                    className="h-12 w-full rounded-full border border-white/10 bg-[#1b1d22] px-4 pr-12 text-[0.95rem] text-white outline-none placeholder:text-white/35 focus:border-[#7E3AF2]"
+                    placeholder="Confirm password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((current) => !current)}
+                    className="absolute inset-y-0 right-3 inline-flex items-center text-white/55"
+                    aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  >
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="hidden sm:flex flex-col gap-2 sm:gap-3 md:gap-4">
+                <div className="flex justify-center">
+                  <label className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#eef2f6] px-3 py-1.5 sm:px-4 sm:py-2 text-[0.8rem] sm:text-[0.9rem] text-[#536173] shadow-[0_4px_10px_rgba(0,0,0,0.18)]">
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4 accent-[#7E3AF2]"
+                      required
+                    />
+                    I agree to the Terms of Service
+                  </label>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="mx-auto inline-flex w-full sm:w-auto sm:min-w-[210px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 py-2.5 sm:px-8 sm:py-3 text-[0.9rem] sm:text-[1rem] font-bold text-white shadow-[0_10px_24px_rgba(126,58,242,0.28)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70 disabled:bg-[#7E3AF2]/50"
+              >
+                {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
+              </button>
+
+              {formError && (
+                <div className="mx-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/10 bg-[#1b1d22] px-5 py-3 text-white/80">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 text-[#7E3AF2]" />
+                    <span className="text-[0.98rem]">{formError}</span>
+                  </div>
+                  <button type="button" onClick={() => setFormError(null)} className="text-lg leading-none text-white/50">
+                    ×
+                  </button>
+                </div>
+              )}
+
+              {formMessage && (
+                <div className="mx-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/10 bg-[#1b1d22] px-5 py-3 text-white/80">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#18c930]" />
+                    <span className="text-[0.98rem]">{formMessage}</span>
+                  </div>
+                  <button type="button" onClick={() => setFormMessage(null)} className="text-lg leading-none text-white/50">
+                    ×
+                  </button>
+                </div>
+              )}
+
+              {showNotice && (
+                <div className="relative mx-auto w-full rounded-full border border-white/10 bg-[#1b1d22] px-6 py-3 text-center text-white/75">
+                  <span className="text-[0.98rem]">Create an account to get started</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowNotice(false)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[0.9rem] font-bold text-white/50"
+                    aria-label="Dismiss notice"
+                  >
+                    ×
+                  </button>
+                </div>
+              )}
+
+              <div className="pt-2 text-center">
+                <p className="text-[0.85rem] sm:text-[0.95rem] text-white/70">
+                  Already have an account?{" "}
+                  <Link
+                    to="/login"
+                    className="font-semibold text-[#7E3AF2] hover:text-[#9d75f7]"
+
+                  >
+                    Sign in
+                  </Link>
+                </p>
+              </div>
+
+              <div className="pt-2 text-center">
+                <Link
+                  to="/"
+                  className="inline-flex w-full sm:w-auto justify-center text-[0.85rem] sm:text-[0.9rem] font-medium text-white/60 hover:text-white transition-colors"
+                >
+                  ← Back to Home
+                </Link>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default SignUpPage;
