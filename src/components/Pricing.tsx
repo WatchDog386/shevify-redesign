@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import HomeContactForm from "@/components/HomeContactForm";
 import { useToast } from "@/hooks/use-toast";
 
@@ -128,6 +129,7 @@ const Pricing = () => {
   const [isFeatureListExpanded, setIsFeatureListExpanded] = useState(false);
 
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   const selectedPlan = useMemo(() => {
     return plans.find((plan) => plan.id === selectedPlanId) ?? plans[0];
@@ -140,9 +142,8 @@ const Pricing = () => {
   const handleSubscribe = () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    toast({ title: "Redirecting", description: `You're being sent to checkout for the ${selectedPlan.name} plan.` });
-    const checkoutLevel = planCheckoutLevels[selectedPlan.id];
-    window.location.href = `https://www.shevify.com/membership-checkout/?level=${checkoutLevel}`;
+    toast({ title: "Redirecting", description: `Please log in to continue with the ${selectedPlan.name} plan.` });
+    navigate("/login");
   };
 
   const handlePlanChange = (planId: PricingPlan["id"]) => {

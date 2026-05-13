@@ -1,9 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ChevronDown, CircleDollarSign, Menu, UserRound, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useTheme } from "next-themes";
-import { heroSubtitleClassName } from "@/components/Hero";
 
 const navLinks = [
   { label: "Our Services", href: "/" },
@@ -18,21 +16,6 @@ type NavbarProps = {
 
 const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isThemeReady, setIsThemeReady] = useState(false);
-  const { resolvedTheme, setTheme } = useTheme();
-
-  useEffect(() => {
-    setIsThemeReady(true);
-  }, []);
-
-  const isDarkMode = isThemeReady && resolvedTheme === "dark";
-
-  const handleThemeToggle = () => {
-    if (!isThemeReady) {
-      return;
-    }
-    setTheme(isDarkMode ? "light" : "dark");
-  };
 
   return (
     <>
@@ -50,7 +33,7 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
             <div className="flex h-[50px] items-center justify-between">
               <div className="flex items-center gap-4 xl:gap-8">
                 <Link to="/" className="inline-flex items-center gap-2.5 shrink-0 relative">
-                  <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.6)_0%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(255,255,255,0.15)_0%,transparent_70%)] rounded-lg" />
+                  <div className="absolute inset-0 bg-[radial-gradient(circle,rgba(255,255,255,0.6)_0%,transparent_70%)] rounded-lg" />
                   <img
                     src="/favicon.png"
                     alt="Shevify logo"
@@ -63,7 +46,7 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     <Link
                       key={link.label}
                       to={link.href}
-                      className={`${heroSubtitleClassName} moveco-link-underline inline-flex items-center transition-colors ${
+className={`hero-primary-font moveco-link-underline inline-flex items-center transition-colors ${
                         overlayOnHero
                           ? "text-[#f1f4fb] hover:text-white"
                           : "text-[#1f2a3b] hover:text-[#0a0f1b]"
@@ -76,31 +59,6 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
               </div>
 
               <div className="hidden items-center gap-3 lg:flex">
-                <button
-                  type="button"
-                  onClick={handleThemeToggle}
-                  disabled={!isThemeReady}
-                  className={`inline-flex items-center gap-2.5 rounded-full px-2 py-1 text-[0.85rem] font-bold transition-colors ${
-                    overlayOnHero
-                      ? "text-[#d7dfec] hover:text-white"
-                      : "text-[#5d6777] hover:text-[#202a39]"
-                  }`}
-                  aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"}
-                >
-                  <span
-                    className={`relative inline-flex h-[24px] w-[46px] items-center rounded-full border border-[#787f89] transition-colors ${
-                      isDarkMode
-                        ? "bg-[linear-gradient(180deg,#666e79_0%,#4f5763_100%)]"
-                        : "bg-[linear-gradient(180deg,#59606a_0%,#474d55_100%)]"
-                    }`}
-                  >
-                    <span
-                      className={`h-[18px] w-[18px] rounded-full border border-white/70 bg-[#eceef2] shadow-[0_1px_2px_rgba(0,0,0,0.35)] transition-transform ${
-                        isDarkMode ? "translate-x-[24px]" : "translate-x-[2px]"
-                      }`}
-                    />
-                  </span>
-                </button>
                 <Link
                   to="/login"
                   className="moveco-lift-hover header-display-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 text-[0.95rem] font-bold text-white transition-transform hover:-translate-y-0.5"

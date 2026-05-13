@@ -67,9 +67,9 @@ const Hero = () => {
             </p>
 
             <div className="mt-4 w-full flex flex-row gap-3 justify-center flex-wrap">
-              <a href="#pricing" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
+              <Link to="/login" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
                 Get Started
-              </a>
+              </Link>
               <Link to="/contact" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
                 Schedule A Demo
               </Link>
@@ -135,12 +135,12 @@ const Hero = () => {
             transition={{ delay: 0.5, duration: 0.5, type: "spring", stiffness: 100 }}
             className="mt-5 flex w-full max-w-[360px] flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:flex-wrap"
           >
-            <a
-              href="#pricing"
+            <Link
+              to="/login"
               className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[126px]"
             >
               Get Started
-            </a>
+            </Link>
             <Link
               to="/contact"
               className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[154px]"
