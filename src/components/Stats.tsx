@@ -95,16 +95,15 @@ const Stats = () => {
 
   return (
     <>
-      <section id="reliability-metrics" className="relative overflow-hidden bg-[#d9d9d9] py-14 shevify-sans md:py-20">
-        <div className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-20 top-8 h-48 w-48 rounded-full bg-[#39cba0]/18 blur-3xl" />
-          <div className="absolute right-4 top-20 h-56 w-56 rounded-full bg-[#0f7cfe]/16 blur-3xl" />
-          <div className="absolute bottom-6 left-1/2 h-36 w-80 -translate-x-1/2 rounded-full bg-black/10 blur-3xl" />
-        </div>
+      <section
+        id="reliability-metrics"
+        className="relative overflow-hidden py-14 shevify-sans md:py-20"
+        style={{ backgroundImage: "url('/background.png')", backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat', imageRendering: 'auto' }}
+      >
 
         <div className="relative mx-auto max-w-[1260px] px-4 md:px-6">
           <header className="mx-auto mb-8 max-w-[1120px] md:mb-10">
-            <div className="rounded-[28px] border border-white/60 bg-white/75 p-6 shadow-[0_20px_45px_rgba(24,34,56,0.12)] backdrop-blur md:p-8">
+            <div className="rounded-[28px] border border-white/20 bg-white/10 p-6 shadow-[0_12px_30px_rgba(24,34,56,0.08)] md:p-8">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="max-w-[700px]">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#159f7b]">Creative Library</p>

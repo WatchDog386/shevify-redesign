@@ -292,7 +292,7 @@ const Services = () => {
         <div className="relative z-10 px-3 md:px-5 lg:px-8 py-6 transition-colors">
           {/* match Pricing full-bleed background image + overlay (contained to this section) */}
           <img
-            src="/ground.png"
+            src="/background.png"
             alt=""
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"

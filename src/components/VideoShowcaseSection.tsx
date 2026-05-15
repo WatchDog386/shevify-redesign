@@ -131,7 +131,7 @@ const VideoShowcaseSection = () => {
       <section id="video-showcase" className="relative overflow-hidden bg-[#dfe1e3] py-14 shevify-sans md:py-20">
         {/* Background image (full-bleed) */}
         <img
-          src="/pricing.png"
+          src="/background.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"

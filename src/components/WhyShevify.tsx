@@ -1,108 +1,230 @@
 import React, { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 const WhyShevify = () => {
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  const items = [
+    {
+      title: "Reclaim your creative freedom",
+      content:
+        "Editing is the most time-consuming part of the process. By handing the “grunt work” to SHEVIFY, you free up dozens of hours each month to focus on what you love: brainstorming, filming, and connecting with your audience.",
+    },
+    {
+      title: "Professional polish that pops",
+      content:
+        "We don’t just cut clips; we craft stories. With SHEVIFY, you get access to high-end color grading, seamless transitions, and professional sound design that makes your content stand out in a crowded feed.",
+    },
+    {
+      title: "Predictable pricing, zero surprises",
+      content:
+        "Forget the stress of negotiating project-by-project fees with freelancers. Our monthly and annual subscriptions offer flat-rate pricing, making it easy for you to budget your production costs with 100% transparency.",
+    },
+    {
+      title: "Scalability on autopilot",
+      content:
+        "Whether you want to post once a week or every single day, SHEVIFY scales with you. Our team is built to handle consistent volume, so you never have to worry about your editor being “too busy” to take on your next big project.",
+    },
+    {
+      title: "Multi-platform optimization",
+      content:
+        "One video, infinite possibilities. We can repurpose your long-form footage into high-energy Reels, TikToks, and Shorts, ensuring your brand stays relevant across every platform without extra effort from you.",
+    },
+    {
+      title: "Faster turnaround times",
+      content:
+        "Speed is currency in the digital world. SHEVIFY’s streamlined workflows mean your raw footage becomes a finished masterpiece in record time, keeping you ahead of the trends and consistent with your posting schedule.",
+    },
+    {
+      title: "Consistent brand identity",
+      content:
+        "We take the time to learn your “vibe.” From specific font choices to your unique pacing style, SHEVIFY ensures every video looks and feels like you, building a recognizable brand that your followers trust.",
+    },
+  ] as { title: string; content: string }[];
 
   useEffect(() => {
     const handleResize = () => setIsDesktop(window.innerWidth >= 768);
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
   return (
     <section
       id="why"
-      className="relative z-10 w-full overflow-hidden bg-gradient-to-r from-[#4ca5a1] to-[#2a8380] pb-12 pt-16 font-sans lg:pb-16 lg:pt-20"
+      className="relative z-10 w-full overflow-hidden pb-12 pt-16 font-sans lg:pb-16 lg:pt-20"
+      style={{
+        backgroundImage: "url(/background.png)",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+        imageRendering: "auto",
+      }}
     >
-      {/* Top Wavy Divider removed per design */}
-
-      {/* Floating Elements (Background Decorations) */}
+      {/* Floating Elements */}
       <div className="absolute left-[10%] top-[60%] text-[#2a2c41] opacity-70">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
           <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
         </svg>
       </div>
+
       <div className="absolute left-[15%] top-[55%] h-2 w-2 rounded-full bg-[#5eead4] opacity-80"></div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1300px] px-6 sm:px-8 lg:px-12">
-          <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
+      <div className="relative z-10 w-full px-6 sm:px-8 lg:px-[5cm]">
+        <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
           
-          {/* Left Column: Content & Lists */}
+          {/* LEFT SIDE - BUTTONS */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="flex max-w-[600px] flex-col space-y-6"
+            className="flex flex-col space-y-6 items-center text-center"
           >
-            <h2 className="text-4xl font-bold tracking-tight text-black sm:text-5xl lg:text-[3.5rem]">
+            <h2 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
               Why Grow With Shevify?
             </h2>
 
-            <div className="flex flex-col space-y-4 pt-4">
-              <div className="flex items-start text-[15px] font-medium text-black">
-                <span className="mr-3 mt-[2px] font-bold text-[#f05041]">+</span>
-                Reclaim your creative freedom
-              </div>
-              {/* Note: In your image, the second item doesn't have a plus, just indented text */}
-              <div className="flex items-start pl-[22px] text-[15px] font-medium text-black">
-                Professional polish that pops
-              </div>
-            </div>
+            <div className="pt-4 w-full max-w-[900px] mx-auto">
+              <div className="bg-white/5 border border-white/6 rounded-3xl p-6 md:p-8 shadow-sm">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                {/* LEFT COLUMN */}
+                <div className="flex flex-col gap-4 items-center">
+                  {items.slice(0, 3).map((item, i) => {
+                    const idx = i;
+                    const isActive = openIndex === idx;
 
-            <p className="max-w-[55ch] text-[16px] md:text-[18px] leading-[1.75] text-white">
-              We don't just cut clips: we craft stories. With SHEVIFY, you get access to high-
-              end color grading, seamless transitions, and professional sound design that 
-              makes your content stand out in a crowded feed.
-            </p>
+                    const leftColors = [
+                      "bg-[#f05041]",
+                      "bg-[#ffb86b]",
+                      "bg-[#7c5cff]",
+                    ];
 
-            <div className="flex flex-col space-y-4">
-              {[
-                "Predictable pricing, zero surprises",
-                "Scalability on autopilot",
-                "Multi-platform optimization",
-                "Faster turnaround times",
-                "Consistent brand identity",
-              ].map((item, index) => (
-                <div key={index} className="flex items-start text-[16px] md:text-[17px] font-medium text-black">
-                  <span className="mr-3 mt-[2px] font-bold text-[#f05041]">+</span>
-                  {item}
+                    const accent = leftColors[i % leftColors.length];
+
+                    return (
+                      <div key={idx} className="w-full flex justify-center">
+                        <button
+                          onClick={() =>
+                            setOpenIndex(isActive ? null : idx)
+                          }
+                          className={`${accent} inline-flex items-center justify-center rounded-full px-6 py-4 min-w-[220px] text-base font-semibold text-white transition-all duration-300 hover:scale-[1.03]`}
+                        >
+                          {item.title}
+                        </button>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+
+                {/* RIGHT COLUMN */}
+                <div className="flex flex-col gap-4 items-center">
+                  {items.slice(3, 6).map((item, i) => {
+                    const idx = i + 3;
+                    const isActive = openIndex === idx;
+
+                    const rightColors = [
+                      "bg-[#5eead4]",
+                      "bg-[#60a5fa]",
+                      "bg-[#f472b6]",
+                    ];
+
+                    const accent = rightColors[i % rightColors.length];
+
+                    return (
+                      <div key={idx} className="w-full flex justify-center">
+                        <button
+                          onClick={() =>
+                            setOpenIndex(isActive ? null : idx)
+                          }
+                          className={`${accent} inline-flex items-center justify-center rounded-full px-6 py-4 min-w-[220px] text-base font-semibold text-white transition-all duration-300 hover:scale-[1.03]`}
+                        >
+                          {item.title}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                </div>
+
+                {/* LAST BUTTON */}
+                {items[6] && (
+                  <div className="mt-6 flex justify-center w-full">
+                    <button
+                      onClick={() =>
+                        setOpenIndex(openIndex === 6 ? null : 6)
+                      }
+                      className="bg-[#a78bfa] inline-flex items-center justify-center rounded-full px-6 py-4 min-w-[260px] text-base font-semibold text-white transition-colors duration-200 shadow-md"
+                    >
+                      {items[6].title}
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </motion.div>
 
-          {/* Right Column: Image & Overlay Text */}
+          {/* RIGHT SIDE - FREE FLOATING DESCRIPTION */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
-            className="relative flex h-full min-h-[420px] w-full flex-col justify-center"
+            className="relative flex min-h-[500px] w-full items-center justify-center"
           >
-            <div className="relative z-10 max-w-[450px]">
-              <h3 className="mb-6 text-4xl font-bold leading-[1.15] text-white sm:text-5xl">
-                Creators love us for reliability and results.
-              </h3>
-              <p className="max-w-[40ch] text-[18px] md:text-[20px] leading-[1.65] text-white/90">
-                We make creativity effortless, reliable, and impactful for every creator.
-              </p>
+            <div className="w-full max-w-[760px] mx-auto text-center lg:pr-10">
+              
+              <AnimatePresence mode="wait">
+                {openIndex !== null ? (
+                  <motion.div
+                    key={openIndex}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.35 }}
+                    className="space-y-6"
+                  >
+                    <h3 className="text-4xl font-bold leading-[1.15] text-white sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
+                      {items[openIndex].title}
+                    </h3>
+
+                    <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.9] text-white/90 md:text-[20px]">
+                      {items[openIndex].content}
+                    </p>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="default"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="space-y-6"
+                  >
+                    <h3 className="text-4xl font-bold leading-[1.15] text-white sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
+                      Creators love us for reliability and results.
+                    </h3>
+
+                    <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.8] text-white/90 md:text-[20px]">
+                      We make creativity effortless, reliable, and impactful for every creator.
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
             </div>
           </motion.div>
-
         </div>
       </div>
-      {/* Section-level background image anchored to section bottom */}
-      <motion.img
-        src="/back.png"
-        alt="Shevify Creator"
-        className="absolute bottom-0 right-0 z-0 h-[115%] w-[95%] object-contain object-right-bottom opacity-90 pointer-events-none"
-        style={{ transform: isDesktop ? 'translate(-3cm, -30%)' : 'translate(0, 0)' }}
-        initial={{ opacity: 0, scale: 1.04 }}
-        whileInView={{ opacity: 1, scale: 1 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.8, ease: 'easeOut' }}
-      />
+
+      {/* Background Image */}
+        <img
+          src="/back.png"
+          alt="Shevify Creator"
+          className="pointer-events-none absolute bottom-0 left-1/2 z-0 h-[115%] w-[95%] object-contain object-center opacity-90"
+          style={{ transform: "translateX(-30%)" }}
+        />
     </section>
   );
 };
