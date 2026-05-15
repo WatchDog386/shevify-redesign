@@ -104,15 +104,27 @@ const WhyShevify = () => {
                     const accent = leftColors[i % leftColors.length];
 
                     return (
-                      <div key={idx} className="w-full flex justify-center">
+                      <div key={idx} className="w-full flex flex-col items-center">
                         <button
-                          onClick={() =>
-                            setOpenIndex(isActive ? null : idx)
-                          }
+                          onClick={() => setOpenIndex(isActive ? null : idx)}
+                          aria-expanded={isActive}
                           className={`${accent} inline-flex items-center justify-center rounded-full px-6 py-4 min-w-[220px] text-base font-semibold text-white transition-all duration-300 hover:scale-[1.03]`}
                         >
                           {item.title}
                         </button>
+
+                        {/* Mobile: expand inline so user can read description without looking to the right */}
+                        {!isDesktop && isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="mt-3 text-[15px] text-white/90 bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
+                          >
+                            {item.content}
+                          </motion.div>
+                        )}
                       </div>
                     );
                   })}
@@ -133,15 +145,26 @@ const WhyShevify = () => {
                     const accent = rightColors[i % rightColors.length];
 
                     return (
-                      <div key={idx} className="w-full flex justify-center">
+                      <div key={idx} className="w-full flex flex-col items-center">
                         <button
-                          onClick={() =>
-                            setOpenIndex(isActive ? null : idx)
-                          }
+                          onClick={() => setOpenIndex(isActive ? null : idx)}
+                          aria-expanded={isActive}
                           className={`${accent} inline-flex items-center justify-center rounded-full px-6 py-4 min-w-[220px] text-base font-semibold text-white transition-all duration-300 hover:scale-[1.03]`}
                         >
                           {item.title}
                         </button>
+
+                        {!isDesktop && isActive && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25 }}
+                            className="mt-3 text-[15px] text-white/90 bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
+                          >
+                            {item.content}
+                          </motion.div>
+                        )}
                       </div>
                     );
                   })}
