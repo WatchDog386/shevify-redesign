@@ -61,7 +61,7 @@ const ScheduleDemoSection = () => {
 							href="https://calendly.com/"
 							target="_blank"
 							rel="noreferrer"
-							className="trusted-display-font inline-flex h-[62px] items-center justify-center rounded-full bg-[#18b4de] px-12 text-[1.25rem] font-bold text-[#111111] shadow-[0_12px_30px_rgba(24,180,222,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#12a8d0]"
+							className="trusted-display-font inline-flex h-[48px] items-center justify-center rounded-full bg-[#18b4de] px-10 text-[1.125rem] font-bold text-[#111111] shadow-[0_10px_24px_rgba(24,180,222,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#12a8d0]"
 						>
 							Schedule A Demo
 						</a>

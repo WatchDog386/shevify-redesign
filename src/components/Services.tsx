@@ -307,12 +307,12 @@ const Services = () => {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
-              className="relative min-h-[56px] md:min-h-[96px] lg:min-h-[120px] overflow-hidden"
+              className="relative min-h-[64px] md:min-h-[96px] lg:min-h-[128px] overflow-hidden"
             >
               <img
                 src={topVisualImage}
                 alt="Service planning visual"
-                className="h-full w-full object-cover object-center"
+                className="w-full object-contain object-center max-h-[340px] md:max-h-[400px] lg:max-h-[460px]"
                 loading="lazy"
               />
               <div className="absolute inset-0 bg-white/74 dark:bg-black/45" />
@@ -324,7 +324,7 @@ const Services = () => {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
-              className="flex min-h-[56px] md:min-h-[96px] lg:min-h-[120px] flex-col justify-center px-4 md:px-7 py-3 md:py-4 font-sans text-[#11131a] subpixel-antialiased [text-rendering:optimizeLegibility] md:px-12 lg:px-14"
+              className="flex min-h-[64px] md:min-h-[96px] lg:min-h-[128px] flex-col justify-center px-4 md:px-7 py-4 md:py-5 font-sans text-[#11131a] subpixel-antialiased [text-rendering:optimizeLegibility] md:px-12 lg:px-14"
             >
               <h3 className="font-sans text-center text-xl md:text-2xl font-extrabold leading-[1.02] tracking-tight text-[#11131a] lg:text-3xl md:whitespace-nowrap">
                 Schedule <span className="text-[#11131a]">a demo</span>
