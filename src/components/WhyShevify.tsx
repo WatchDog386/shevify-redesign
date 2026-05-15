@@ -52,15 +52,11 @@ const WhyShevify = () => {
   return (
     <section
       id="why"
-      className="relative z-10 w-full overflow-hidden pb-12 pt-16 font-sans lg:pb-16 lg:pt-20"
-      style={{
-        backgroundImage: "url(/background.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-        backgroundRepeat: "no-repeat",
-        imageRendering: "auto",
-      }}
+      className="relative overflow-hidden bg-[#dfe1e3] py-8 font-sans transition-colors dark:bg-black md:py-12"
     >
+      <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
+        <div className="hidden dark:block absolute inset-0 bg-black/45" />
+      </div>
       {/* Floating Elements */}
       <div className="absolute left-[10%] top-[60%] text-[#2a2c41] opacity-70">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -81,8 +77,8 @@ const WhyShevify = () => {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="flex flex-col space-y-6 items-center text-center"
           >
-            <h2 className="text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-              Why Grow With Shevify?
+            <h2 className="text-4xl font-bold tracking-tight text-[#101015] dark:text-[#eff3ff] sm:text-5xl lg:text-[3.5rem]">
+              Why Grow With <span className="text-[#6d28d9]">Shevify?</span>
             </h2>
 
             <div className="pt-4 w-full max-w-[900px] mx-auto">
@@ -120,9 +116,20 @@ const WhyShevify = () => {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.25 }}
-                            className="mt-3 text-[15px] text-white/90 bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
+                            className="mt-3 text-[15px] text-[#303341] dark:text-[#b5bfd5] bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
                           >
-                            {item.content}
+                            {(() => {
+                              const colors = ["#ff7f11", "#18b4de", "#6d28d9", "#5eead4", "#60a5fa", "#f472b6", "#a78bfa"];
+                              const highlight = colors[idx % colors.length];
+                              const parts = item.content.split(" ");
+                              const last = parts.pop();
+                              const prefix = parts.join(" ");
+                              return (
+                                <p className="text-[15px] leading-[1.6]">
+                                  {prefix} <span style={{ color: highlight }}>{last}</span>
+                                </p>
+                              );
+                            })()}
                           </motion.div>
                         )}
                       </div>
@@ -160,9 +167,20 @@ const WhyShevify = () => {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.25 }}
-                            className="mt-3 text-[15px] text-white/90 bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
+                            className="mt-3 text-[15px] text-[#303341] dark:text-[#b5bfd5] bg-white/2 p-3 rounded-sm border border-white/5 max-w-[92%]"
                           >
-                            {item.content}
+                            {(() => {
+                              const colors = ["#ff7f11", "#18b4de", "#6d28d9", "#5eead4", "#60a5fa", "#f472b6", "#a78bfa"];
+                              const highlight = colors[idx % colors.length];
+                              const parts = item.content.split(" ");
+                              const last = parts.pop();
+                              const prefix = parts.join(" ");
+                              return (
+                                <p className="text-[15px] leading-[1.6]">
+                                  {prefix} <span style={{ color: highlight }}>{last}</span>
+                                </p>
+                              );
+                            })()}
                           </motion.div>
                         )}
                       </div>
@@ -208,13 +226,34 @@ const WhyShevify = () => {
                     transition={{ duration: 0.35 }}
                     className="space-y-6"
                   >
-                    <h3 className="text-4xl font-bold leading-[1.15] text-white sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
-                      {items[openIndex].title}
-                    </h3>
+                    {(() => {
+                      const colors = ["#ff7f11", "#18b4de", "#6d28d9", "#5eead4", "#60a5fa", "#f472b6", "#a78bfa"];
+                      const idx = openIndex % colors.length;
+                      const highlight = colors[idx];
+                      const title = items[openIndex].title || "";
+                      const parts = title.split(" ");
+                      const last = parts.pop();
+                      const prefix = parts.join(" ");
 
-                    <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.9] text-white/90 md:text-[20px]">
-                      {items[openIndex].content}
-                    </p>
+                      return (
+                        <>
+                          <h3 className="text-4xl font-bold leading-[1.15] text-[#101015] dark:text-[#eff3ff] sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
+                            {prefix} <span style={{ color: highlight }}>{last}</span>
+                          </h3>
+
+                          {(() => {
+                            const contentParts = items[openIndex].content.split(" ");
+                            const cLast = contentParts.pop();
+                            const cPrefix = contentParts.join(" ");
+                            return (
+                              <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.9] text-[#303341] dark:text-[#b5bfd5] md:text-[20px]">
+                                {cPrefix} <span style={{ color: highlight }}>{cLast}</span>
+                              </p>
+                            );
+                          })()}
+                        </>
+                      );
+                    })()}
                   </motion.div>
                 ) : (
                   <motion.div
@@ -225,11 +264,11 @@ const WhyShevify = () => {
                     transition={{ duration: 0.35 }}
                     className="space-y-6"
                   >
-                    <h3 className="text-4xl font-bold leading-[1.15] text-white sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
-                      Creators love us for reliability and results.
+                    <h3 className="text-4xl font-bold leading-[1.15] text-[#101015] dark:text-[#eff3ff] sm:text-5xl lg:text-[3.5rem] max-w-[56ch] mx-auto">
+                      Creators love us for <span className="text-[#6d28d9]">reliability</span> and results.
                     </h3>
 
-                    <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.8] text-white/90 md:text-[20px]">
+                    <p className="mx-auto max-w-[70ch] text-[18px] leading-[1.8] text-[#303341] dark:text-[#b5bfd5] md:text-[20px]">
                       We make creativity effortless, reliable, and impactful for every creator.
                     </p>
                   </motion.div>

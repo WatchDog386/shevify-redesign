@@ -70,9 +70,9 @@ const Hero = () => {
               <Link to="/signup" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
                 Get Started
               </Link>
-              <Link to="/contact" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
-                Schedule A Demo
-              </Link>
+              <a href="#services" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
+                View Services
+              </a>
             </div>
           </div>
         </div>
@@ -141,12 +141,12 @@ const Hero = () => {
             >
               Get Started
             </Link>
-            <Link
-              to="/contact"
-              className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[154px]"
-            >
-              Schedule A Demo
-            </Link>
+              <a
+                href="#services"
+                className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[154px]"
+              >
+                View Services
+              </a>
           </motion.div>
         </div>
       </div>
