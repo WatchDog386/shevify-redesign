@@ -1,77 +1,108 @@
-import { Link } from "react-router-dom";
+import React, { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 const WhyShevify = () => {
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
-    <section id="why" className="relative z-10 -mt-10 overflow-hidden py-2 pt-12 font-sans transition-colors md:-mt-16 md:py-4 md:pt-20 lg:-mt-24 lg:py-8 lg:pt-28">
-      <img
-        src="/contact.png"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
-        style={{ imageRendering: "-webkit-optimize-contrast" }}
-      />
-      <div className="absolute inset-0 z-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.16)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.26)_0%,rgba(0,0,0,0.14)_30%,rgba(0,0,0,0.44)_100%)]" />
+    <section
+      id="why"
+      className="relative z-10 w-full overflow-hidden bg-gradient-to-r from-[#4ca5a1] to-[#2a8380] pb-12 pt-16 font-sans lg:pb-16 lg:pt-20"
+    >
+      {/* Top Wavy Divider removed per design */}
 
-      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-4 sm:px-6">
-        <div className="grid items-center gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-          <div className="max-w-[680px]">
-            <div className="inline-flex items-center rounded-full border border-white/15 bg-black/25 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.22em] text-[#ffb0a6] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
-              Reclaim your creative freedom
-            </div>
+      {/* Floating Elements (Background Decorations) */}
+      <div className="absolute left-[10%] top-[60%] text-[#2a2c41] opacity-70">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
+        </svg>
+      </div>
+      <div className="absolute left-[15%] top-[55%] h-2 w-2 rounded-full bg-[#5eead4] opacity-80"></div>
 
-            <h2 className="mt-3 max-w-[14ch] text-[2.7rem] font-semibold leading-[0.94] tracking-[-0.05em] text-[#0f0f0f] drop-shadow-[0_6px_18px_rgba(0,0,0,0.82)] dark:text-white sm:text-[3.45rem] md:text-[4.2rem] lg:text-[4.9rem]">
+      <div className="relative z-10 mx-auto w-full max-w-[1300px] px-6 sm:px-8 lg:px-12">
+          <div className="grid items-center gap-12 lg:grid-cols-[1fr_1fr]">
+          
+          {/* Left Column: Content & Lists */}
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="flex max-w-[600px] flex-col space-y-6"
+          >
+            <h2 className="text-4xl font-bold tracking-tight text-black sm:text-5xl lg:text-[3.5rem]">
               Why Grow With Shevify?
             </h2>
 
-            <p className="mt-4 max-w-[58ch] text-[14px] leading-[1.75] text-white/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:text-[15px] md:text-[16px]">
-              Editing is the most time-consuming part of the process. Hand the grunt work to SHEVIFY and free up dozens of hours each month for brainstorming, filming, and connecting with your audience.
+            <div className="flex flex-col space-y-4 pt-4">
+              <div className="flex items-start text-[15px] font-medium text-black">
+                <span className="mr-3 mt-[2px] font-bold text-[#f05041]">+</span>
+                Reclaim your creative freedom
+              </div>
+              {/* Note: In your image, the second item doesn't have a plus, just indented text */}
+              <div className="flex items-start pl-[22px] text-[15px] font-medium text-black">
+                Professional polish that pops
+              </div>
+            </div>
+
+            <p className="max-w-[55ch] text-[16px] md:text-[18px] leading-[1.75] text-white">
+              We don't just cut clips: we craft stories. With SHEVIFY, you get access to high-
+              end color grading, seamless transitions, and professional sound design that 
+              makes your content stand out in a crowded feed.
             </p>
 
-            <ul className="mt-5 grid gap-2 text-[14px] leading-[1.6] text-white/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:grid-cols-2 sm:text-[15px]">
-              <li className="flex items-start gap-2 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-sm">
-                <span className="mt-[2px] font-bold text-[#ffb0a6]">+</span>
-                <span>Professional polish that pops</span>
-              </li>
-              <li className="flex items-start gap-2 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-sm">
-                <span className="mt-[2px] font-bold text-[#ffb0a6]">+</span>
-                <span>Predictable pricing, zero surprises</span>
-              </li>
-              <li className="flex items-start gap-2 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-sm">
-                <span className="mt-[2px] font-bold text-[#ffb0a6]">+</span>
-                <span>Multi-platform optimization</span>
-              </li>
-              <li className="flex items-start gap-2 rounded-2xl border border-white/10 bg-black/25 px-3 py-2.5 backdrop-blur-sm">
-                <span className="mt-[2px] font-bold text-[#ffb0a6]">+</span>
-                <span>Faster turnaround times</span>
-              </li>
-            </ul>
+            <div className="flex flex-col space-y-4">
+              {[
+                "Predictable pricing, zero surprises",
+                "Scalability on autopilot",
+                "Multi-platform optimization",
+                "Faster turnaround times",
+                "Consistent brand identity",
+              ].map((item, index) => (
+                <div key={index} className="flex items-start text-[16px] md:text-[17px] font-medium text-black">
+                  <span className="mr-3 mt-[2px] font-bold text-[#f05041]">+</span>
+                  {item}
+                </div>
+              ))}
+            </div>
+          </motion.div>
 
-            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-[46ch] text-[13px] leading-[1.65] text-white/75 drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] sm:text-[14px]">
-                Creators love us for reliability and results. We make creativity effortless, reliable, and impactful for every creator.
+          {/* Right Column: Image & Overlay Text */}
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.6, ease: "easeOut" }}
+            className="relative flex h-full min-h-[420px] w-full flex-col justify-center"
+          >
+            <div className="relative z-10 max-w-[450px]">
+              <h3 className="mb-6 text-4xl font-bold leading-[1.15] text-white sm:text-5xl">
+                Creators love us for reliability and results.
+              </h3>
+              <p className="max-w-[40ch] text-[18px] md:text-[20px] leading-[1.65] text-white/90">
+                We make creativity effortless, reliable, and impactful for every creator.
               </p>
-
-              <Link
-                to="/pricing"
-                className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#f05041] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#d64134]"
-              >
-                Get Started
-              </Link>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="relative flex justify-center lg:justify-end">
-            <div className="relative w-full max-w-[520px] overflow-hidden rounded-[28px] border border-white/60 bg-white p-2 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.18)] backdrop-blur-sm transition-colors dark:border-[#2b3449] dark:bg-[#11192b]">
-              <img
-                src="/back.png"
-                alt="Video editing workspace"
-                className="aspect-[16/10] w-full rounded-[22px] object-cover"
-              />
-              <div className="pointer-events-none absolute inset-2 rounded-[22px] ring-1 ring-inset ring-white/10" />
-            </div>
-          </div>
         </div>
       </div>
+      {/* Section-level background image anchored to section bottom */}
+      <motion.img
+        src="/back.png"
+        alt="Shevify Creator"
+        className="absolute bottom-0 right-0 z-0 h-[115%] w-[95%] object-contain object-right-bottom opacity-90 pointer-events-none"
+        style={{ transform: isDesktop ? 'translate(-3cm, -30%)' : 'translate(0, 0)' }}
+        initial={{ opacity: 0, scale: 1.04 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 0.8, ease: 'easeOut' }}
+      />
     </section>
   );
 };

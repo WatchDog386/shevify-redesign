@@ -245,7 +245,7 @@ const VideoShowcasePreview = () => {
       >
         {/* BACKGROUND IMAGE */}
         <img
-          src="/contact.png"
+          src="/ground.png"
           alt=""
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
@@ -354,7 +354,7 @@ const VideoShowcasePreview = () => {
       </section>
 
       {/* BOTTOM SECTION - METRICS & SOCIALS */}
-      <section className="relative w-full overflow-hidden bg-[#dfe1e3] font-sans py-6 transition-colors dark:bg-black md:py-28 lg:py-40">
+      <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#4ca5a1] to-[#2a8380] font-sans py-6 transition-colors md:py-12 lg:py-16">
         <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-blue-400/10 blur-[100px] pointer-events-none dark:bg-blue-600/10" />
         <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-400/10 blur-[100px] pointer-events-none dark:bg-purple-600/10" />
 
@@ -363,7 +363,7 @@ const VideoShowcasePreview = () => {
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-5 md:gap-6 w-full mb-8 md:mb-16"
+            className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-3 md:gap-4 w-full mb-6 md:mb-10"
           >
             {metrics.map((metric, i) => (
               <motion.div
@@ -371,20 +371,20 @@ const VideoShowcasePreview = () => {
                 variants={metricCardVariants}
                 custom={i}
                 whileHover={{ y: -10, scale: 1.03, rotate: 0.5 }}
-                className={`group relative flex flex-col justify-between min-h-[78px] sm:min-h-[160px] md:min-h-[200px] overflow-hidden rounded-[12px] md:rounded-[28px] p-1.5 sm:p-4 md:p-8 border border-white/80 shadow-[0_10px_22px_rgba(15,23,42,0.14)] transition-all duration-300 hover:shadow-[0_16px_30px_rgba(15,23,42,0.18)] ${metric.cardBg}`}
+                className={`group relative flex flex-col justify-between items-center text-center min-h-[60px] sm:min-h-[120px] md:min-h-[150px] overflow-hidden rounded-[12px] md:rounded-[20px] p-1 sm:p-3 md:p-6 border border-white/80 shadow-[0_10px_22px_rgba(15,23,42,0.14)] transition-all duration-300 hover:shadow-[0_16px_30px_rgba(15,23,42,0.18)] ${metric.cardBg}`}
                 style={{ boxShadow: undefined }}
               >
                 <div className="relative z-10">
-                  <div className={`mb-1 sm:mb-3 md:mb-6 inline-flex rounded-[8px] md:rounded-[16px] p-1 shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${metric.iconBg} ${metric.iconColor}`}>
-                    <div className="flex h-4 w-4 items-center justify-center sm:h-5 sm:w-5 md:h-6 md:w-6">
+                  <div className={`mb-1 sm:mb-2 md:mb-4 inline-flex rounded-[8px] md:rounded-[12px] p-0.5 shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${metric.iconBg} ${metric.iconColor}`}>
+                    <div className="flex h-3 w-3 items-center justify-center sm:h-4 sm:w-4 md:h-5 md:w-5">
                       {metric.icon}
                     </div>
                   </div>
                   <div>
-                    <h3 className={`text-[11px] sm:text-2xl md:text-5xl font-black tracking-tighter ${metric.valueColor}`}>
+                    <h3 className={`text-[10px] sm:text-lg md:text-3xl font-black tracking-tighter ${metric.valueColor}`}>
                       {metric.value}
                     </h3>
-                    <p className={`mt-0.5 sm:mt-1 md:mt-2 text-[8px] sm:text-xs md:text-sm font-bold uppercase tracking-[0.22em] line-clamp-2 ${metric.labelColor}`}>
+                    <p className={`mt-0.5 text-[7px] sm:text-[10px] md:text-xs font-bold uppercase tracking-[0.22em] line-clamp-2 ${metric.labelColor}`}>
                       {metric.label}
                     </p>
                   </div>
@@ -422,7 +422,7 @@ const VideoShowcasePreview = () => {
             viewport={{ once: true }}
             className="hidden sm:flex w-full justify-center"
           >
-            <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-3 rounded-[28px] border border-black/10 bg-white px-4 py-4 shadow-[0_10px_28px_rgba(2,6,23,0.12)] backdrop-blur-md md:px-6 md:py-5">
+            <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-3 rounded-full border border-black/10 bg-white px-4 py-4 shadow-[0_10px_28px_rgba(2,6,23,0.12)] backdrop-blur-md md:px-6 md:py-5">
               {socialLinks.map((social) => (
                 <a
                   key={social.id}

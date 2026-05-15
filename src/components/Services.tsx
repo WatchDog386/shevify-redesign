@@ -228,7 +228,7 @@ const Services = () => {
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.06 }}
-                        className="group h-full overflow-hidden rounded-[32px] border border-white/20 text-left shadow-[0_20px_48px_rgba(15,23,42,0.16)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_rgba(15,23,42,0.22)]"
+                        className="group h-full overflow-hidden rounded-[32px] border border-white/20 text-left shadow-[0_20px_48px_rgba(15,23,42,0.16)] transition-transform duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_rgba(15,23,42,0.22)] mx-auto md:max-w-[420px]"
                         style={{ background: resultCardFills[index % resultCardFills.length] }}
                       >
                         <div className="flex min-h-[200px] flex-col items-center justify-center px-6 py-7 text-center sm:min-h-[290px] sm:px-7 sm:py-10">
@@ -289,7 +289,17 @@ const Services = () => {
         </div>
 
         {/* Schedule Demo Section */}
-        <div className="relative z-10 bg-[#dfe1e3] px-3 md:px-5 lg:px-8 py-0 transition-colors dark:bg-[#05070c]">
+        <div className="relative z-10 px-3 md:px-5 lg:px-8 py-6 transition-colors">
+          {/* match Pricing full-bleed background image + overlay (contained to this section) */}
+          <img
+            src="/ground.png"
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
+            style={{ imageRendering: "-webkit-optimize-contrast" }}
+          />
+          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.48)_0%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0.18)_30%,rgba(0,0,0,0.5)_100%)]" />
+
           <div className="mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2">
             {/* Left Image */}
             <motion.div
@@ -297,7 +307,7 @@ const Services = () => {
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
-              className="relative min-h-[120px] md:min-h-[180px] lg:min-h-[260px] overflow-hidden"
+              className="relative min-h-[56px] md:min-h-[96px] lg:min-h-[120px] overflow-hidden"
             >
               <img
                 src={topVisualImage}
@@ -308,26 +318,26 @@ const Services = () => {
               <div className="absolute inset-0 bg-white/74 dark:bg-black/45" />
             </motion.div>
 
-            {/* Right CTA Section */}
+            {/* Right CTA Section (no orange wrapper) */}
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.42, ease: "easeOut" }}
-              className="flex min-h-[120px] md:min-h-[180px] lg:min-h-[260px] flex-col justify-center bg-[#f18a2b] px-4 md:px-7 py-3 md:py-5 font-sans text-[#11131a] subpixel-antialiased [text-rendering:optimizeLegibility] md:px-12 lg:min-h-[260px] lg:px-14 lg:py-6"
+              className="flex min-h-[56px] md:min-h-[96px] lg:min-h-[120px] flex-col justify-center px-4 md:px-7 py-3 md:py-4 font-sans text-[#11131a] subpixel-antialiased [text-rendering:optimizeLegibility] md:px-12 lg:px-14"
             >
-              <h3 className="font-sans text-center text-lg md:text-xl font-extrabold leading-[1.03] tracking-tight text-[#11131a] lg:text-2xl md:whitespace-nowrap">
+              <h3 className="font-sans text-center text-xl md:text-2xl font-extrabold leading-[1.02] tracking-tight text-[#11131a] lg:text-3xl md:whitespace-nowrap">
                 Schedule <span className="text-[#11131a]">a demo</span>
               </h3>
 
               <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-5">
                 {scheduleDemoSteps.map((step) => (
                   <article key={step.id} className="h-full rounded-[10px] bg-white/35 px-4 py-4 text-left backdrop-blur-[1px]">
-                    <h4 className="font-sans text-base font-bold leading-none tracking-tight text-[#11131a] md:text-lg">
+                    <h4 className="font-sans text-lg font-bold leading-none tracking-tight text-[#11131a] md:text-xl">
                       {step.titleStart}
                       <span className={step.titleHighlightClass}>{step.titleHighlight}</span>
                     </h4>
-                    <p className="font-sans mt-2 text-sm leading-[1.55] text-[#11131a]/90 md:text-base">{step.description}</p>
+                    <p className="font-sans mt-2 text-base leading-[1.6] text-[#11131a]/90 md:text-lg">{step.description}</p>
                   </article>
                 ))}
               </div>
@@ -337,7 +347,7 @@ const Services = () => {
                   href="https://calendly.com/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#0ea5e9] px-7 font-sans text-xs font-bold text-[#11131a] shadow-[0_12px_30px_rgba(14,165,233,0.32)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5"
+                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#0ea5e9] px-7 font-sans text-sm md:text-base font-bold text-[#11131a] shadow-[0_12px_30px_rgba(14,165,233,0.32)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5"
                 >
                   Schedule A Demo
                 </a>

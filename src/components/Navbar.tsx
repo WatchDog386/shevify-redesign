@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronDown, CircleDollarSign, Menu, UserRound, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -16,6 +16,37 @@ type NavbarProps = {
 
 const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
+
+  useEffect(() => {
+    if (!overlayOnHero) {
+      setIsHeroVisible(false);
+      return;
+    }
+
+    const heroElement = document.getElementById("home-hero");
+    if (!heroElement) {
+      setIsHeroVisible(false);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroVisible(entry.isIntersecting && entry.intersectionRatio > 0.25);
+      },
+      {
+        root: null,
+        threshold: [0, 0.25, 0.5, 0.75],
+        rootMargin: "0px 0px -35% 0px",
+      },
+    );
+
+    observer.observe(heroElement);
+
+    return () => observer.disconnect();
+  }, [overlayOnHero]);
+
+  const useLightText = overlayOnHero && isHeroVisible;
 
   return (
     <>
@@ -46,10 +77,10 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     <Link
                       key={link.label}
                       to={link.href}
-className={`trusted-display-font moveco-link-underline inline-flex items-center transition-colors text-[1.05rem] md:text-[1.15rem] font-semibold leading-[1.1] tracking-[-0.02em] ${
-                        overlayOnHero
+                      className={`trusted-display-font moveco-link-underline inline-flex items-center transition-colors text-[1.05rem] md:text-[1.15rem] font-semibold leading-[1.1] tracking-[-0.02em] ${
+                        useLightText
                           ? "text-[#f1f4fb] hover:text-white"
-                          : "text-[#1f2a3b] hover:text-[#0a0f1b]"
+                          : "text-[#11131a] hover:text-black"
                       }`}
                     >
                       {link.label}
@@ -69,7 +100,9 @@ className={`trusted-display-font moveco-link-underline inline-flex items-center 
 
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="lg:hidden inline-flex items-center justify-center p-0 bg-transparent border-0 shadow-none text-purple-600"
+                className={`lg:hidden inline-flex items-center justify-center p-0 bg-transparent border-0 shadow-none ${
+                  useLightText ? "text-white" : "text-[#11131a]"
+                }`}
                 aria-label="Toggle menu"
               >
                 {isOpen ? <X size={20} /> : <Menu size={20} />}

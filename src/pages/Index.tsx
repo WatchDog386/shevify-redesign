@@ -39,26 +39,24 @@ const Index = () => {
           <VideoShowcasePreview />
         </Reveal>
 
+        {/* Trusted by Global Brands (moved above Pricing) */}
+        <Reveal delay={0.08}>
+          <HeroServicesBridge />
+        </Reveal>
+
         {/* Pricing - Visible on all screen sizes */}
         <Reveal delay={0.08}>
           <Pricing />
         </Reveal>
 
-        {/* FAQs - Mobile only */}
-        <div className="md:hidden">
-          <Reveal delay={0.08}>
-            <FAQ />
-          </Reveal>
-        </div>
-
       </main>
 
-      {/* Trusted by Global Brands */}
+      {/* FAQs - Above Footer */}
       <Reveal delay={0.08}>
-        <HeroServicesBridge />
+        <FAQ />
       </Reveal>
 
-      {/* CTA Banner */}
+      {/* CTA Banner (moved above Footer) */}
       <Reveal delay={0.08}>
         <CtaBanner />
       </Reveal>

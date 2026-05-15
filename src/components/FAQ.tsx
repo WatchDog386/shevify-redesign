@@ -34,7 +34,7 @@ const faqs = [
 
 const FAQ = ({ sectionClassName }: FAQProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-[#dfe1e3] py-14 font-sans transition-colors dark:bg-black md:py-20";
+  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-[#dfe1e3] py-8 font-sans transition-colors dark:bg-black md:py-12";
 
   return (
     <section id="faq" className={backgroundClassName}>
@@ -42,7 +42,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
         <div className="hidden dark:block absolute inset-0 bg-black/45" />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 pb-28 md:flex-row md:gap-8 md:px-6 md:py-10 md:pb-32 lg:gap-16 lg:px-8 lg:py-16">
+      <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-4 pb-12 md:flex-row md:gap-8 md:px-6 md:py-6 md:pb-16 lg:gap-16 lg:px-8 lg:py-10">
          
          {/* Left Column - ABOUT US */}
          <div className="w-full md:w-5/12 pt-3 md:pt-6 lg:pt-10">
