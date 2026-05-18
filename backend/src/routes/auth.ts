@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { authenticate } from "../middleware/auth.js";
 import { supabaseAdmin } from "../lib/supabase.js";
+import { supabaseAuthClient } from "../lib/supabase.js";
 
 const authRoutes = Router();
 
@@ -14,6 +15,11 @@ const avatarUploadSchema = z.object({
   file_name: z.string().min(1).max(240),
   content_type: z.enum(["image/jpeg", "image/png", "image/webp", "image/gif"]),
   data_base64: z.string().min(16),
+});
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
 });
 
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
@@ -55,6 +61,34 @@ authRoutes.get("/me", authenticate, (req, res) => {
       email: req.user?.email ?? null,
     },
     profile: req.profile ?? null,
+  });
+});
+
+authRoutes.post("/login", async (req, res) => {
+  const parsed = loginSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ message: "Invalid login payload", details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  const { data, error } = await supabaseAuthClient.auth.signInWithPassword({
+    email: parsed.data.email,
+    password: parsed.data.password,
+  });
+
+  if (error || !data.session || !data.user) {
+    res.status(401).json({ message: error?.message ?? "Invalid email or password" });
+    return;
+  }
+
+  res.json({
+    session: data.session,
+    user: {
+      id: data.user.id,
+      email: data.user.email ?? null,
+      user_metadata: data.user.user_metadata ?? null,
+    },
   });
 });
 

@@ -13,7 +13,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-transparent dark:bg-[#05070c]">
+    <div className="min-h-screen bg-white">
       <Navbar overlayOnHero />
       <main>
         {/* Hero - Page load animation */}

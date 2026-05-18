@@ -220,6 +220,17 @@ on public.video_requests
 for select
 using (auth.uid() = client_id or auth.uid() = reviewer_id or auth.uid() = editor_id);
 
+drop policy if exists "video_requests_reviewer_select_all" on public.video_requests;
+create policy "video_requests_reviewer_select_all"
+on public.video_requests
+for select
+to authenticated
+using (
+  exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'reviewer'
+  )
+);
+
 drop policy if exists "video_requests_client_insert" on public.video_requests;
 create policy "video_requests_client_insert"
 on public.video_requests
@@ -291,6 +302,17 @@ on public.request_messages
 for select
 using (public.is_request_member(request_id, auth.uid()));
 
+drop policy if exists "request_messages_reviewer_select_all" on public.request_messages;
+create policy "request_messages_reviewer_select_all"
+on public.request_messages
+for select
+to authenticated
+using (
+  exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'reviewer'
+  )
+);
+
 drop policy if exists "request_messages_members_insert" on public.request_messages;
 create policy "request_messages_members_insert"
 on public.request_messages
@@ -306,6 +328,17 @@ create policy "request_feedback_members_select"
 on public.request_feedback
 for select
 using (public.is_request_member(request_id, auth.uid()));
+
+drop policy if exists "request_feedback_reviewer_select_all" on public.request_feedback;
+create policy "request_feedback_reviewer_select_all"
+on public.request_feedback
+for select
+to authenticated
+using (
+  exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'reviewer'
+  )
+);
 
 drop policy if exists "request_feedback_members_insert" on public.request_feedback;
 create policy "request_feedback_members_insert"
@@ -323,6 +356,17 @@ on public.request_uploads
 for select
 using (public.is_request_member(request_id, auth.uid()));
 
+drop policy if exists "request_uploads_reviewer_select_all" on public.request_uploads;
+create policy "request_uploads_reviewer_select_all"
+on public.request_uploads
+for select
+to authenticated
+using (
+  exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'reviewer'
+  )
+);
+
 drop policy if exists "request_uploads_members_insert" on public.request_uploads;
 create policy "request_uploads_members_insert"
 on public.request_uploads
@@ -338,6 +382,17 @@ create policy "payments_members_select"
 on public.payments
 for select
 using (public.is_request_member(request_id, auth.uid()));
+
+drop policy if exists "payments_reviewer_select_all" on public.payments;
+create policy "payments_reviewer_select_all"
+on public.payments
+for select
+to authenticated
+using (
+  exists (
+    select 1 from public.profiles p where p.id = auth.uid() and p.role = 'reviewer'
+  )
+);
 
 drop policy if exists "payments_client_insert_own" on public.payments;
 create policy "payments_client_insert_own"

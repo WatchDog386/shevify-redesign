@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
+import { postBackendJson } from "@/lib/backend";
 import { normalizeAvatarUrl } from "@/lib/avatarUrl";
 import type { BillingCycle, SubscriptionPlanId } from "@/lib/subscriptionPlans";
 import { normalizeUserRole, type UserProfile, type UserRole } from "@/types/auth";
@@ -342,17 +343,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       throw new Error("Authentication is not configured. Supabase credentials are missing.");
     }
 
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    let data: { session: Session | null; user: User | null } | null = null;
 
-    if (signInError) {
-      throw new Error(signInError.message);
+    try {
+      const response = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (response.error) {
+        throw response.error;
+      }
+
+      data = response.data;
+    } catch (caughtError) {
+      try {
+        data = await postBackendJson<{ session: Session; user: Pick<User, "id" | "email" | "user_metadata"> }>("/api/auth/login", {
+          email,
+          password,
+        });
+      } catch (backendError) {
+        const message = backendError instanceof Error ? backendError.message : "Unable to sign in. Please try again.";
+        const fallbackMessage = caughtError instanceof Error ? caughtError.message : message;
+        throw new Error(fallbackMessage);
+      }
     }
 
-    if (!data.user) {
+    if (!data?.user || !data.session) {
       throw new Error("Sign in failed. Try again.");
+    }
+
+    try {
+      await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+    } catch {
+      // The hosted browser may block direct auth calls, but the session can still be used locally.
     }
 
     const nextProfile = await ensureProfile(data.user);
