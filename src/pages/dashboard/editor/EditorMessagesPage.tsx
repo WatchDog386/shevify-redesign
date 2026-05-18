@@ -7,6 +7,9 @@ import { useEditorWorkspaceData } from "./useEditorWorkspaceData";
 
 const EditorMessagesPage = () => {
   const { assignments, stats, error: loadError, accessToken } = useEditorWorkspaceData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const inputClassName = "rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35";
+  const labelClassName = "text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55";
   const [activeRequestId, setActiveRequestId] = useState<string>("");
   const [messages, setMessages] = useState<RequestMessageRecord[]>([]);
   const [activeMessageId, setActiveMessageId] = useState<string>("");
@@ -102,56 +105,56 @@ const EditorMessagesPage = () => {
       stats={stats}
     >
       {(loadError || formError) && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {formError ?? loadError}
         </div>
       )}
       {formMessage && (
-        <div className="header-support-font border border-[#9cc8b7] bg-[#e5f4ee] px-4 py-3 text-sm font-semibold text-[#1f7a5f]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
           {formMessage}
         </div>
       )}
 
       <section className="grid gap-4 xl:grid-cols-[320px_1fr]">
-        <aside className="border border-[#cfd6de] bg-white shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <div className="border-b border-[#dde4ec] p-4">
+        <aside className={`${surfaceClassName} overflow-hidden`}>
+          <div className="border-b border-white/8 p-4">
             <button
               type="button"
-              className="header-support-font w-full border border-[#1f88e5] bg-[#1f88e5] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white"
+              className="w-full rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67]"
             >
               Compose
             </button>
           </div>
 
-          <div className="border-b border-[#dde4ec] p-4">
-            <p className="header-support-font text-xs font-bold uppercase tracking-[0.1em] text-[#4c6680]">Folders</p>
+          <div className="border-b border-white/8 p-4">
+            <p className={labelClassName}>Folders</p>
             <div className="mt-3 grid gap-2">
-              <button type="button" className="header-support-font flex items-center justify-between border border-[#dce5ef] bg-[#f5f8fb] px-3 py-2 text-sm font-semibold text-[#32506a]">
+              <button type="button" className="flex items-center justify-between rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm font-medium text-white/85 hover:bg-[#111821]">
                 <span>Inbox</span>
-                <span className="bg-[#1f88e5] px-1.5 py-0.5 text-[0.65rem] font-bold text-white">{messages.length}</span>
+                <span className="rounded-full bg-[#b7ff4a] px-2 py-0.5 text-[11px] font-semibold text-black">{messages.length}</span>
               </button>
-              <button type="button" className="header-support-font flex items-center justify-between border border-[#dce5ef] bg-white px-3 py-2 text-sm font-semibold text-[#32506a]"><span>Sent</span></button>
-              <button type="button" className="header-support-font flex items-center justify-between border border-[#dce5ef] bg-white px-3 py-2 text-sm font-semibold text-[#32506a]"><span>Drafts</span></button>
+              <button type="button" className="flex items-center justify-between rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm font-medium text-white/75 hover:bg-[#111821]"><span>Sent</span></button>
+              <button type="button" className="flex items-center justify-between rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm font-medium text-white/75 hover:bg-[#111821]"><span>Drafts</span></button>
             </div>
           </div>
 
           <div className="p-4">
-            <p className="header-support-font text-xs font-bold uppercase tracking-[0.1em] text-[#4c6680]">Labels</p>
+            <p className={labelClassName}>Labels</p>
             <div className="mt-3 grid gap-2">
-              <p className="header-support-font inline-flex items-center gap-2 text-xs font-semibold text-[#46627a]"><span className="h-2.5 w-2.5 rounded-full bg-[#ef4444]" />Urgent</p>
-              <p className="header-support-font inline-flex items-center gap-2 text-xs font-semibold text-[#46627a]"><span className="h-2.5 w-2.5 rounded-full bg-[#f59e0b]" />Pending reply</p>
-              <p className="header-support-font inline-flex items-center gap-2 text-xs font-semibold text-[#46627a]"><span className="h-2.5 w-2.5 rounded-full bg-[#22c55e]" />Resolved</p>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-white/65"><span className="h-2.5 w-2.5 rounded-full bg-[#ff4b54]" />Urgent</p>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-white/65"><span className="h-2.5 w-2.5 rounded-full bg-[#ffbb2f]" />Pending reply</p>
+              <p className="inline-flex items-center gap-2 text-xs font-semibold text-white/65"><span className="h-2.5 w-2.5 rounded-full bg-[#4fe18f]" />Resolved</p>
             </div>
           </div>
         </aside>
 
-        <article className="border border-[#cfd6de] bg-white shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <header className="grid gap-3 border-b border-[#dde4ec] bg-[#f4f8fc] px-4 py-3 md:grid-cols-[1fr_auto_auto] md:items-center">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Inbox</h3>
+        <article className={`${surfaceClassName} overflow-hidden`}>
+          <header className="grid gap-3 border-b border-white/8 px-4 py-3 md:grid-cols-[1fr_auto_auto] md:items-center">
+            <h3 className="text-[16px] font-semibold text-white">Inbox</h3>
             <select
               value={activeRequestId}
               onChange={(event) => setActiveRequestId(event.target.value)}
-              className="header-support-font border border-[#c9d4de] bg-white px-3 py-2 text-xs font-semibold text-[#2d4a62]"
+              className={`${inputClassName} text-xs`}
             >
               {assignments.length === 0 && <option value="">No assignments</option>}
               {assignments.map((assignment) => (
@@ -160,37 +163,37 @@ const EditorMessagesPage = () => {
                 </option>
               ))}
             </select>
-            <label className="header-support-font inline-flex items-center gap-2 border border-[#c9d4de] bg-white px-3 py-2 text-xs font-semibold text-[#46627a]">
+            <label className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-xs font-semibold text-white/75">
               <Search className="h-3.5 w-3.5" />
               <input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Search mail"
-                className="w-full border-0 bg-transparent p-0 text-xs font-semibold text-[#46627a] outline-none"
+                className="w-full border-0 bg-transparent p-0 text-xs font-semibold text-white/75 outline-none placeholder:text-white/35"
               />
             </label>
           </header>
 
-          <div className="overflow-x-auto border-b border-[#e3e9ef]">
+          <div className="overflow-x-auto border-b border-white/8">
             <table className="w-full min-w-[760px] border-collapse">
-              <thead className="bg-[#f8fafc]">
+              <thead className="bg-[#0f141b]">
                 <tr>
                   <th className="px-3 py-2" />
-                  <th className="header-support-font px-3 py-2 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Sender</th>
-                  <th className="header-support-font px-3 py-2 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Subject</th>
-                  <th className="header-support-font px-3 py-2 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Time</th>
+                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Sender</th>
+                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Subject</th>
+                  <th className="px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Time</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoadingMessages && (
                   <tr>
-                    <td colSpan={4} className="header-support-font px-3 py-4 text-center text-sm font-semibold text-[#5d7388]">Loading messages...</td>
+                    <td colSpan={4} className="px-3 py-4 text-center text-sm text-white/55">Loading messages...</td>
                   </tr>
                 )}
 
                 {!isLoadingMessages && filteredMessages.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="header-support-font px-3 py-4 text-center text-sm font-semibold text-[#5d7388]">No messages found.</td>
+                    <td colSpan={4} className="px-3 py-4 text-center text-sm text-white/55">No messages found.</td>
                   </tr>
                 )}
 
@@ -199,16 +202,16 @@ const EditorMessagesPage = () => {
                     <tr
                       key={message.id}
                       onClick={() => setActiveMessageId(message.id)}
-                      className={`cursor-pointer border-t border-[#e3e9ef] ${activeMessage?.id === message.id ? "bg-[#eef6ff]" : "even:bg-[#fbfdff]"}`}
+                      className={`cursor-pointer border-t border-white/8 ${activeMessage?.id === message.id ? "bg-white/5" : "even:bg-[#10151c]"}`}
                     >
-                      <td className="px-3 py-3 text-[#9fb2c3]"><Star className="h-4 w-4" /></td>
-                      <td className="header-support-font px-3 py-3 text-sm font-semibold text-[#2d4a62]">
+                      <td className="px-3 py-3 text-white/35"><Star className="h-4 w-4" /></td>
+                      <td className="px-3 py-3 text-sm font-medium text-white/85">
                         {selectedProject?.client_name ?? "Client"}
                       </td>
-                      <td className="header-support-font px-3 py-3 text-sm font-semibold text-[#35516a]">
-                        <span className="font-extrabold text-[#243f57]">{selectedProject?.title ?? "Project"}</span> - {message.body.slice(0, 70)}
+                      <td className="px-3 py-3 text-sm text-white/75">
+                        <span className="font-semibold text-white">{selectedProject?.title ?? "Project"}</span> - {message.body.slice(0, 70)}
                       </td>
-                      <td className="header-support-font px-3 py-3 text-sm font-semibold text-[#5c758a]">{toRelativeHours(message.created_at)}</td>
+                      <td className="px-3 py-3 text-sm text-white/55">{toRelativeHours(message.created_at)}</td>
                     </tr>
                   ))}
               </tbody>
@@ -216,37 +219,37 @@ const EditorMessagesPage = () => {
           </div>
 
           <div className="grid gap-4 p-4 md:grid-cols-[1.2fr_1fr]">
-            <div className="border border-[#dde4ec] bg-[#f6f9fc] p-4">
-              <h4 className="header-display-font text-sm font-semibold text-[#1f3446]">Message Preview</h4>
+            <div className="rounded-xl border border-white/10 bg-[#10151c] p-4">
+              <h4 className="text-sm font-semibold text-white">Message Preview</h4>
               {!activeMessage && (
-                <p className="header-support-font mt-3 text-sm font-semibold text-[#5d7388]">Select a message to preview details.</p>
+                <p className="mt-3 text-sm text-white/55">Select a message to preview details.</p>
               )}
               {activeMessage && (
                 <>
-                  <p className="header-support-font mt-3 text-sm font-semibold leading-relaxed text-[#2f4b64]">{activeMessage.body}</p>
-                  <p className="header-support-font mt-3 text-xs font-semibold text-[#6a8399]">{formatDateTime(activeMessage.created_at)}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-white/85">{activeMessage.body}</p>
+                  <p className="mt-3 text-xs text-white/45">{formatDateTime(activeMessage.created_at)}</p>
                 </>
               )}
             </div>
 
-            <form className="border border-[#dde4ec] bg-[#f6f9fc] p-4" onSubmit={handleSend}>
-              <h4 className="header-display-font text-sm font-semibold text-[#1f3446]">Reply</h4>
+            <form className="rounded-xl border border-white/10 bg-[#10151c] p-4" onSubmit={handleSend}>
+              <h4 className="text-sm font-semibold text-white">Reply</h4>
               <textarea
                 rows={5}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Type message..."
-                className="header-support-font mt-3 w-full border border-[#c9d4de] bg-white px-3 py-2 text-sm font-semibold text-[#2f4b64] outline-none placeholder:text-[#90a3b5]"
+                className={`${inputClassName} mt-3 w-full`}
               />
               <button
                 type="submit"
                 disabled={!activeRequestId || !draft.trim() || isSending}
-                className="header-support-font mt-3 inline-flex items-center gap-2 border border-[#1f88e5] bg-[#1f88e5] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:opacity-60"
+                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" />
                 {isSending ? "Sending" : "Send"}
               </button>
-              <p className="header-support-font mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#688095]"><Mail className="h-3 w-3" />Project: {selectedProject?.title ?? "None"}</p>
+              <p className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-white/45"><Mail className="h-3 w-3" />Project: {selectedProject?.title ?? "None"}</p>
             </form>
           </div>
         </article>

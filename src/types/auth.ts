@@ -12,7 +12,7 @@ export interface UserProfile {
 
 export const normalizeUserRole = (rawRole: unknown): UserRole => {
   if (rawRole === "reviewer" || rawRole === "editor") {
-    return rawRole;
+    return rawRole as UserRole;
   }
 
   return "client";

@@ -5,6 +5,9 @@ import { useClientDashboardData } from "./client/useClientDashboardData";
 
 const ClientDashboard = () => {
   const { error, firstName, requests, stats } = useClientDashboardData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const surfaceSoftClassName = "rounded-xl border border-white/10 bg-[#10151c]";
+  const tableHeaderClassName = "bg-[#0f141b]";
 
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? "Good morning" : currentHour < 18 ? "Good afternoon" : "Good evening";
@@ -14,7 +17,7 @@ const ClientDashboard = () => {
     { path: "/dashboard/client/feedback", label: "Review Feedback" },
     { path: "/dashboard/client/upload", label: "Post New Footage" },
     { path: "/dashboard/client/reports", label: "View Reports" },
-    { path: "/dashboard/client/profile", label: "My Profile" },
+    { path: "/dashboard/account", label: "My Profile" },
   ];
 
   return (
@@ -25,18 +28,18 @@ const ClientDashboard = () => {
       stats={stats}
     >
       {error && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {error}
         </div>
       )}
 
       <section className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] p-5 shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <p className="header-support-font text-[0.67rem] font-bold uppercase tracking-[0.11em] text-[#44657f]">Workspace greeting</p>
-          <h2 className="header-display-font mt-2 text-[1.45rem] font-bold text-[#1f2f3d]">
+        <article className={`${surfaceClassName} p-5`}>
+          <p className="text-[12px] tracking-[0.08em] text-[#98a3b0] uppercase">Workspace greeting</p>
+          <h2 className="mt-2 text-[22px] font-semibold tracking-tight text-white">
             {greeting}, {firstName}
           </h2>
-          <p className="header-support-font mt-2 text-sm font-semibold text-[#4f5864]">
+          <p className="mt-2 text-sm text-[#7f8a97]">
             Ready to move your projects forward? You can upload footage, reply to feedback, and track progress from the sidebar.
           </p>
 
@@ -45,35 +48,35 @@ const ClientDashboard = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className="header-support-font flex items-center justify-between border border-[#c4cad1] bg-[#eef2f6] px-4 py-3 text-sm font-semibold text-[#223748] hover:bg-[#e3eaf0]"
+                className={`flex items-center justify-between ${surfaceSoftClassName} px-4 py-3 text-sm font-medium text-white/85 hover:bg-[#111821]`}
               >
                 {link.label}
-                <ArrowRightCircle className="h-4 w-4 text-[#2f6f91]" />
+                <ArrowRightCircle className="h-4 w-4 text-[#b7ff4a]" />
               </Link>
             ))}
           </div>
         </article>
 
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] p-5 shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Quick Start</h3>
-          <div className="mt-4 border border-[#c4cad1] bg-[#eef2f6] p-4">
-            <div className="mb-2 flex items-center gap-2 text-[#2f6f91]">
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Quick Start</h3>
+          <div className={`mt-4 ${surfaceSoftClassName} p-4`}>
+            <div className="mb-2 flex items-center gap-2 text-[#b7ff4a]">
               <UploadCloud className="h-4 w-4" />
-              <p className="header-support-font text-xs font-bold uppercase tracking-[0.09em]">Post Footage</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/85">Post Footage</p>
             </div>
-            <p className="header-support-font text-sm font-semibold text-[#2b4358]">
+            <p className="text-sm text-[#7f8a97]">
               Upload raw assets first, then use Feedback and Messages to keep approvals moving fast.
             </p>
           </div>
         </article>
       </section>
 
-      <article className="border border-[#b8bcc1] bg-[#e8ebee] shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-        <header className="flex items-center justify-between border-b border-[#c5cad0] bg-[#dfe3e7] px-5 py-4">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Latest Requests</h3>
+      <article className={`mt-6 ${surfaceClassName}`}>
+        <header className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+          <h3 className="text-[16px] font-semibold text-white">Latest Requests</h3>
           <Link
             to="/dashboard/client/reports"
-            className="header-support-font border border-[#16a375] bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white"
+            className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67]"
           >
             View Reports
           </Link>
@@ -81,28 +84,28 @@ const ClientDashboard = () => {
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse">
-            <thead className="bg-[#dde2e7]">
+            <thead className={tableHeaderClassName}>
               <tr>
-                <th className="header-support-font px-5 py-3 text-left text-[0.69rem] uppercase tracking-[0.14em] text-[#4f5864]">Request</th>
-                <th className="header-support-font px-5 py-3 text-left text-[0.69rem] uppercase tracking-[0.14em] text-[#4f5864]">Editor</th>
-                <th className="header-support-font px-5 py-3 text-left text-[0.69rem] uppercase tracking-[0.14em] text-[#4f5864]">Status</th>
-                <th className="header-support-font px-5 py-3 text-left text-[0.69rem] uppercase tracking-[0.14em] text-[#4f5864]">Updated</th>
+                <th className="px-5 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-white/55">Request</th>
+                <th className="px-5 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-white/55">Editor</th>
+                <th className="px-5 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-white/55">Status</th>
+                <th className="px-5 py-3 text-left text-[11px] uppercase tracking-[0.14em] text-white/55">Updated</th>
               </tr>
             </thead>
             <tbody>
               {requests.length === 0 && (
-                <tr className="border-t border-[#cfd5db] bg-[#e8ebee]">
-                  <td colSpan={4} className="header-support-font px-5 py-5 text-sm font-semibold text-[#4f5864]">
+                <tr className="border-t border-white/8 bg-[#12161d]">
+                  <td colSpan={4} className="px-5 py-5 text-sm text-white/55">
                     No requests yet. Use Post Footage to create your first project request.
                   </td>
                 </tr>
               )}
               {requests.map((request, index) => (
-                <tr key={request.id} className={`border-t border-[#cfd5db] ${index % 2 === 0 ? "bg-[#e8ebee]" : "bg-[#edf0f3]"}`}>
-                  <td className="header-support-font px-5 py-3 text-sm font-semibold text-[#243847]">{request.title}</td>
-                  <td className="header-support-font px-5 py-3 text-sm text-[#466075]">{request.editor_name ?? "Not assigned"}</td>
-                  <td className="header-support-font px-5 py-3 text-sm font-semibold text-[#2f6f91]">{request.status}</td>
-                  <td className="header-support-font px-5 py-3 text-sm text-[#4f5864]">{new Date(request.updated_at).toLocaleString()}</td>
+                <tr key={request.id} className={`border-t border-white/8 ${index % 2 === 0 ? "bg-[#12161d]" : "bg-[#10151c]"}`}>
+                  <td className="px-5 py-3 text-sm font-medium text-white">{request.title}</td>
+                  <td className="px-5 py-3 text-sm text-white/55">{request.editor_name ?? "Not assigned"}</td>
+                  <td className="px-5 py-3 text-sm font-medium text-[#b7ff4a]">{request.status}</td>
+                  <td className="px-5 py-3 text-sm text-white/55">{new Date(request.updated_at).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

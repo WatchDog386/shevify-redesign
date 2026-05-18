@@ -81,6 +81,15 @@ const mergeProfileWithUser = (baseProfile: UserProfile, user: User): UserProfile
   };
 };
 
+const ensureActiveProfile = async (profile: UserProfile): Promise<UserProfile> => {
+  if (profile.is_suspended) {
+    await supabase?.auth.signOut();
+    throw new Error("This account is suspended. Contact support.");
+  }
+
+  return profile;
+};
+
 const fetchProfile = async (userId: string): Promise<UserProfile | null> => {
   if (!supabase) {
     return null;
@@ -204,7 +213,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     const nextProfile = await ensureProfile(nextSession.user);
-    setProfile(mergeProfileWithUser(nextProfile, nextSession.user));
+    setProfile(mergeProfileWithUser(await ensureActiveProfile(nextProfile), nextSession.user));
   }, []);
 
   useEffect(() => {
@@ -297,6 +306,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
 
     const nextProfile = await ensureProfile(data.user);
+    await ensureActiveProfile(nextProfile);
 
     setSession(data.session);
     setUser(data.user);
@@ -374,7 +384,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     setUser(data.user);
     const refreshed = await ensureProfile(data.user);
-    setProfile(mergeProfileWithUser(refreshed, data.user));
+    setProfile(mergeProfileWithUser(await ensureActiveProfile(refreshed), data.user));
   }, [session?.access_token]);
 
   const contextValue = useMemo<AuthContextValue>(

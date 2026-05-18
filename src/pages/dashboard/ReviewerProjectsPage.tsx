@@ -107,23 +107,23 @@ const ReviewerProjectsPage = () => {
       subtitle="Track uploaded, reviewed, assigned, and unassigned projects"
       stats={stats}
     >
-      <article className="border border-[#b8bcc1] bg-[#e8ebee] shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-        <header className="border-b border-[#c5cad0] bg-[#dfe3e7] px-4 py-3">
-          <h3 className="header-display-font text-[1.02rem] font-semibold text-[#1f2d3d]">Project Overview</h3>
+      <article className="overflow-hidden rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+        <header className="border-b border-white/8 px-4 py-4">
+          <h3 className="text-[16px] font-semibold text-white">Project Overview</h3>
         </header>
 
-        <div className="grid gap-2 border-b border-[#cfd5db] bg-[#edf0f3] p-3 md:grid-cols-4">
+        <div className="grid gap-2 border-b border-white/8 bg-[#0f141b] p-3 md:grid-cols-4">
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm text-[#1f2d3d]"
+            className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35"
             placeholder="Search by id, title, client"
           />
 
           <select
             value={assignmentFilter}
             onChange={(event) => setAssignmentFilter(event.target.value as AssignmentFilter)}
-            className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2d3d]"
+            className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none"
           >
             <option value="all">All assignments</option>
             <option value="assigned">Assigned</option>
@@ -133,7 +133,7 @@ const ReviewerProjectsPage = () => {
           <select
             value={uploadFilter}
             onChange={(event) => setUploadFilter(event.target.value as UploadFilter)}
-            className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2d3d]"
+            className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none"
           >
             <option value="all">All upload states</option>
             <option value="uploaded">Uploaded</option>
@@ -143,7 +143,7 @@ const ReviewerProjectsPage = () => {
           <select
             value={reviewFilter}
             onChange={(event) => setReviewFilter(event.target.value as ReviewFilter)}
-            className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2d3d]"
+            className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none"
           >
             <option value="all">All review states</option>
             <option value="reviewed">Reviewed</option>
@@ -152,30 +152,30 @@ const ReviewerProjectsPage = () => {
         </div>
 
         {error && (
-          <div className="header-support-font border-b border-[#d6b4b4] bg-[#e7d6d6] px-4 py-2 text-xs font-semibold text-[#8d3131]">
+          <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-200">
             {error}
           </div>
         )}
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse">
-            <thead className="bg-[#dde2e7]">
+            <thead className="bg-[#0f141b]">
               <tr>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Project</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Client</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Editor</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Assignment</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Uploads</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Reviewed</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Status</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Due</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Project</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Client</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Editor</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Assignment</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Uploads</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Reviewed</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Status</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Due</th>
               </tr>
             </thead>
 
             <tbody>
               {isLoading && (
                 <tr>
-                  <td colSpan={8} className="header-support-font px-4 py-6 text-center text-sm font-semibold text-[#5f7385]">
+                  <td colSpan={8} className="px-4 py-6 text-center text-sm text-white/55">
                     Loading projects...
                   </td>
                 </tr>
@@ -183,7 +183,7 @@ const ReviewerProjectsPage = () => {
 
               {!isLoading && filteredProjects.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="header-support-font px-4 py-6 text-center text-sm font-semibold text-[#5f7385]">
+                  <td colSpan={8} className="px-4 py-6 text-center text-sm text-white/55">
                     No projects match the current filters.
                   </td>
                 </tr>
@@ -191,30 +191,30 @@ const ReviewerProjectsPage = () => {
 
               {!isLoading &&
                 filteredProjects.map((project) => (
-                  <tr key={project.id} className="border-t border-[#cfd5db] even:bg-[#edf0f3]">
+                  <tr key={project.id} className="border-t border-white/8 even:bg-[#10151c]">
                     <td className="px-4 py-3">
-                      <p className="header-support-font text-sm font-bold text-[#001f3f]">{project.id}</p>
-                      <p className="header-support-font text-xs font-semibold text-[#5f7385]">{project.title}</p>
+                      <p className="text-sm font-semibold text-white">{project.id}</p>
+                      <p className="text-xs text-white/45">{project.title}</p>
                     </td>
-                    <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#1f2d3d]">{project.client_name}</td>
-                    <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#1f2d3d]">{project.editor_name ?? "Unassigned"}</td>
+                    <td className="px-4 py-3 text-sm text-white/55">{project.client_name}</td>
+                    <td className="px-4 py-3 text-sm text-white/55">{project.editor_name ?? "Unassigned"}</td>
                     <td className="px-4 py-3">
                       <span
-                        className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${
-                          project.assignment_state === "assigned" ? "bg-[#28a745] text-white" : "bg-[#dc3545] text-white"
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          project.assignment_state === "assigned" ? "bg-emerald-500/10 text-emerald-200 border border-emerald-500/20" : "bg-rose-500/10 text-rose-200 border border-rose-500/20"
                         }`}
                       >
                         {project.assignment_state}
                       </span>
                     </td>
-                    <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#1f2d3d]">
+                    <td className="px-4 py-3 text-sm text-white/55">
                       {project.uploaded_count}
                       {project.latest_upload_status ? ` (${project.latest_upload_status})` : ""}
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${
-                          project.is_reviewed ? "bg-[#3c8dbc] text-white" : "bg-[#6c757d] text-white"
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          project.is_reviewed ? "bg-blue-500/10 text-blue-200 border border-blue-500/20" : "bg-white/5 text-white/65 border border-white/10"
                         }`}
                       >
                         {project.is_reviewed ? "Yes" : "No"}
@@ -222,14 +222,12 @@ const ReviewerProjectsPage = () => {
                     </td>
                     <td className="px-4 py-3">
                       <span
-                        className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${
-                          statusPillMap[project.status] ?? "bg-[#6c757d] text-white"
-                        }`}
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusPillMap[project.status] ?? "bg-white/5 text-white/65 border border-white/10"}`}
                       >
                         {project.status.replace(/_/g, " ")}
                       </span>
                     </td>
-                    <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#1f2d3d]">{formatDate(project.due_at)}</td>
+                    <td className="px-4 py-3 text-sm text-white/55">{formatDate(project.due_at)}</td>
                   </tr>
                 ))}
             </tbody>

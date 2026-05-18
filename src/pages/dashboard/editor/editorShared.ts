@@ -15,12 +15,12 @@ export interface EditorDashboardData {
 }
 
 export const editorStatusToneMap: Record<string, string> = {
-  submitted: "bg-[#edf3f8] text-[#4f6b81]",
-  assigned: "bg-[#eaf6ff] text-[#1d5f97]",
-  in_edit: "bg-[#dff6ff] text-[#116a82]",
-  in_review: "bg-[#eef7ea] text-[#2d6d2d]",
-  revision_requested: "bg-[#fff0f1] text-[#9c2f3b]",
-  delivered: "bg-[#e9f8f0] text-[#1f7a52]",
+  submitted: "bg-cyan-500/10 text-cyan-200 border-cyan-500/20",
+  assigned: "bg-slate-500/10 text-slate-200 border-slate-500/25",
+  in_edit: "bg-violet-500/10 text-violet-200 border-violet-500/20",
+  in_review: "bg-blue-500/10 text-blue-200 border-blue-500/20",
+  revision_requested: "bg-amber-500/10 text-amber-200 border-amber-500/25",
+  delivered: "bg-emerald-500/10 text-emerald-200 border-emerald-500/20",
 };
 
 export const formatDate = (value?: string | null): string => {

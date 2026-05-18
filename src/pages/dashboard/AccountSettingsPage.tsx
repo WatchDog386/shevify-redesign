@@ -1,7 +1,7 @@
-import UnifiedProfileLayout from "@/components/dashboard/UnifiedProfileLayout";
+import ProfilePage from "./ProfilePage";
 
 const AccountSettingsPage = () => {
-  return <UnifiedProfileLayout />;
+  return <ProfilePage />;
 };
 
 export default AccountSettingsPage;

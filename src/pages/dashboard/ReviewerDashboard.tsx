@@ -10,7 +10,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
 import { fetchAuthorizedJson } from "@/lib/api";
@@ -87,6 +87,7 @@ const reviewerSectionMeta: Record<ReviewerSection, { title: string; subtitle: st
 const ReviewerDashboard = () => {
   const { session } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [data, setData] = useState<ReviewerDashboardData>({});
   const [queue, setQueue] = useState<ReviewerQueueRecord[]>([]);
   const [payments, setPayments] = useState<PaymentRecord[]>([]);
@@ -214,6 +215,12 @@ const ReviewerDashboard = () => {
       ];
 
   const activeSection = getReviewerSection(location.pathname);
+  const activeMiniTab = useMemo(() => {
+    if (location.pathname === "/dashboard/reviewer/users") return "users" as const;
+    if (location.pathname === "/dashboard/billing") return "billing" as const;
+    if (location.pathname === "/dashboard/analytics") return "analytics" as const;
+    return "moderation" as const;
+  }, [location.pathname]);
   const shellStats = activeSection === "queue" ? [] : stats;
 
   const highPriorityCount = queueItems.filter((item) => item.priority === "high").length;
@@ -231,12 +238,7 @@ const ReviewerDashboard = () => {
     { label: "Active Editors", value: `${(data.metrics?.active_editors ?? 0).toLocaleString()}`, icon: Users, cardTone: "bg-rose-600", footerTone: "bg-rose-700", textTone: "text-white" },
   ];
 
-  const sideSignalCards: Array<{ label: string; value: string; icon: LucideIcon; tone: string }> = [
-    { label: "Queue Size", value: `${queueItems.length.toLocaleString()}`, icon: ClipboardList, tone: "bg-amber-100 text-amber-800" },
-    { label: "High Priority", value: `${highPriorityCount.toLocaleString()}`, icon: AlertTriangle, tone: "bg-rose-100 text-rose-800" },
-    { label: "In Review", value: `${inReviewCount.toLocaleString()}`, icon: Activity, tone: "bg-emerald-100 text-emerald-800" },
-    { label: "Pending Payments", value: `${pendingPaymentsCount.toLocaleString()}`, icon: CreditCard, tone: "bg-cyan-100 text-cyan-800" },
-  ];
+  // sideSignalCards removed — signals column deleted per request
 
   const totalActiveTasks = editorLoad.reduce((total, editor) => total + editor.activeTasks, 0);
   const avgEditorLoad = editorLoad.length > 0 ? (totalActiveTasks / editorLoad.length).toFixed(1) : "0.0";
@@ -330,6 +332,34 @@ const ReviewerDashboard = () => {
     </div>
   );
 
+  // Local replacement for removed `VideoReviewCard` component
+  const VideoReviewCard = ({
+    title,
+    subtitle,
+    dark = true,
+    version,
+    priority,
+  }: {
+    title: string;
+    subtitle?: string;
+    dark?: boolean;
+    version?: string;
+    priority?: "high" | "medium" | "normal" | string;
+  }) => (
+    <div className={`w-full flex items-center justify-between py-5 ${dark ? "text-white" : "text-slate-900"}`}>
+      <div className="flex-1">
+        <div className={`text-[17px] font-semibold leading-snug tracking-[0.01em] ${dark ? "text-white" : "text-slate-800"}`}>{title}</div>
+        {subtitle && <div className={`mt-2 text-[16px] font-medium leading-snug ${dark ? "text-white/90" : "text-slate-600"}`}>{subtitle}</div>}
+        {version && <div className={`text-xs ${dark ? "text-slate-400" : "text-slate-500"} mt-1`}>{version}</div>}
+      </div>
+
+      <div className="ml-5 flex items-center gap-2.5">
+        <button className="rounded-xl border border-white/10 bg-[#0e131a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#111821]">Review</button>
+        <button className="rounded-xl bg-[#ff4b54] px-5 py-3 text-sm font-semibold text-white hover:bg-[#ff5d65]">Remove</button>
+      </div>
+    </div>
+  );
+
   return (
     <DashboardShell
       role="reviewer"
@@ -339,7 +369,7 @@ const ReviewerDashboard = () => {
       removeContentFrame={activeSection === "queue"}
     >
       {/* Global Background Wrapper */}
-      <div className="min-h-screen w-full bg-slate-50 p-4 md:p-6 text-slate-800">
+      <div className="w-full p-2 md:p-3 text-white bg-transparent h-[calc(100vh-4rem)] overflow-hidden">
         
         {error && (
           <div className="mb-4 flex items-center gap-2 rounded-md border-l-4 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm">
@@ -355,110 +385,135 @@ const ReviewerDashboard = () => {
         {activeSection === "queue" && (
           <div className="mx-auto max-w-7xl space-y-8">
             {/* Header Area */}
-            <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight text-slate-900">Overview</h2>
-                <p className="text-sm text-slate-500 mt-1">Real-time insights into your review pipeline.</p>
+                <h2 className="text-2xl font-semibold tracking-tight text-white">Overview</h2>
+                <p className="mt-1 text-xs text-[#7f8a97]">Real-time insights into your review pipeline.</p>
               </div>
-              <div className="text-sm font-medium text-slate-400">
-                <span className="text-blue-600 hover:text-blue-700 cursor-pointer">Home</span>
-                <span className="mx-2">/</span>
-                Dashboard v1
+              <div className="flex items-center gap-2">
+                <button className="rounded-xl bg-[#b7ff4a] px-5 py-2.5 text-sm font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]">
+                  Invite admin
+                </button>
               </div>
             </div>
 
-            {/* Top Stats Cards */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {topCards.map((card) => {
-                const Icon = card.icon;
-                return (
-                  <article key={card.label} className={`relative overflow-hidden rounded-xl shadow-sm transition-shadow hover:shadow-md ${card.cardTone} ${card.textTone}`}>
-                    <div className="p-5">
-                      <p className="text-4xl font-bold leading-none tracking-tight">{card.value}</p>
-                      <p className="mt-2 text-sm font-medium opacity-90">{card.label}</p>
-                    </div>
-                    <Icon className="pointer-events-none absolute right-4 top-4 h-16 w-16 opacity-20" />
-                    <footer className={`flex items-center justify-center gap-1 py-2 text-xs font-semibold uppercase tracking-wide ${card.footerTone} bg-opacity-40 backdrop-blur-sm`}>
-                      More info <ArrowRightCircle className="h-3 w-3" />
-                    </footer>
-                  </article>
-                );
-              })}
+            <div className="mt-6 flex items-start gap-6">
+              <div className="flex-1">
+                {/* Top Stats Cards */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  {topCards.map((card) => {
+                    const Icon = card.icon;
+                    return (
+                      <article key={card.label} className={`relative overflow-hidden rounded-xl shadow-sm transition-shadow hover:shadow-md ${card.cardTone} ${card.textTone}`}>
+                        <div className="p-5">
+                          <p className="text-3xl font-bold leading-none tracking-tight">{card.value}</p>
+                          <p className="mt-2 text-sm font-medium opacity-90">{card.label}</p>
+                        </div>
+                        <Icon className="pointer-events-none absolute right-3 top-3 h-10 w-10 opacity-20" />
+                        <footer className={`flex items-center justify-center gap-1 py-2 text-xs font-semibold uppercase tracking-wide ${card.footerTone} bg-opacity-40`}>More info</footer>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                {/* Secondary Nav Tabs (Users, Billing, Analytics, Moderation) */}
+                <div className="mt-8">
+                  <div className="inline-flex rounded-2xl border border-white/8 bg-[#0f141b] p-1.5 shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
+                    <button
+                      onClick={() => navigate("/dashboard/reviewer/users")}
+                      className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-medium ${activeMiniTab === "users" ? "bg-[#131923] text-white" : "text-[#98a3b0] hover:text-white"}`}
+                    >
+                      Users
+                    </button>
+                    <button
+                      onClick={() => navigate("/dashboard/billing")}
+                      className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-medium ${activeMiniTab === "billing" ? "bg-[#131923] text-white" : "text-[#98a3b0] hover:text-white"}`}
+                    >
+                      Billing
+                    </button>
+                    <button
+                      onClick={() => navigate("/dashboard/analytics")}
+                      className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-medium ${activeMiniTab === "analytics" ? "bg-[#131923] text-white" : "text-[#98a3b0] hover:text-white"}`}
+                    >
+                      Analytics
+                    </button>
+                    <button
+                      onClick={() => navigate("/dashboard/reviewer/queue")}
+                      className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-medium ${activeMiniTab === "moderation" ? "bg-[#131923] text-white" : "text-[#98a3b0] hover:text-white"}`}
+                    >
+                      Moderation
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-3">
+                  <h3 className="text-2xl font-bold text-white">Video Review</h3>
+                  <div className="space-y-3">
+                    <VideoReviewCard dark title="Untitled Cut — vlog_oct.mp4" subtitle="Copyrighted audio · reported by mira@vlog.de · 2h ago" />
+                    <VideoReviewCard dark title="Wedding Highlight v3" subtitle="User flag — spam · reported by noor@brand.io · 5h ago" />
+                  </div>
+                </div>
+              </div>
+
             </div>
 
             {/* Main Content Grid */}
             <div className="grid gap-6 xl:grid-cols-3">
-              
-              {/* Left Column: Chat & Table */}
-              <div className="space-y-6 xl:col-span-2">
-                
-                {/* Chat / Notes Section - Cleaned up */}
-                <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                  <SectionHeader title="Reviewer Notes" badge={3} />
-                  
-                  <div className="flex h-[300px] flex-col justify-between">
-                    <div className="space-y-4 overflow-y-auto pr-2">
-                      {dashboardMessages.map((message) => (
-                        <div key={message.id} className={`flex flex-col ${message.side === "right" ? "items-end" : "items-start"}`}>
-                          <div className="mb-1 flex items-baseline gap-2">
-                            <span className="text-xs font-bold text-slate-700">{message.sender}</span>
-                            <span className="text-[10px] text-slate-400">{message.timestamp}</span>
-                          </div>
-                          <div className={`max-w-[85%] rounded-lg px-4 py-2.5 text-sm shadow-sm ${
-                            message.side === "right" 
-                              ? "bg-amber-500 text-white rounded-tr-none" 
-                              : "bg-slate-100 text-slate-700 rounded-tl-none"
-                          }`}>
-                            {message.body}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                    
-                    <div className="mt-4 flex gap-2 border-t border-slate-100 pt-4">
-                      <input
-                        readOnly
-                        placeholder="Type Message ..."
-                        className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm text-slate-600 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                      />
-                      <button type="button" className="rounded-lg bg-amber-500 px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-amber-600 transition-colors">
-                        Send
-                      </button>
-                    </div>
+              {/* Left Column: Queue Table */}
+              <div className="space-y-3 xl:col-span-2">
+                <div className="rounded-2xl border border-white/8 bg-[#12161d] p-4 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-white">Pending Requests</h3>
+                    <div className="text-sm text-white/55">{queueItems.length} items</div>
                   </div>
-                </div>
 
-                {/* Latest Requests Table - Transparent & Clean */}
-                <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                  <SectionHeader title="Latest Requests" />
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead>
-                        <tr className="border-b border-slate-100 text-xs uppercase tracking-wider text-slate-500">
-                          <th className="pb-3 pl-2 font-semibold">Request ID</th>
-                          <th className="pb-3 font-semibold">Client</th>
-                          <th className="pb-3 font-semibold">Status</th>
-                          <th className="pb-3 font-semibold">Priority</th>
+                    <table className="w-full min-w-[760px] border-collapse">
+                      <thead className="bg-[#0f141b]">
+                        <tr>
+                          <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Request</th>
+                          <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Client</th>
+                          <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Status</th>
+                          <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Priority</th>
+                          <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Assign</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-50">
-                        {queueItems.slice(0, 5).map((row) => (
-                          <tr key={row.id} className="group hover:bg-slate-50/50 transition-colors">
-                            <td className="py-3 pl-2 font-medium text-slate-900">{row.id.slice(0, 8).toUpperCase()}</td>
-                            <td className="py-3 text-slate-600">{row.requested_by ?? "Client"}</td>
-                            <td className="py-3">
-                              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${statusToneMap[row.status] ?? "bg-slate-100 text-slate-600"}`}>
-                                {row.status.replace(/_/g, " ")}
-                              </span>
+                      <tbody>
+                        {queueItems.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="px-4 py-8 text-center text-white/55">No requests in the queue.</td>
+                          </tr>
+                        )}
+
+                        {queueItems.map((row) => (
+                          <tr key={row.id} className="border-t border-white/8 even:bg-[#10151c]">
+                            <td className="px-4 py-3">
+                              <p className="font-semibold text-white">{row.title}</p>
+                              <p className="mt-1 text-xs text-white/45">{row.id}</p>
                             </td>
-                            <td className="py-3">
-                              <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold capitalize ${
-                                row.priority === "high" ? "bg-rose-50 text-rose-600" :
-                                row.priority === "medium" ? "bg-amber-50 text-amber-600" :
-                                "bg-cyan-50 text-cyan-600"
-                              }`}>
-                                {row.priority ?? "normal"}
-                              </span>
+                            <td className="px-4 py-3 text-white/75">{row.requested_by ?? "Client"}</td>
+                            <td className="px-4 py-3"><span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${statusToneMap[row.status] ?? "bg-white/5 text-white/85"}`}>{row.status.replace(/_/g, " ")}</span></td>
+                            <td className="px-4 py-3 text-white/75">{row.priority}</td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <select
+                                  value={selectedEditorByRequest[row.id] ?? ""}
+                                  onChange={(e) => setSelectedEditorByRequest((prev) => ({ ...prev, [row.id]: e.target.value }))}
+                                  className="block w-full rounded border-slate-200 bg-white py-1.5 text-xs"
+                                >
+                                  <option value="">Select</option>
+                                  {assignableEditors.map((ed) => (
+                                    <option key={ed.id} value={ed.id}>{ed.full_name}</option>
+                                  ))}
+                                </select>
+                                <button
+                                  onClick={() => void handleAssignRequest(row.id)}
+                                  disabled={!selectedEditorByRequest[row.id]}
+                                  className="rounded bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                                >
+                                  Assign
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         ))}
@@ -468,71 +523,33 @@ const ReviewerDashboard = () => {
                 </div>
               </div>
 
-              {/* Right Column: Signals & Charts */}
-              <div className="space-y-6">
-                {/* Signal Cards - Flattened */}
-                <div className="grid gap-3">
-                  {sideSignalCards.map((card) => {
-                    const Icon = card.icon;
-                    return (
-                      <div key={card.label} className={`flex items-center gap-4 rounded-lg p-4 shadow-sm ring-1 ring-slate-100 transition-all hover:translate-x-1 ${card.tone}`}>
-                        <div className="rounded-full bg-white/20 p-2">
-                           <Icon className="h-6 w-6" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider opacity-80">{card.label}</p>
-                          <p className="text-xl font-black leading-none">{card.value}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Pipeline Mix Chart */}
-                <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                  <SectionHeader title="Pipeline Mix" />
-                  <div className="flex flex-col items-center justify-center gap-6">
-                    <div className="relative h-40 w-40">
-                      <div className="h-full w-full rounded-full shadow-inner" style={{ background: `conic-gradient(${donutStops})` }} />
-                      <div className="absolute inset-[28%] rounded-full bg-white shadow-sm" />
-                    </div>
-                    <div className="w-full space-y-2">
-                      {browserUsage.map((slice) => (
-                        <div key={slice.label} className="flex items-center justify-between text-sm">
-                          <div className="flex items-center gap-2">
-                            <span className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: slice.tone }} />
-                            <span className="font-medium text-slate-600">{slice.label}</span>
-                          </div>
-                          <span className="font-bold text-slate-800">{slice.value}%</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              {/* Right Column removed (kept minimal) */}
+              <div className="space-y-3" />
             </div>
+
+            {/* Signals column removed per request */}
           </div>
         )}
 
         {activeSection === "assign" && (
-          <div className="mx-auto max-w-7xl grid gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2 rounded-xl bg-white p-0 shadow-sm ring-1 ring-slate-200 overflow-hidden">
-              <div className="border-b border-slate-100 bg-slate-50/50 px-6 py-4 flex justify-between items-center">
+            <div className="mx-auto max-w-7xl grid gap-6 xl:grid-cols-3">
+            <div className="xl:col-span-2 rounded-lg bg-white p-0 border border-slate-100 overflow-hidden shadow-sm">
+              <div className="border-b border-slate-100 px-6 py-4 flex justify-between items-center bg-white">
                  <h3 className="font-bold text-slate-800">Assignment Console</h3>
                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{assignmentCandidates.length} Candidates</span>
               </div>
               
               {/* Mini Stats for Assignment */}
-              <div className="grid grid-cols-3 gap-px bg-slate-200 border-b border-slate-200">
-                 <div className="bg-slate-50 p-4 text-center">
+                <div className="grid grid-cols-3 gap-px bg-slate-50 border-b border-slate-200">
+                  <div className="bg-white p-4 text-center border-r border-slate-100">
                     <p className="text-[10px] font-bold uppercase text-slate-500">Needs Assignment</p>
                     <p className="text-xl font-extrabold text-slate-800">{assignmentCandidates.filter(r => !r.editor_id || r.status === 'submitted').length}</p>
                  </div>
-                 <div className="bg-slate-50 p-4 text-center">
+                  <div className="bg-white p-4 text-center border-r border-slate-100">
                     <p className="text-[10px] font-bold uppercase text-slate-500">Reassignments</p>
                     <p className="text-xl font-extrabold text-slate-800">{assignmentCandidates.filter(r => r.status === 'assigned').length}</p>
                  </div>
-                 <div className="bg-slate-50 p-4 text-center">
+                  <div className="bg-white p-4 text-center">
                     <p className="text-[10px] font-bold uppercase text-slate-500">Available Editors</p>
                     <p className="text-xl font-extrabold text-slate-800">{assignableEditors.length}</p>
                  </div>
@@ -555,7 +572,7 @@ const ReviewerDashboard = () => {
                       <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-500">No assignable requests.</td></tr>
                     )}
                     {assignmentCandidates.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50/50">
+                      <tr key={row.id} className="hover:bg-slate-50">
                         <td className="px-6 py-3">
                           <p className="font-bold text-slate-900">{row.id}</p>
                           <p className="text-xs text-slate-500 truncate max-w-[150px]">{row.title}</p>
@@ -590,8 +607,8 @@ const ReviewerDashboard = () => {
             </div>
 
             <div className="space-y-6">
-               <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                  <h3 className="mb-4 font-bold text-slate-800">Editor Capacity</h3>
+              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
+                <h3 className="mb-4 font-bold text-slate-800">Editor Capacity</h3>
                   <div className="space-y-4">
                     {editorLoad.map((editor) => (
                       <div key={editor.id}>
@@ -606,9 +623,9 @@ const ReviewerDashboard = () => {
                     ))}
                   </div>
                </div>
-               <div className="rounded-xl bg-blue-50 p-6 ring-1 ring-blue-100">
-                  <h3 className="mb-2 font-bold text-blue-900">Guidance</h3>
-                  <ul className="list-inside list-disc space-y-1 text-sm text-blue-800">
+              <div className="rounded-lg bg-white p-6 border border-blue-100">
+                <h3 className="mb-2 font-bold text-slate-800">Guidance</h3>
+                <ul className="list-inside list-disc space-y-1 text-sm text-slate-700">
                     <li>Prioritize high priority items.</li>
                     <li>Balance load using lower active-task editors.</li>
                     <li>Reassign stalled items to keep SLA on track.</li>
@@ -625,7 +642,7 @@ const ReviewerDashboard = () => {
               {editorSummaryCards.map((card) => {
                 const Icon = card.icon;
                 return (
-                  <article key={card.label} className={`relative overflow-hidden rounded-xl shadow-sm ${card.cardTone} ${card.textTone}`}>
+                  <article key={card.label} className={`relative overflow-hidden rounded-lg border border-slate-100 shadow-sm ${card.cardTone} ${card.textTone}`}>
                     <div className="p-5">
                       <p className="text-3xl font-bold">{card.value}</p>
                       <p className="mt-1 text-sm font-medium opacity-90">{card.label}</p>
@@ -638,7 +655,7 @@ const ReviewerDashboard = () => {
 
             <div className="grid gap-6 lg:grid-cols-3">
               {/* Workload */}
-              <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-1">
+              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
                 <SectionHeader title="Workload Distribution" />
                 <div className="space-y-5">
                   {editorLoad.map((editor) => (
@@ -656,7 +673,7 @@ const ReviewerDashboard = () => {
               </div>
 
               {/* Compliance */}
-              <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-1">
+              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
                 <SectionHeader title="Compliance Snapshot" />
                 <div className="space-y-5">
                   {editorComplianceRows.map((item) => (
@@ -674,7 +691,7 @@ const ReviewerDashboard = () => {
               </div>
 
               {/* Team Pulse */}
-              <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200 lg:col-span-1">
+              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
                 <SectionHeader title="Team Pulse" />
                 <div className="space-y-3">
                    {[
@@ -694,11 +711,11 @@ const ReviewerDashboard = () => {
 
             {/* Bottom Section: Members & Ops */}
             <div className="grid gap-6 lg:grid-cols-2">
-               <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+               <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
                   <SectionHeader title="Top Contributors" />
                   <div className="space-y-3">
                     {members.slice(0, 4).map((member) => (
-                      <div key={member.name} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50/50 px-4 py-3">
+                      <div key={member.name} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-white">
                              {member.name.split(" ").map(p=>p[0]).join("").slice(0,2)}
@@ -711,7 +728,7 @@ const ReviewerDashboard = () => {
                   </div>
                </div>
 
-               <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+               <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
                   <SectionHeader title="Ops Indicators" />
                   <div className="grid grid-cols-2 gap-4">
                      {[
@@ -736,8 +753,8 @@ const ReviewerDashboard = () => {
 
         {activeSection === "audit" && (
           <div className="mx-auto max-w-7xl">
-            <div className="rounded-xl bg-white shadow-sm ring-1 ring-slate-200 overflow-hidden">
-              <div className="border-b border-slate-100 bg-slate-50/50 px-6 py-4">
+            <div className="rounded-lg bg-white shadow-sm border border-slate-100 overflow-hidden">
+              <div className="border-b border-slate-100 px-6 py-4 bg-white">
                 <h3 className="font-bold text-slate-800">Payment Audit Trail</h3>
               </div>
               <div className="overflow-x-auto">
@@ -754,7 +771,7 @@ const ReviewerDashboard = () => {
                   <tbody className="divide-y divide-slate-100">
                     {payments.length === 0 && <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">No records found.</td></tr>}
                     {payments.map((payment) => (
-                      <tr key={payment.id} className="hover:bg-slate-50/50">
+                      <tr key={payment.id} className="hover:bg-slate-50">
                         <td className="px-6 py-3 font-medium text-slate-900">{payment.request_title}</td>
                         <td className="px-6 py-3 text-slate-600">{payment.client_name}</td>
                         <td className="px-6 py-3 font-mono text-slate-700">{(payment.amount_cents / 100).toFixed(2)} {payment.currency}</td>

@@ -4,11 +4,15 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   full_name text,
+  avatar_url text,
   role text not null default 'client' check (role in ('client', 'reviewer', 'editor')),
   is_suspended boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.profiles
+add column if not exists avatar_url text;
 
 alter table public.profiles
 add column if not exists is_suspended boolean not null default false;
@@ -104,23 +108,58 @@ begin
 end;
 $$;
 
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, full_name, avatar_url, role, is_suspended)
+  values (
+    new.id,
+    new.email,
+    nullif(new.raw_user_meta_data->>'full_name', ''),
+    nullif(new.raw_user_meta_data->>'avatar_url', ''),
+    coalesce(nullif(new.raw_user_meta_data->>'role', ''), 'client'),
+    false
+  )
+  on conflict (id) do update
+  set
+    email = excluded.email,
+    full_name = excluded.full_name,
+    avatar_url = excluded.avatar_url,
+    role = excluded.role,
+    is_suspended = excluded.is_suspended,
+    updated_at = now();
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row
+execute function public.handle_new_user();
+
 drop trigger if exists trg_profiles_updated_at on public.profiles;
 create trigger trg_profiles_updated_at
 before update on public.profiles
 for each row
-execute procedure public.set_updated_at();
+execute function public.set_updated_at();
 
 drop trigger if exists trg_video_requests_updated_at on public.video_requests;
 create trigger trg_video_requests_updated_at
 before update on public.video_requests
 for each row
-execute procedure public.set_updated_at();
+execute function public.set_updated_at();
 
 drop trigger if exists trg_payments_updated_at on public.payments;
 create trigger trg_payments_updated_at
 before update on public.payments
 for each row
-execute procedure public.set_updated_at();
+execute function public.set_updated_at();
 
 create or replace function public.is_request_member(request_uuid uuid, user_uuid uuid)
 returns boolean
@@ -153,6 +192,13 @@ create policy "profiles_select_own"
 on public.profiles
 for select
 using (auth.uid() = id);
+
+drop policy if exists "profiles_select_authenticated" on public.profiles;
+create policy "profiles_select_authenticated"
+on public.profiles
+for select
+to authenticated
+using (true);
 
 drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own"
@@ -195,12 +241,20 @@ with check (
   )
 );
 
+drop policy if exists "video_requests_client_update_review" on public.video_requests;
+create policy "video_requests_client_update_review"
+on public.video_requests
+for update
+to authenticated
+using (client_id = auth.uid() and status = 'in_review')
+with check (client_id = auth.uid() and status in ('revision_requested', 'delivered'));
+
 drop policy if exists "video_requests_editor_update_assigned" on public.video_requests;
 create policy "video_requests_editor_update_assigned"
 on public.video_requests
 for update
 using (editor_id = auth.uid())
-with check (editor_id = auth.uid());
+with check (editor_id = auth.uid() or (editor_id is null and status = 'submitted'));
 
 -- Comments
 drop policy if exists "review_comments_members_select" on public.review_comments;
@@ -319,3 +373,14 @@ with check (
       and p.role = 'reviewer'
   )
 );
+
+-- Data API grants (Supabase defaults changed on 2026-04-28; new projects may require explicit grants)
+grant select, insert, update, delete on public.profiles to authenticated;
+grant select, insert, update, delete on public.video_requests to authenticated;
+grant select, insert, update, delete on public.review_comments to authenticated;
+grant select, insert, update, delete on public.request_messages to authenticated;
+grant select, insert, update, delete on public.request_feedback to authenticated;
+grant select, insert, update, delete on public.request_uploads to authenticated;
+grant select, insert, update, delete on public.payments to authenticated;
+
+grant execute on function public.is_request_member(uuid, uuid) to authenticated;

@@ -43,6 +43,8 @@ const FeedbackStars = ({ score, sizeClass = "h-4 w-4" }: { score: number; sizeCl
 const ClientFeedbackPage = () => {
   const { session } = useAuth();
   const { error: dashboardError, requests, refresh } = useClientDashboardData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const surfaceSoftClassName = "rounded-xl border border-white/10 bg-[#10151c]";
   const [activeRequestId, setActiveRequestId] = useState<string>("");
   const [feedbackItems, setFeedbackItems] = useState<RequestFeedbackRecord[]>([]);
   const [decision, setDecision] = useState<"approved" | "revision_requested" | "comment">("comment");
@@ -175,6 +177,11 @@ const ClientFeedbackPage = () => {
       return;
     }
 
+    if ((decision === "approved" || decision === "revision_requested") && activeRequest?.status !== "in_review") {
+      setFormError("You can only approve or request revisions once the project is in review.");
+      return;
+    }
+
     setIsSubmitting(true);
     setFormError(null);
     setFormMessage(null);
@@ -185,11 +192,25 @@ const ClientFeedbackPage = () => {
         note: note.trim(),
       });
 
+      if (decision === "revision_requested") {
+        await updateRequestStatus(session.access_token, activeRequestId, "revision_requested");
+      }
+
+      if (decision === "approved") {
+        await updateRequestStatus(session.access_token, activeRequestId, "delivered");
+      }
+
       const response = await getRequestFeedback(session.access_token, activeRequestId);
       setFeedbackItems(response);
       setNote("");
       setDecision("comment");
-      setFormMessage("Feedback sent successfully.");
+      setFormMessage(
+        decision === "approved"
+          ? "Project marked complete."
+          : decision === "revision_requested"
+            ? "Project sent back for redo."
+            : "Feedback sent successfully.",
+      );
       await refresh();
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : "Could not submit feedback";
@@ -201,6 +222,11 @@ const ClientFeedbackPage = () => {
 
   const handleSendBackForRedo = async () => {
     if (!session?.access_token || !activeRequestId) {
+      return;
+    }
+
+    if (activeRequest?.status !== "in_review") {
+      setFormError("You can request revisions once the project is in review.");
       return;
     }
 
@@ -219,6 +245,8 @@ const ClientFeedbackPage = () => {
         note: note.trim(),
       });
 
+      await updateRequestStatus(session.access_token, activeRequestId, "revision_requested");
+
       const response = await getRequestFeedback(session.access_token, activeRequestId);
       setFeedbackItems(response);
       setNote("");
@@ -235,6 +263,11 @@ const ClientFeedbackPage = () => {
 
   const handleMarkComplete = async () => {
     if (!session?.access_token || !activeRequestId) {
+      return;
+    }
+
+    if (activeRequest?.status !== "in_review") {
+      setFormError("You can mark a project complete once it is in review.");
       return;
     }
 
@@ -279,40 +312,40 @@ const ClientFeedbackPage = () => {
       stats={[]}
     >
       {(dashboardError || formError) && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {formError ?? dashboardError}
         </div>
       )}
       {formMessage && (
-        <div className="header-support-font border border-[#9cc8b7] bg-[#e5f4ee] px-4 py-3 text-sm font-semibold text-[#1f7a5f]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
           {formMessage}
         </div>
       )}
 
-      <section className="border border-[#d5dbe1] bg-[#f2f3f5] shadow-[0_8px_16px_rgba(0,0,0,0.08)]">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d8dde3] bg-[#f8f9fa] px-4 py-3">
+      <section className={`overflow-hidden ${surfaceClassName}`}>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-4 py-3">
           <div className="flex items-center gap-2">
-            <p className="header-display-font text-[1.02rem] font-semibold text-[#37424d]">Feedback</p>
-            <Filter className="h-4 w-4 text-[#7f8b97]" />
+            <p className="text-[16px] font-semibold text-white">Feedback</p>
+            <Filter className="h-4 w-4 text-white/45" />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select className="header-support-font border border-[#ccd4dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#5b6670]">
+            <select className={`${surfaceSoftClassName} px-3 py-2 text-sm text-white/85 outline-none`}>
               <option>This month</option>
               <option>Last month</option>
               <option>This quarter</option>
             </select>
 
-            <div className="header-support-font inline-flex items-center gap-2 border border-[#ccd4dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#5b6670]">
+            <div className={`inline-flex items-center gap-2 ${surfaceSoftClassName} px-3 py-2 text-sm text-white/75`}>
               <span>{feedbackWindowStart}</span>
-              <span className="text-[#9ba6b2]">-&gt;</span>
+              <span className="text-white/35">-&gt;</span>
               <span>{feedbackWindowEnd}</span>
             </div>
 
             <select
               value={activeRequestId}
               onChange={(event) => setActiveRequestId(event.target.value)}
-              className="header-support-font border border-[#ccd4dc] bg-white px-3 py-1.5 text-xs font-semibold text-[#5b6670]"
+              className={`${surfaceSoftClassName} px-3 py-2 text-sm text-white/85 outline-none`}
             >
               {requests.length === 0 && <option value="">No requests</option>}
               {requests.map((request) => (
@@ -324,7 +357,7 @@ const ClientFeedbackPage = () => {
 
             <button
               type="button"
-              className="header-support-font border border-[#52b9e8] bg-white px-4 py-1.5 text-xs font-semibold text-[#2ea8df]"
+              className={`${surfaceSoftClassName} px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#111821]`}
             >
               Settings
             </button>
@@ -332,27 +365,27 @@ const ClientFeedbackPage = () => {
         </header>
 
         <div className="p-4">
-          <article className="border border-[#dde2e7] bg-[#f6f7f8] p-4">
+          <article className={`${surfaceSoftClassName} p-4`}>
             <div className="grid gap-4 lg:grid-cols-[1fr_1.2fr_1fr]">
-              <div className="flex flex-col items-center justify-center border-r border-[#e2e6ea] px-4 py-2 lg:items-center lg:text-center">
-                <p className="header-display-font text-[3rem] font-semibold leading-none text-[#3f4953]">{averageRating.toFixed(1)}</p>
-                <p className="header-support-font mt-2 text-[1.35rem] font-semibold text-[#5a636c]">Overall average rating</p>
-                <p className="header-support-font mt-1 text-xs font-semibold text-[#8d97a1]">based on {scoredFeedback.length || 1} reviews</p>
+              <div className="flex flex-col items-center justify-center border-white/8 px-4 py-2 lg:items-center lg:text-center lg:border-r">
+                <p className="text-[3rem] font-semibold leading-none tracking-tight text-white">{averageRating.toFixed(1)}</p>
+                <p className="mt-2 text-[16px] font-semibold text-white/85">Overall average rating</p>
+                <p className="mt-1 text-xs text-white/45">based on {scoredFeedback.length || 1} reviews</p>
                 <div className="mt-3">
                   <FeedbackStars score={averageRating} sizeClass="h-5 w-5" />
                 </div>
               </div>
 
-              <div className="border-r border-[#e2e6ea] px-4 py-2">
+              <div className="border-white/8 px-4 py-2 lg:border-r">
                 <div className="grid gap-2">
                   {ratingDistribution.map((row) => (
                     <div key={`distribution-${row.level}`} className="grid grid-cols-[22px_18px_1fr_44px] items-center gap-2">
-                      <span className="header-support-font text-xs font-semibold text-[#6d7883]">{row.level}</span>
+                      <span className="text-xs font-semibold text-white/65">{row.level}</span>
                       <Star className="h-3.5 w-3.5 fill-[#f4a300] text-[#f4a300]" />
-                      <div className="h-4 border border-[#d8dfe6] bg-white">
-                        <div className="h-full bg-[#f3b63e]" style={{ width: `${row.percentage}%` }} />
+                      <div className="h-4 overflow-hidden rounded-full bg-black/20">
+                        <div className="h-full rounded-full bg-[#f3b63e]" style={{ width: `${row.percentage}%` }} />
                       </div>
-                      <span className="header-support-font text-xs font-semibold text-[#78838f]">{row.percentage}%</span>
+                      <span className="text-xs font-semibold text-white/55">{row.percentage}%</span>
                     </div>
                   ))}
                 </div>
@@ -361,19 +394,19 @@ const ClientFeedbackPage = () => {
               <div className="px-2 py-2">
                 <div className="grid gap-2.5">
                   <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-                    <span className="header-support-font text-sm font-semibold text-[#67727d]">Food &amp; drinks</span>
+                    <span className="text-sm font-medium text-white/70">Food &amp; drinks</span>
                     <FeedbackStars score={categoryAverages.food} />
                   </div>
                   <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-                    <span className="header-support-font text-sm font-semibold text-[#67727d]">Service</span>
+                    <span className="text-sm font-medium text-white/70">Service</span>
                     <FeedbackStars score={categoryAverages.service} />
                   </div>
                   <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-                    <span className="header-support-font text-sm font-semibold text-[#67727d]">Atmosphere</span>
+                    <span className="text-sm font-medium text-white/70">Atmosphere</span>
                     <FeedbackStars score={categoryAverages.atmosphere} />
                   </div>
                   <div className="grid grid-cols-[1fr_auto] items-center gap-2">
-                    <span className="header-support-font text-sm font-semibold text-[#67727d]">Overall satisfaction</span>
+                    <span className="text-sm font-medium text-white/70">Overall satisfaction</span>
                     <FeedbackStars score={categoryAverages.overall} />
                   </div>
                 </div>
@@ -383,37 +416,37 @@ const ClientFeedbackPage = () => {
 
           <div className="mt-4 grid gap-3">
             {isLoadingFeedback && (
-              <p className="header-support-font border border-[#d8dde3] bg-white px-4 py-4 text-sm font-semibold text-[#6b7581]">
+              <p className="rounded-xl border border-white/10 bg-[#0f141b] px-4 py-4 text-sm text-white/55">
                 Loading feedback...
               </p>
             )}
 
             {!isLoadingFeedback && scoredFeedback.length === 0 && (
-              <p className="header-support-font border border-[#d8dde3] bg-white px-4 py-4 text-sm font-semibold text-[#6b7581]">
+              <p className="rounded-xl border border-white/10 bg-[#0f141b] px-4 py-4 text-sm text-white/55">
                 No feedback entries yet.
               </p>
             )}
 
             {!isLoadingFeedback &&
               scoredFeedback.map((item) => (
-                <article key={item.id} className="border border-[#d8dde3] bg-[#f6f7f8] p-4">
+                <article key={item.id} className={`${surfaceSoftClassName} p-4`}>
                   <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr_1fr]">
                     <div>
-                      <p className="header-display-font text-[1.05rem] font-semibold text-[#26a1d8]">
+                      <p className="text-[16px] font-semibold text-white">
                         {requests.find((request) => request.id === item.request_id)?.title ?? "Request"}
                       </p>
-                      <p className="header-support-font mt-1 text-xs font-semibold text-[#9da6af]">
+                      <p className="mt-1 text-xs text-white/45">
                         {new Date(item.created_at).toLocaleDateString()} Order
                       </p>
-                      <p className="header-support-font mt-3 text-sm font-semibold text-[#616b76]">Feedback</p>
-                      <p className="header-support-font mt-1 text-sm font-semibold text-[#48535f]">{item.note}</p>
+                      <p className="mt-3 text-sm font-medium text-white/65">Feedback</p>
+                      <p className="mt-1 text-sm text-white/85">{item.note}</p>
                     </div>
 
                     <div>
                       <div className="mb-2">
                         <FeedbackStars score={item.ratings.overall} sizeClass="h-5 w-5" />
                       </div>
-                      <div className="header-support-font grid gap-2 text-sm font-semibold text-[#6a7480]">
+                      <div className="grid gap-2 text-sm text-white/55">
                         <p>Food &amp; drinks</p>
                         <p>Service</p>
                         <p>Atmosphere</p>
@@ -431,7 +464,7 @@ const ClientFeedbackPage = () => {
 
                       <button
                         type="button"
-                        className="header-support-font w-fit border border-[#b6bdc6] bg-[#eceff2] px-6 py-1.5 text-xs font-semibold text-[#58616d]"
+                        className="w-fit rounded-xl border border-white/10 bg-[#0f141b] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#111821]"
                       >
                         Reply
                       </button>
@@ -441,23 +474,23 @@ const ClientFeedbackPage = () => {
               ))}
           </div>
 
-          <form className="mt-4 border border-[#d8dde3] bg-white p-4" onSubmit={handleSubmitFeedback}>
+          <form className="mt-4 rounded-xl border border-white/10 bg-[#0f141b] p-4" onSubmit={handleSubmitFeedback}>
             <div className="grid gap-3 sm:grid-cols-[190px_minmax(0,1fr)] sm:items-center">
-              <label htmlFor="feedbackDecision" className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]">
+              <label htmlFor="feedbackDecision" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
                 Decision
               </label>
               <select
                 id="feedbackDecision"
                 value={decision}
                 onChange={(event) => setDecision(event.target.value as "approved" | "revision_requested" | "comment")}
-                className="header-support-font border border-[#ccd4dc] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none"
               >
                 <option value="comment">Comment</option>
                 <option value="approved">Approve</option>
                 <option value="revision_requested">Request Revision</option>
               </select>
 
-              <label htmlFor="feedbackNote" className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]">
+              <label htmlFor="feedbackNote" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
                 Feedback note
               </label>
               <textarea
@@ -466,7 +499,7 @@ const ClientFeedbackPage = () => {
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
                 placeholder="Share clear edits, approvals, or revision details"
-                className="header-support-font border border-[#ccd4dc] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none placeholder:text-[#728493]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35"
               />
             </div>
 
@@ -474,7 +507,7 @@ const ClientFeedbackPage = () => {
               <button
                 type="submit"
                 disabled={!activeRequestId || !note.trim() || isSubmitting}
-                className="header-support-font border border-[#16a375] bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isSubmitting ? "Submitting..." : "Submit Feedback"}
               </button>
@@ -483,7 +516,7 @@ const ClientFeedbackPage = () => {
                 type="button"
                 onClick={() => void handleSendBackForRedo()}
                 disabled={!activeRequestId || !note.trim() || isActingLifecycle}
-                className="header-support-font border border-[#c53a48] bg-[#d24a58] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-xl bg-[#ff4b54] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#ff5d65] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isActingLifecycle ? "Working..." : "Send Back for Redo"}
               </button>
@@ -492,13 +525,13 @@ const ClientFeedbackPage = () => {
                 type="button"
                 onClick={() => void handleMarkComplete()}
                 disabled={!activeRequestId || isActingLifecycle}
-                className="header-support-font border border-[#16a375] bg-[#179d72] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className={`${surfaceSoftClassName} px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#111821] disabled:cursor-not-allowed disabled:opacity-60`}
               >
                 {isActingLifecycle ? "Working..." : "Mark Project Complete"}
               </button>
 
               {activeRequest && (
-                <p className="header-support-font ml-auto text-xs font-semibold text-[#6f7a86]">
+                <p className="ml-auto text-xs text-white/45">
                   Current status: {activeRequest.status.replace(/_/g, " ")}
                 </p>
               )}

@@ -6,13 +6,16 @@ import { formatDateTime, toRelativeHours } from "./editorShared";
 import { useEditorWorkspaceData } from "./useEditorWorkspaceData";
 
 const feedbackDecisionTone: Record<string, string> = {
-  approved: "bg-[#e9f8f0] text-[#1f7a52]",
-  revision_requested: "bg-[#fff2e8] text-[#b45309]",
-  comment: "bg-[#eef6ff] text-[#1f5b8f]",
+  approved: "bg-emerald-500/10 text-emerald-200 border-emerald-500/20",
+  revision_requested: "bg-amber-500/10 text-amber-200 border-amber-500/25",
+  comment: "bg-blue-500/10 text-blue-200 border-blue-500/20",
 };
 
 const EditorFeedbackPage = () => {
   const { assignments, stats, error: loadError, accessToken } = useEditorWorkspaceData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const surfaceSoftClassName = "rounded-xl border border-white/10 bg-[#10151c]";
+  const inputClassName = "rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35";
   const [activeRequestId, setActiveRequestId] = useState<string>("");
   const [feedbackItems, setFeedbackItems] = useState<RequestFeedbackRecord[]>([]);
   const [reply, setReply] = useState("");
@@ -131,69 +134,69 @@ const EditorFeedbackPage = () => {
       stats={stats}
     >
       {(loadError || formError) && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {formError ?? loadError}
         </div>
       )}
       {formMessage && (
-        <div className="header-support-font border border-[#9cc8b7] bg-[#e5f4ee] px-4 py-3 text-sm font-semibold text-[#1f7a5f]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
           {formMessage}
         </div>
       )}
 
       <section className="grid gap-4 xl:grid-cols-[1.1fr_1fr_1fr]">
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Feedback Analysis</h3>
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Feedback Analysis</h3>
           <div className="mt-4 grid gap-2">
-            <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f6f9fc] px-3 py-2">
-              <span className="header-support-font text-sm font-semibold text-[#3b586f]">Approved</span>
-              <span className="header-display-font text-sm font-extrabold text-[#1f3446]">{summary.approved}</span>
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+              <span className="text-sm font-medium text-white/70">Approved</span>
+              <span className="text-sm font-semibold text-white">{summary.approved}</span>
             </div>
-            <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f6f9fc] px-3 py-2">
-              <span className="header-support-font text-sm font-semibold text-[#3b586f]">Revisions</span>
-              <span className="header-display-font text-sm font-extrabold text-[#1f3446]">{summary.revisionRequested}</span>
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+              <span className="text-sm font-medium text-white/70">Revisions</span>
+              <span className="text-sm font-semibold text-white">{summary.revisionRequested}</span>
             </div>
-            <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f6f9fc] px-3 py-2">
-              <span className="header-support-font text-sm font-semibold text-[#3b586f]">Comments</span>
-              <span className="header-display-font text-sm font-extrabold text-[#1f3446]">{summary.comments}</span>
+            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+              <span className="text-sm font-medium text-white/70">Comments</span>
+              <span className="text-sm font-semibold text-white">{summary.comments}</span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => void handleStartRedo()}
             disabled={!activeRequestId || isStartingRedo}
-            className="header-support-font mt-4 border border-[#1f88e5] bg-[#1f88e5] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:opacity-60"
+            className="mt-4 inline-flex items-center rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:opacity-60"
           >
             {isStartingRedo ? "Saving" : "Start Redo For Selected"}
           </button>
         </article>
 
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
+        <article className={`${surfaceClassName} p-5`}>
           <div className="mb-3 flex items-center justify-between">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Quality Trend</h3>
-            <BarChart3 className="h-5 w-5 text-[#1f88e5]" />
+            <h3 className="text-[16px] font-semibold text-white">Quality Trend</h3>
+            <BarChart3 className="h-5 w-5 text-white/55" />
           </div>
           <div className="grid gap-3">
             {trendRows.map((row) => (
               <div key={row.label}>
                 <div className="mb-1 flex items-center justify-between">
-                  <p className="header-support-font text-xs font-semibold text-[#3f5b71]">{row.label}</p>
-                  <p className="header-support-font text-xs font-bold text-[#3f5b71]">{row.value}%</p>
+                  <p className="text-xs font-semibold text-white/65">{row.label}</p>
+                  <p className="text-xs font-semibold text-white/65">{row.value}%</p>
                 </div>
-                <div className="h-2.5 overflow-hidden bg-[#e3e9ef]">
-                  <div className="h-full bg-[#1f88e5]" style={{ width: `${row.value}%` }} />
+                <div className="h-2.5 overflow-hidden rounded-full bg-black/20">
+                  <div className="h-full rounded-full bg-[#b7ff4a]" style={{ width: `${row.value}%` }} />
                 </div>
               </div>
             ))}
           </div>
         </article>
 
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Queue Selector</h3>
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Queue Selector</h3>
           <select
             value={activeRequestId}
             onChange={(event) => setActiveRequestId(event.target.value)}
-            className="header-support-font mt-4 w-full border border-[#c9d4de] bg-white px-3 py-2 text-sm font-semibold text-[#2d4a62]"
+            className={`${inputClassName} mt-4 w-full`}
           >
             {feedbackQueue.length === 0 && <option value="">No feedback queue</option>}
             {feedbackQueue.map((assignment) => (
@@ -203,9 +206,9 @@ const EditorFeedbackPage = () => {
             ))}
           </select>
 
-          <div className="mt-4 border border-[#dde4ec] bg-[#f6f9fc] p-3">
-            <p className="header-support-font text-xs font-bold uppercase tracking-[0.1em] text-[#4c6680]">Guidance</p>
-            <p className="header-support-font mt-2 text-sm font-semibold text-[#456179]">
+          <div className={`mt-4 ${surfaceSoftClassName} p-3`}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Guidance</p>
+            <p className="mt-2 text-sm text-[#7f8a97]">
               Use feedback decisions as structured signals: revision requests should move immediately into focused redo execution.
             </p>
           </div>
@@ -213,44 +216,44 @@ const EditorFeedbackPage = () => {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.55fr_1fr]">
-        <article className="border border-[#cfd6de] bg-white shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <header className="flex items-center justify-between border-b border-[#dde4ec] bg-[#f4f8fc] px-5 py-3">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Feedback Inbox</h3>
-            <MessageSquareMore className="h-4 w-4 text-[#1f88e5]" />
+        <article className={`${surfaceClassName} overflow-hidden`}>
+          <header className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+            <h3 className="text-[16px] font-semibold text-white">Feedback Inbox</h3>
+            <MessageSquareMore className="h-4 w-4 text-white/55" />
           </header>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse">
-              <thead className="bg-[#f8fafc]">
+              <thead className="bg-[#0f141b]">
                 <tr>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Decision</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Note</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Time</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Decision</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Note</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Time</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoadingFeedback && (
                   <tr>
-                    <td colSpan={3} className="header-support-font px-4 py-5 text-center text-sm font-semibold text-[#5d7388]">Loading feedback...</td>
+                    <td colSpan={3} className="px-4 py-5 text-center text-sm text-white/55">Loading feedback...</td>
                   </tr>
                 )}
 
                 {!isLoadingFeedback && feedbackItems.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="header-support-font px-4 py-5 text-center text-sm font-semibold text-[#5d7388]">No feedback items for this project.</td>
+                    <td colSpan={3} className="px-4 py-5 text-center text-sm text-white/55">No feedback items for this project.</td>
                   </tr>
                 )}
 
                 {!isLoadingFeedback &&
                   feedbackItems.map((item) => (
-                    <tr key={item.id} className="border-t border-[#e3e9ef] even:bg-[#fbfdff]">
+                    <tr key={item.id} className="border-t border-white/8 even:bg-[#10151c]">
                       <td className="px-4 py-3">
                         <span className={`header-support-font inline-flex border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${feedbackDecisionTone[item.decision] ?? "bg-[#eef6ff] text-[#1f5b8f]"}`}>
                           {item.decision.replace(/_/g, " ")}
                         </span>
                       </td>
-                      <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#35516a]">{item.note}</td>
-                      <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#5c758a]">{toRelativeHours(item.created_at)}</td>
+                      <td className="px-4 py-3 text-sm text-white/75">{item.note}</td>
+                      <td className="px-4 py-3 text-sm text-white/55">{toRelativeHours(item.created_at)}</td>
                     </tr>
                   ))}
               </tbody>
@@ -258,9 +261,9 @@ const EditorFeedbackPage = () => {
           </div>
         </article>
 
-        <form className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]" onSubmit={handleSendReply}>
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Reply Panel</h3>
-          <p className="header-support-font mt-2 text-xs font-semibold text-[#688095]">
+        <form className={`${surfaceClassName} p-5`} onSubmit={handleSendReply}>
+          <h3 className="text-[16px] font-semibold text-white">Reply Panel</h3>
+          <p className="mt-2 text-xs text-white/45">
             Last update: {feedbackItems[0] ? formatDateTime(feedbackItems[0].created_at) : "No recent feedback"}
           </p>
 
@@ -269,13 +272,13 @@ const EditorFeedbackPage = () => {
             value={reply}
             onChange={(event) => setReply(event.target.value)}
             placeholder="Write your response and delivery plan"
-            className="header-support-font mt-4 w-full border border-[#c9d4de] bg-white px-3 py-2 text-sm font-semibold text-[#2f4b64] outline-none placeholder:text-[#90a3b5]"
+            className={`${inputClassName} mt-4 w-full`}
           />
 
           <button
             type="submit"
             disabled={!activeRequestId || !reply.trim() || isSendingReply}
-            className="header-support-font mt-3 inline-flex items-center gap-2 border border-[#1f88e5] bg-[#1f88e5] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:opacity-60"
+            className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:opacity-60"
           >
             <Send className="h-3.5 w-3.5" />
             {isSendingReply ? "Sending" : "Send Reply"}

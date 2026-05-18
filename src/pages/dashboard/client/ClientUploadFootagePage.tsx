@@ -8,6 +8,9 @@ import { useClientDashboardData } from "./useClientDashboardData";
 const ClientUploadFootagePage = () => {
   const { session } = useAuth();
   const { error: dashboardError, stats, requests, refresh } = useClientDashboardData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const labelClassName = "text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55";
+  const inputClassName = "rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35";
   const [requestTitle, setRequestTitle] = useState("");
   const [notes, setNotes] = useState("");
   const [targetFormat, setTargetFormat] = useState("");
@@ -129,22 +132,22 @@ const ClientUploadFootagePage = () => {
       stats={stats}
     >
       {(dashboardError || formError) && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {formError ?? dashboardError}
         </div>
       )}
       {formMessage && (
-        <div className="header-support-font border border-[#9cc8b7] bg-[#e5f4ee] px-4 py-3 text-sm font-semibold text-[#1f7a5f]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
           {formMessage}
         </div>
       )}
 
       <section className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
-        <form className="border border-[#b8bcc1] bg-[#e8ebee] p-5 shadow-[0_8px_14px_rgba(0,0,0,0.07)]" onSubmit={handleSubmit}>
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Upload New Footage</h3>
+        <form className={`${surfaceClassName} p-5`} onSubmit={handleSubmit}>
+          <h3 className="text-[16px] font-semibold text-white">Upload New Footage</h3>
 
           <div className="mt-4 grid gap-3">
-            <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="projectName">
+            <label className={labelClassName} htmlFor="projectName">
               Project Name
             </label>
             <input
@@ -154,10 +157,10 @@ const ClientUploadFootagePage = () => {
               onChange={(event) => setRequestTitle(event.target.value)}
               required
               placeholder="Spring launch hero video"
-              className="header-support-font border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none placeholder:text-[#728493]"
+              className={inputClassName}
             />
 
-            <label className="header-support-font mt-2 text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="notes">
+            <label className={`${labelClassName} mt-2`} htmlFor="notes">
               Notes for editor
             </label>
             <textarea
@@ -166,12 +169,12 @@ const ClientUploadFootagePage = () => {
               value={notes}
               onChange={(event) => setNotes(event.target.value)}
               placeholder="Preferred pacing, brand references, CTA direction"
-              className="header-support-font border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none placeholder:text-[#728493]"
+              className={inputClassName}
             />
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="targetFormat">
+                <label className={labelClassName} htmlFor="targetFormat">
                   Target format
                 </label>
                 <input
@@ -180,12 +183,12 @@ const ClientUploadFootagePage = () => {
                   value={targetFormat}
                   onChange={(event) => setTargetFormat(event.target.value)}
                   placeholder="16:9, 9:16, YouTube, Reels"
-                  className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none placeholder:text-[#728493]"
+                  className={`${inputClassName} mt-1 w-full`}
                 />
               </div>
 
               <div>
-                <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="dueAt">
+                <label className={labelClassName} htmlFor="dueAt">
                   Due date
                 </label>
                 <input
@@ -193,19 +196,19 @@ const ClientUploadFootagePage = () => {
                   type="datetime-local"
                   value={dueAt}
                   onChange={(event) => setDueAt(event.target.value)}
-                  className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none"
+                  className={`${inputClassName} mt-1 w-full`}
                 />
               </div>
 
               <div>
-                <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="priority">
+                <label className={labelClassName} htmlFor="priority">
                   Priority
                 </label>
                 <select
                   id="priority"
                   value={priority}
                   onChange={(event) => setPriority(event.target.value as "low" | "normal" | "high")}
-                  className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                  className={`${inputClassName} mt-1 w-full`}
                 >
                   <option value="low">Low</option>
                   <option value="normal">Normal</option>
@@ -214,7 +217,7 @@ const ClientUploadFootagePage = () => {
               </div>
 
               <div>
-                <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="paymentAmount">
+                <label className={labelClassName} htmlFor="paymentAmount">
                   Payment amount (USD)
                 </label>
                 <input
@@ -225,12 +228,12 @@ const ClientUploadFootagePage = () => {
                   value={paymentAmount}
                   onChange={(event) => setPaymentAmount(event.target.value)}
                   placeholder="Optional"
-                  className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                  className={`${inputClassName} mt-1 w-full`}
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="paymentProvider">
+                <label className={labelClassName} htmlFor="paymentProvider">
                   Payment provider
                 </label>
                 <input
@@ -238,19 +241,19 @@ const ClientUploadFootagePage = () => {
                   type="text"
                   value={paymentProvider}
                   onChange={(event) => setPaymentProvider(event.target.value)}
-                  className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                  className={`${inputClassName} mt-1 w-full`}
                 />
               </div>
             </div>
 
-            <div className="mt-2 border border-dashed border-[#9fa4aa] bg-[#eef2f6] px-4 py-8 text-center">
-              <UploadCloud className="mx-auto h-8 w-8 text-[#2f6f91]" />
-              <p className="header-support-font mt-2 text-sm font-semibold text-[#2b4358]">Attach upload metadata for this request</p>
-              <p className="header-support-font mt-1 text-xs font-semibold text-[#60798c]">You can connect cloud links while integrating storage delivery.</p>
+            <div className="mt-4 rounded-xl border border-dashed border-white/15 bg-[#0f141b] px-4 py-8 text-center">
+              <UploadCloud className="mx-auto h-8 w-8 text-[#b7ff4a]" />
+              <p className="mt-2 text-sm font-medium text-white">Attach upload metadata for this request</p>
+              <p className="mt-1 text-xs text-white/45">You can connect cloud links while integrating storage delivery.</p>
 
               <div className="mt-4 grid gap-3 text-left sm:grid-cols-2">
                 <div>
-                  <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="fileName">
+                  <label className={labelClassName} htmlFor="fileName">
                     File name
                   </label>
                   <input
@@ -259,11 +262,11 @@ const ClientUploadFootagePage = () => {
                     value={fileName}
                     onChange={(event) => setFileName(event.target.value)}
                     placeholder="footage_intro_v1.mp4"
-                    className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                    className={`${inputClassName} mt-1 w-full`}
                   />
                 </div>
                 <div>
-                  <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="fileType">
+                  <label className={labelClassName} htmlFor="fileType">
                     File type
                   </label>
                   <input
@@ -272,11 +275,11 @@ const ClientUploadFootagePage = () => {
                     value={fileType}
                     onChange={(event) => setFileType(event.target.value)}
                     placeholder="video/mp4"
-                    className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                    className={`${inputClassName} mt-1 w-full`}
                   />
                 </div>
                 <div>
-                  <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="fileUrl">
+                  <label className={labelClassName} htmlFor="fileUrl">
                     File URL
                   </label>
                   <input
@@ -285,11 +288,11 @@ const ClientUploadFootagePage = () => {
                     value={fileUrl}
                     onChange={(event) => setFileUrl(event.target.value)}
                     placeholder="https://..."
-                    className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                    className={`${inputClassName} mt-1 w-full`}
                   />
                 </div>
                 <div>
-                  <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]" htmlFor="fileSizeMb">
+                  <label className={labelClassName} htmlFor="fileSizeMb">
                     Size (MB)
                   </label>
                   <input
@@ -300,7 +303,7 @@ const ClientUploadFootagePage = () => {
                     value={fileSizeMb}
                     onChange={(event) => setFileSizeMb(event.target.value)}
                     placeholder="Optional"
-                    className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+                    className={`${inputClassName} mt-1 w-full`}
                   />
                 </div>
               </div>
@@ -309,22 +312,22 @@ const ClientUploadFootagePage = () => {
             <button
               type="submit"
               disabled={isSubmitting || !requestTitle.trim()}
-              className="header-support-font mt-2 w-fit border border-[#16a375] bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-4 inline-flex w-fit items-center rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? "Submitting..." : "Submit Footage"}
             </button>
           </div>
         </form>
 
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] p-5 shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Recent Uploads</h3>
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Recent Uploads</h3>
 
           <div className="mt-3">
-            <label className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]">Request</label>
+            <label className={labelClassName}>Request</label>
             <select
               value={activeRequestId}
               onChange={(event) => setActiveRequestId(event.target.value)}
-              className="header-support-font mt-1 w-full border border-[#b8bcc1] bg-[#eef2f6] px-3 py-2 text-sm font-semibold text-[#1f2f3d]"
+              className={`${inputClassName} mt-1 w-full`}
             >
               {requests.length === 0 && <option value="">No requests</option>}
               {requests.map((request) => (
@@ -337,27 +340,27 @@ const ClientUploadFootagePage = () => {
 
           <div className="mt-4 grid gap-3">
             {isLoadingUploads && (
-              <p className="header-support-font border border-[#c4cad1] bg-[#eef2f6] px-4 py-3 text-sm font-semibold text-[#4f5864]">
+              <p className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-3 text-sm text-white/55">
                 Loading uploads...
               </p>
             )}
 
             {!isLoadingUploads && recentUploads.length === 0 && (
-              <p className="header-support-font border border-[#c4cad1] bg-[#eef2f6] px-4 py-3 text-sm font-semibold text-[#4f5864]">
+              <p className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-3 text-sm text-white/55">
                 No uploads yet for this request.
               </p>
             )}
 
             {recentUploads.map((upload) => (
-              <div key={upload.id} className="border border-[#c4cad1] bg-[#eef2f6] px-4 py-3">
-                <div className="mb-2 flex items-center gap-2 text-[#2f6f91]">
+              <div key={upload.id} className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-3">
+                <div className="mb-2 flex items-center gap-2 text-[#b7ff4a]">
                   <Video className="h-4 w-4" />
-                  <p className="header-support-font text-xs font-bold uppercase tracking-[0.09em]">{upload.id.slice(0, 8)}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/85">{upload.id.slice(0, 8)}</p>
                 </div>
-                <p className="header-support-font text-sm font-semibold text-[#223748]">{upload.file_name}</p>
-                <p className="header-support-font mt-1 text-xs font-semibold text-[#60798c]">{upload.file_type ?? "Unknown file type"}</p>
-                <p className="header-support-font mt-1 text-xs font-semibold text-[#4f5864]">{new Date(upload.created_at).toLocaleString()}</p>
-                <span className="header-support-font mt-2 inline-flex bg-[#eaf6ff] px-2 py-1 text-[0.64rem] font-bold uppercase tracking-[0.08em] text-[#2f6f91]">
+                <p className="text-sm font-medium text-white">{upload.file_name}</p>
+                <p className="mt-1 text-xs text-white/55">{upload.file_type ?? "Unknown file type"}</p>
+                <p className="mt-1 text-xs text-white/45">{new Date(upload.created_at).toLocaleString()}</p>
+                <span className="mt-2 inline-flex rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-[11px] font-semibold text-white/75">
                   {upload.processing_status}
                 </span>
               </div>

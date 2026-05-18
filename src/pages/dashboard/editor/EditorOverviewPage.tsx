@@ -42,6 +42,8 @@ const EditorOverviewPage = () => {
   });
 
   const topClients = Array.from(new Set(assignments.map((assignment) => assignment.client_name ?? "Client"))).slice(0, 8);
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const surfaceSoftClassName = "rounded-xl border border-white/10 bg-[#10151c]";
 
   return (
     <DashboardShell
@@ -51,69 +53,69 @@ const EditorOverviewPage = () => {
       stats={stats}
     >
       {error && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {error}
         </div>
       )}
 
       <section className="grid gap-4 xl:grid-cols-[1.6fr_1fr]">
-        <article className="overflow-hidden border border-[#cfd6de] bg-[linear-gradient(130deg,#ffffff_0%,#edf4fb_52%,#e4eef8_100%)] shadow-[0_10px_20px_rgba(30,64,99,0.08)]">
+        <article className={`overflow-hidden ${surfaceClassName}`}>
           <div className="grid gap-5 px-6 py-6 md:grid-cols-[1.35fr_1fr] md:items-center">
             <div>
-              <p className="header-support-font text-[0.66rem] font-bold uppercase tracking-[0.15em] text-[#3e6c95]">Editor Workspace</p>
-              <h2 className="header-display-font mt-2 text-[1.55rem] font-bold text-[#1d3447]">Better First Impression Dashboard</h2>
-              <p className="header-support-font mt-2 text-sm font-semibold leading-relaxed text-[#4e6a80]">
+              <p className="text-[12px] tracking-[0.08em] text-[#98a3b0] uppercase">Editor Workspace</p>
+              <h2 className="mt-2 text-[22px] font-semibold tracking-tight text-white">Editor Overview</h2>
+              <p className="mt-2 text-sm text-[#7f8a97]">
                 Quick pulse on workload, timeline, and client outcomes. No mixed pages, this screen is purely your dashboard summary.
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
                   to="/dashboard/editor/assignments"
-                  className="header-support-font border border-[#1d70b8] bg-[#1f88e5] px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-white"
+                  className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67]"
                 >
                   Open Assignments
                 </Link>
                 <Link
                   to="/dashboard/editor/messages"
-                  className="header-support-font border border-[#1d70b8] bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-[#1d70b8]"
+                  className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#111821]"
                 >
                   Open Messages
                 </Link>
                 <Link
                   to="/dashboard/editor/feedback"
-                  className="header-support-font border border-[#1d70b8] bg-white px-3 py-2 text-xs font-bold uppercase tracking-[0.09em] text-[#1d70b8]"
+                  className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#111821]"
                 >
                   Open Feedback
                 </Link>
               </div>
             </div>
 
-            <div className="border border-[#cfd6de] bg-white p-4">
-              <p className="header-support-font text-xs font-bold uppercase tracking-[0.1em] text-[#5a7287]">Live Snapshot</p>
+            <div className={`${surfaceSoftClassName} p-4`}>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Live Snapshot</p>
               <div className="mt-3 grid gap-2">
-                <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f5f8fb] px-3 py-2">
-                  <span className="header-support-font text-xs font-semibold text-[#35506b]">Active Queue</span>
-                  <span className="header-display-font text-base font-extrabold text-[#1c3950]">{assignments.length}</span>
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+                  <span className="text-xs font-semibold text-white/65">Active Queue</span>
+                  <span className="text-base font-semibold text-white">{assignments.length}</span>
                 </div>
-                <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f5f8fb] px-3 py-2">
-                  <span className="header-support-font text-xs font-semibold text-[#35506b]">Delivered</span>
-                  <span className="header-display-font text-base font-extrabold text-[#1c3950]">{deliveredCount}</span>
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+                  <span className="text-xs font-semibold text-white/65">Delivered</span>
+                  <span className="text-base font-semibold text-white">{deliveredCount}</span>
                 </div>
-                <div className="flex items-center justify-between border border-[#dde4ec] bg-[#f5f8fb] px-3 py-2">
-                  <span className="header-support-font text-xs font-semibold text-[#35506b]">Needs Review</span>
-                  <span className="header-display-font text-base font-extrabold text-[#1c3950]">{reviewCount}</span>
+                <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2">
+                  <span className="text-xs font-semibold text-white/65">Needs Review</span>
+                  <span className="text-base font-semibold text-white">{reviewCount}</span>
                 </div>
               </div>
             </div>
           </div>
         </article>
 
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Direct Chat Highlights</h3>
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Direct Chat Highlights</h3>
           <div className="mt-4 grid gap-2">
             {activity.slice(0, 4).map((entry) => (
-              <div key={entry.id} className="border border-[#dde4ec] bg-[#f6f9fc] px-3 py-2">
-                <p className="header-support-font text-sm font-semibold text-[#2f4b64]">{entry.action}</p>
-                <p className="header-support-font mt-1 text-xs font-semibold text-[#688095]">{formatDateTime(entry.timestamp)}</p>
+              <div key={entry.id} className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2">
+                <p className="text-sm font-medium text-white">{entry.action}</p>
+                <p className="mt-1 text-xs text-white/45">{formatDateTime(entry.timestamp)}</p>
               </div>
             ))}
           </div>
@@ -121,45 +123,45 @@ const EditorOverviewPage = () => {
       </section>
 
       <section className="grid gap-4 xl:grid-cols-[1.4fr_1fr_1fr]">
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
+        <article className={`${surfaceClassName} p-5`}>
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="header-support-font text-xs font-bold uppercase tracking-[0.1em] text-[#4c6680]">Sales Style Analysis</p>
-              <h3 className="header-display-font mt-1 text-[1.05rem] font-semibold text-[#1f3446]">Delivery Output Over Time</h3>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Signals</p>
+              <h3 className="mt-1 text-[16px] font-semibold text-white">Delivery Output Over Time</h3>
             </div>
-            <BarChart3 className="h-5 w-5 text-[#1f88e5]" />
+            <BarChart3 className="h-5 w-5 text-white/55" />
           </div>
 
           <div className="grid gap-2">
             {chartRows.map((row) => (
               <div key={row.month} className="grid grid-cols-[40px_1fr] items-center gap-2">
-                <p className="header-support-font text-[0.67rem] font-bold uppercase text-[#5d7388]">{row.month}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45">{row.month}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  <div className="h-5 bg-[#dce6f2]">
-                    <div className="h-5 bg-[#1f88e5]" style={{ width: `${Math.min(row.thisYear, 100)}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-black/20">
+                    <div className="h-2.5 rounded-full bg-[#b7ff4a]" style={{ width: `${Math.min(row.thisYear, 100)}%` }} />
                   </div>
-                  <div className="h-5 bg-[#e8ecf0]">
-                    <div className="h-5 bg-[#b7c0c9]" style={{ width: `${Math.min(row.lastYear, 100)}%` }} />
+                  <div className="h-2.5 overflow-hidden rounded-full bg-black/20">
+                    <div className="h-2.5 rounded-full bg-white/25" style={{ width: `${Math.min(row.lastYear, 100)}%` }} />
                   </div>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-3 flex gap-4">
-            <p className="header-support-font inline-flex items-center gap-1 text-xs font-semibold text-[#4f6579]"><span className="h-3 w-3 bg-[#1f88e5]" />This year</p>
-            <p className="header-support-font inline-flex items-center gap-1 text-xs font-semibold text-[#4f6579]"><span className="h-3 w-3 bg-[#b7c0c9]" />Last year</p>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-white/55"><span className="h-2.5 w-2.5 rounded-sm bg-[#b7ff4a]" />This year</p>
+            <p className="inline-flex items-center gap-2 text-xs font-semibold text-white/55"><span className="h-2.5 w-2.5 rounded-sm bg-white/25" />Last year</p>
           </div>
         </article>
 
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
+        <article className={`${surfaceClassName} p-5`}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Latest Members</h3>
-            <UsersRound className="h-5 w-5 text-[#1f88e5]" />
+            <h3 className="text-[16px] font-semibold text-white">Latest Members</h3>
+            <UsersRound className="h-5 w-5 text-white/55" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             {topClients.length === 0 && (
-              <p className="header-support-font col-span-2 border border-[#dde4ec] bg-[#f6f9fc] px-3 py-4 text-center text-sm font-semibold text-[#5d7388]">
+              <p className="col-span-2 rounded-xl border border-white/10 bg-[#10151c] px-3 py-4 text-center text-sm text-white/55">
                 Clients will appear here after your first assignment.
               </p>
             )}
@@ -172,28 +174,28 @@ const EditorOverviewPage = () => {
                 .toUpperCase();
 
               return (
-                <div key={client} className="border border-[#dde4ec] bg-[#f6f9fc] p-3 text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#e2edf9] text-sm font-bold text-[#1f4f7a]">{initials}</div>
-                  <p className="header-support-font mt-2 text-xs font-bold text-[#2f4b64]">{client}</p>
+                <div key={client} className="rounded-xl border border-white/10 bg-[#10151c] p-3 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#b7ff4a] text-sm font-semibold text-black">{initials}</div>
+                  <p className="mt-2 text-xs font-semibold text-white/85">{client}</p>
                 </div>
               );
             })}
           </div>
         </article>
 
-        <article className="border border-[#cfd6de] bg-white p-5 shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
+        <article className={`${surfaceClassName} p-5`}>
           <div className="mb-4 flex items-center justify-between">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Workflow Usage</h3>
-            <PieChart className="h-5 w-5 text-[#1f88e5]" />
+            <h3 className="text-[16px] font-semibold text-white">Workflow Usage</h3>
+            <PieChart className="h-5 w-5 text-white/55" />
           </div>
 
           <div className="mx-auto h-40 w-40 rounded-full" style={{ background: conic }}>
-            <div className="mx-auto mt-7 h-26 w-26 translate-y-7 rounded-full bg-white" />
+            <div className="mx-auto mt-7 h-26 w-26 translate-y-7 rounded-full bg-[#090c11]" />
           </div>
 
           <div className="mt-4 grid gap-2">
             {workflowBreakdown.map((segment) => (
-              <p key={segment.label} className="header-support-font flex items-center justify-between text-xs font-semibold text-[#3d556a]">
+              <p key={segment.label} className="flex items-center justify-between text-xs font-semibold text-white/55">
                 <span className="inline-flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: segment.color }} />{segment.label}</span>
                 <span>{segment.value}%</span>
               </p>
@@ -202,44 +204,44 @@ const EditorOverviewPage = () => {
         </article>
       </section>
 
-      <article className="border border-[#cfd6de] bg-white shadow-[0_8px_14px_rgba(30,64,99,0.08)]">
-        <header className="flex items-center justify-between border-b border-[#dde4ec] bg-[#f4f8fc] px-5 py-3">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f3446]">Latest Projects</h3>
-          <UserRound className="h-4 w-4 text-[#1f88e5]" />
+      <article className={`${surfaceClassName} overflow-hidden`}>
+        <header className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+          <h3 className="text-[16px] font-semibold text-white">Latest Projects</h3>
+          <UserRound className="h-4 w-4 text-white/55" />
         </header>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[740px] border-collapse">
-            <thead className="bg-[#f8fafc]">
+            <thead className="bg-[#0f141b]">
               <tr>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Project</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Client</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Status</th>
-                <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Updated</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Project</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Client</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Status</th>
+                <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Updated</th>
               </tr>
             </thead>
             <tbody>
               {assignments.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="header-support-font px-4 py-5 text-center text-sm font-semibold text-[#5d7388]">
+                  <td colSpan={4} className="px-4 py-5 text-center text-sm text-white/55">
                     No projects yet.
                   </td>
                 </tr>
               )}
 
               {assignments.slice(0, 8).map((assignment) => (
-                <tr key={assignment.id} className="border-t border-[#e3e9ef] even:bg-[#fbfdff]">
+                <tr key={assignment.id} className="border-t border-white/8 even:bg-[#10151c]">
                   <td className="px-4 py-3">
-                    <p className="header-support-font text-sm font-semibold text-[#234058]">{assignment.title}</p>
-                    <p className="header-support-font mt-1 text-xs font-semibold text-[#6c8194]">{assignment.id}</p>
+                    <p className="text-sm font-medium text-white">{assignment.title}</p>
+                    <p className="mt-1 text-xs text-white/45">{assignment.id}</p>
                   </td>
-                  <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#37546d]">{assignment.client_name ?? "Client"}</td>
+                  <td className="px-4 py-3 text-sm text-white/55">{assignment.client_name ?? "Client"}</td>
                   <td className="px-4 py-3">
                     <span className={`header-support-font inline-flex border px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${editorStatusToneMap[assignment.status] ?? "bg-[#edf3f8] text-[#4f6b81]"}`}>
                       {assignment.status.replace(/_/g, " ")}
                     </span>
                   </td>
-                  <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#5a7389]">{formatDateTime(assignment.updated_at)}</td>
+                  <td className="px-4 py-3 text-sm text-white/55">{formatDateTime(assignment.updated_at)}</td>
                 </tr>
               ))}
             </tbody>

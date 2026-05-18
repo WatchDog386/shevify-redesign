@@ -18,12 +18,15 @@ import VideoShowcasePage from "./pages/VideoShowcase";
 import LoginPage from "./pages/Login";
 import SignUpPage from "./pages/SignUp";
 import ClientDashboard from "./pages/dashboard/ClientDashboard";
+import UsersPage from "./pages/dashboard/UsersPage";
+import BillingPage from "./pages/dashboard/BillingPage";
+import RequestsPage from "./pages/dashboard/RequestsPage";
+import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
 import ClientMessagesPage from "./pages/dashboard/client/ClientMessagesPage";
 import ClientFeedbackPage from "./pages/dashboard/client/ClientFeedbackPage";
 import ClientUploadFootagePage from "./pages/dashboard/client/ClientUploadFootagePage";
 import ClientProgressPage from "./pages/dashboard/client/ClientProgressPage";
-import ClientProfilePage from "./pages/dashboard/client/ClientProfilePage";
-import AccountSettingsPage from "./pages/dashboard/AccountSettingsPage";
+import ProfilePage from "./pages/dashboard/ProfilePage";
 import ReviewerDashboard from "./pages/dashboard/ReviewerDashboard";
 import ReviewerUsersPage from "./pages/dashboard/ReviewerUsersPage";
 import ReviewerProjectsPage from "./pages/dashboard/ReviewerProjectsPage";
@@ -35,7 +38,7 @@ import NotFound from "./pages/NotFound";
 
 import YoutubeAdModal from "./components/YoutubeAdModal";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
-import { AuthProvider } from "@/context/AuthContext";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 const queryClient = new QueryClient();
 const appPreloadDurationMs = 1900;
@@ -117,6 +120,25 @@ const ReviewerDashboardRedirect = () => {
   return <Navigate to="/dashboard/reviewer/queue" replace />;
 };
 
+const DashboardRedirect = () => {
+  const { profile } = useAuth();
+
+  if (!profile) {
+    return <Navigate to="/login" replace />;
+  }
+
+  switch (profile.role) {
+    case "client":
+      return <Navigate to="/dashboard/client" replace />;
+    case "reviewer":
+      return <Navigate to="/dashboard/reviewer" replace />;
+    case "editor":
+      return <Navigate to="/dashboard/editor" replace />;
+    default:
+      return <Navigate to="/dashboard/client" replace />;
+  }
+};
+
 const AnimatedRoutes = () => {
   const location = useLocation();
   // Removed YoutubeAdModal from global render; will be handled in Index.tsx
@@ -140,6 +162,46 @@ const AnimatedRoutes = () => {
           element={
             <ProtectedRoute role="client">
               <ClientDashboardRedirect />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardRedirect />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/users"
+          element={
+            <ProtectedRoute role="reviewer">
+              <UsersPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/billing"
+          element={
+            <ProtectedRoute role="reviewer">
+              <BillingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/requests"
+          element={
+            <ProtectedRoute role="reviewer">
+              <RequestsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/analytics"
+          element={
+            <ProtectedRoute role="reviewer">
+              <AnalyticsPage />
             </ProtectedRoute>
           }
         />
@@ -195,7 +257,7 @@ const AnimatedRoutes = () => {
           path="/dashboard/client/profile"
           element={
             <ProtectedRoute role="client">
-              <ClientProfilePage />
+              <Navigate to="/dashboard/account" replace />
             </ProtectedRoute>
           }
         />
@@ -203,10 +265,11 @@ const AnimatedRoutes = () => {
           path="/dashboard/account"
           element={
             <ProtectedRoute>
-              <AccountSettingsPage />
+              <ProfilePage />
             </ProtectedRoute>
           }
         />
+        
         <Route
           path="/dashboard/reviewer"
           element={

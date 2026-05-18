@@ -8,6 +8,8 @@ import { useClientDashboardData } from "./useClientDashboardData";
 const ClientMessagesPage = () => {
   const { session, profile } = useAuth();
   const { error: dashboardError, stats, requests, refresh } = useClientDashboardData();
+  const surfaceClassName = "rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]";
+  const surfaceSoftClassName = "rounded-xl border border-white/10 bg-[#10151c]";
   const [activeRequestId, setActiveRequestId] = useState<string>("");
   const [messages, setMessages] = useState<RequestMessageRecord[]>([]);
   const [draft, setDraft] = useState("");
@@ -84,24 +86,24 @@ const ClientMessagesPage = () => {
       stats={stats}
     >
       {(dashboardError || formError) && (
-        <div className="header-support-font border border-[#d6b4b4] bg-[#e7d6d6] px-4 py-3 text-sm font-semibold text-[#8d3131]">
+        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">
           {formError ?? dashboardError}
         </div>
       )}
       {formMessage && (
-        <div className="header-support-font border border-[#9cc8b7] bg-[#e5f4ee] px-4 py-3 text-sm font-semibold text-[#1f7a5f]">
+        <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-sm font-medium text-emerald-200">
           {formMessage}
         </div>
       )}
 
       <section className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <header className="flex items-center justify-between border-b border-[#c5cad0] bg-[#dfe3e7] px-5 py-4">
-            <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Inbox</h3>
+        <article className={surfaceClassName}>
+          <header className="flex items-center justify-between border-b border-white/8 px-5 py-4">
+            <h3 className="text-[16px] font-semibold text-white">Inbox</h3>
             <select
               value={activeRequestId}
               onChange={(event) => setActiveRequestId(event.target.value)}
-              className="header-support-font border border-[#b8bcc1] bg-[#eef2f6] px-2.5 py-1.5 text-xs font-semibold text-[#243847]"
+              className={`${surfaceSoftClassName} px-3 py-2 text-sm text-white/85 outline-none`}
             >
               {requests.length === 0 && <option value="">No requests</option>}
               {requests.map((request) => (
@@ -114,44 +116,44 @@ const ClientMessagesPage = () => {
 
           <div className="grid gap-3 p-4">
             {activeRequest && (
-              <div className="border border-[#c4cad1] bg-[#eef2f6] px-4 py-3">
-                <p className="header-support-font text-xs font-bold uppercase tracking-[0.08em] text-[#60798c]">Active request</p>
-                <p className="header-support-font mt-1 text-sm font-semibold text-[#223748]">{activeRequest.title}</p>
-                <p className="header-support-font mt-1 text-xs font-semibold text-[#4f5864]">
+              <div className={`${surfaceSoftClassName} px-4 py-3`}>
+                <p className="text-[11px] uppercase tracking-[0.12em] text-white/55">Active request</p>
+                <p className="mt-1 text-sm font-medium text-white">{activeRequest.title}</p>
+                <p className="mt-1 text-xs text-white/55">
                   Status: {activeRequest.status} | Messages: {activeRequest.message_count ?? 0}
                 </p>
               </div>
             )}
 
             {isLoadingMessages && (
-              <p className="header-support-font border border-[#c4cad1] bg-[#eef2f6] px-4 py-3 text-sm font-semibold text-[#4f5864]">
+              <p className={`${surfaceSoftClassName} px-4 py-3 text-sm text-white/55`}>
                 Loading messages...
               </p>
             )}
 
             {!isLoadingMessages && messages.length === 0 && (
-              <p className="header-support-font border border-[#c4cad1] bg-[#eef2f6] px-4 py-3 text-sm font-semibold text-[#4f5864]">
+              <p className={`${surfaceSoftClassName} px-4 py-3 text-sm text-white/55`}>
                 No messages yet for this request.
               </p>
             )}
 
             {messages.map((message) => (
-              <div key={message.id} className="border border-[#c4cad1] bg-[#eef2f6] px-4 py-3">
+              <div key={message.id} className={`${surfaceSoftClassName} px-4 py-3`}>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="header-support-font text-sm font-semibold text-[#243847]">
+                  <p className="text-sm font-medium text-white">
                     {message.sender_id === profile?.id ? "You" : "Team member"}
                   </p>
-                  <span className="header-support-font bg-[#eaf6ff] px-2 py-1 text-[0.64rem] font-bold uppercase tracking-[0.08em] text-[#2f6f91]">
+                  <span className="rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-[11px] font-semibold text-white/75">
                     {new Date(message.created_at).toLocaleDateString()}
                   </span>
                 </div>
-                <p className="header-support-font mt-2 text-sm font-semibold text-[#2b4358]">{message.body}</p>
-                <p className="header-support-font mt-2 text-xs font-semibold text-[#4f5864]">{new Date(message.created_at).toLocaleString()}</p>
+                <p className="mt-2 text-sm text-white/85">{message.body}</p>
+                <p className="mt-2 text-xs text-white/45">{new Date(message.created_at).toLocaleString()}</p>
               </div>
             ))}
 
-            <form className="border border-[#c4cad1] bg-[#eef2f6] p-4" onSubmit={handleSend}>
-              <label htmlFor="messageBody" className="header-support-font text-xs font-bold uppercase tracking-[0.09em] text-[#4f5864]">
+            <form className="rounded-xl border border-white/10 bg-[#0f141b] p-4" onSubmit={handleSend}>
+              <label htmlFor="messageBody" className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">
                 New message
               </label>
               <textarea
@@ -160,12 +162,12 @@ const ClientMessagesPage = () => {
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder="Write your update or question"
-                className="header-support-font mt-2 w-full border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2f3d] outline-none placeholder:text-[#728493]"
+                className={`mt-2 w-full ${surfaceSoftClassName} px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35`}
               />
               <button
                 type="submit"
                 disabled={!activeRequestId || !draft.trim() || isSending}
-                className="header-support-font mt-3 inline-flex items-center gap-2 border border-[#16a375] bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" />
                 {isSending ? "Sending..." : "Send Message"}
@@ -174,15 +176,15 @@ const ClientMessagesPage = () => {
           </div>
         </article>
 
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] p-5 shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <h3 className="header-display-font text-[1.05rem] font-semibold text-[#1f2f3d]">Messaging Tips</h3>
+        <article className={`${surfaceClassName} p-5`}>
+          <h3 className="text-[16px] font-semibold text-white">Messaging Tips</h3>
           <div className="mt-4 grid gap-3">
-            <div className="border border-[#c4cad1] bg-[#eef2f6] p-4">
-              <div className="mb-2 flex items-center gap-2 text-[#2f6f91]">
+            <div className={`${surfaceSoftClassName} p-4`}>
+              <div className="mb-2 flex items-center gap-2 text-[#b7ff4a]">
                 <MessageCircle className="h-4 w-4" />
-                <p className="header-support-font text-xs font-bold uppercase tracking-[0.09em]">Fast approvals</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-white/85">Fast approvals</p>
               </div>
-              <p className="header-support-font text-sm font-semibold text-[#2b4358]">
+              <p className="text-sm text-[#7f8a97]">
                 Reference exact timestamps when sharing revisions to speed up turnaround.
               </p>
             </div>

@@ -1,7 +1,7 @@
-import UnifiedProfileLayout from "@/components/dashboard/UnifiedProfileLayout";
+import ProfilePage from "@/pages/dashboard/ProfilePage";
 
 const ClientProfilePage = () => {
-  return <UnifiedProfileLayout roleOverride="client" />;
+  return <ProfilePage />;
 };
 
 export default ClientProfilePage;

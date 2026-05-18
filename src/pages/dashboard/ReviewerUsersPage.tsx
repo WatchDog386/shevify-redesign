@@ -21,9 +21,9 @@ const emptyCounts: ManagedUserRoleCounts = {
 };
 
 const rolePill: Record<CreateRole, string> = {
-  client: "bg-[#17a2b8] text-white",
-  reviewer: "bg-[#3c8dbc] text-white",
-  editor: "bg-[#6f42c1] text-white",
+  client: "bg-cyan-500/10 text-cyan-200 border border-cyan-500/20",
+  reviewer: "bg-blue-500/10 text-blue-200 border border-blue-500/20",
+  editor: "bg-violet-500/10 text-violet-200 border border-violet-500/20",
 };
 
 const ReviewerUsersPage = () => {
@@ -73,6 +73,7 @@ const ReviewerUsersPage = () => {
       { label: "Total Users", value: `${counts.total}`, change: "All roles" },
       { label: "Clients", value: `${counts.client}`, change: "Client accounts" },
       { label: "Reviewers", value: `${counts.reviewer}`, change: "Reviewer accounts" },
+      { label: "Editors", value: `${counts.editor}`, change: "Editor accounts" },
       { label: "Suspended", value: `${counts.suspended}`, change: "Access disabled" },
     ],
     [counts],
@@ -163,54 +164,54 @@ const ReviewerUsersPage = () => {
       stats={stats}
     >
       <section className="grid gap-4 xl:grid-cols-[1.1fr_1.9fr]">
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <header className="border-b border-[#c5cad0] bg-[#dfe3e7] px-4 py-3">
-            <h3 className="header-display-font text-[1.02rem] font-semibold text-[#1f2d3d]">Add User</h3>
+        <article className="overflow-hidden rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+          <header className="border-b border-white/8 px-4 py-4">
+            <h3 className="text-[16px] font-semibold text-white">Add User</h3>
           </header>
 
           <form onSubmit={handleCreateUser} className="grid gap-3 p-4">
             <label className="grid gap-1">
-              <span className="header-support-font text-xs font-bold uppercase tracking-[0.08em] text-[#4d5965]">Full Name</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Full Name</span>
               <input
                 required
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm text-[#1f2d3d]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35"
                 placeholder="Jane Doe"
               />
             </label>
 
             <label className="grid gap-1">
-              <span className="header-support-font text-xs font-bold uppercase tracking-[0.08em] text-[#4d5965]">Email</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Email</span>
               <input
                 required
                 type="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm text-[#1f2d3d]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35"
                 placeholder="user@company.com"
               />
             </label>
 
             <label className="grid gap-1">
-              <span className="header-support-font text-xs font-bold uppercase tracking-[0.08em] text-[#4d5965]">Password</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Password</span>
               <input
                 required
                 type="password"
                 minLength={8}
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
-                className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm text-[#1f2d3d]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none placeholder:text-white/35"
                 placeholder="Minimum 8 characters"
               />
             </label>
 
             <label className="grid gap-1">
-              <span className="header-support-font text-xs font-bold uppercase tracking-[0.08em] text-[#4d5965]">Role</span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Role</span>
               <select
                 value={role}
                 onChange={(event) => setRole(event.target.value as CreateRole)}
-                className="header-support-font border border-[#b8bcc1] bg-white px-3 py-2 text-sm font-semibold text-[#1f2d3d]"
+                className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-sm text-white/85 outline-none"
               >
                 <option value="client">Client</option>
                 <option value="reviewer">Reviewer</option>
@@ -221,45 +222,45 @@ const ReviewerUsersPage = () => {
             <button
               type="submit"
               disabled={isCreating}
-              className="header-support-font border border-[#3c8dbc] bg-[#3c8dbc] px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-white disabled:opacity-60"
+              className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.2)] hover:bg-[#c4ff67] disabled:opacity-60"
             >
               {isCreating ? "Creating" : "Add User"}
             </button>
           </form>
         </article>
 
-        <article className="border border-[#b8bcc1] bg-[#e8ebee] shadow-[0_8px_14px_rgba(0,0,0,0.07)]">
-          <header className="flex items-center justify-between border-b border-[#c5cad0] bg-[#dfe3e7] px-4 py-3">
-            <h3 className="header-display-font text-[1.02rem] font-semibold text-[#1f2d3d]">Users and Roles</h3>
-            <div className="header-support-font text-xs font-semibold text-[#4d5965]">{users.length} records</div>
+        <article className="overflow-hidden rounded-2xl border border-white/8 bg-[#12161d] shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+          <header className="flex items-center justify-between border-b border-white/8 px-4 py-4">
+            <h3 className="text-[16px] font-semibold text-white">Users and Roles</h3>
+            <div className="text-xs font-semibold text-white/55">{users.length} records</div>
           </header>
 
           {error && (
-            <div className="header-support-font border-b border-[#d6b4b4] bg-[#e7d6d6] px-4 py-2 text-xs font-semibold text-[#8d3131]">
+            <div className="border-b border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs font-medium text-rose-200">
               {error}
             </div>
           )}
           {actionMessage && (
-            <div className="header-support-font border-b border-[#9cc8b7] bg-[#e5f4ee] px-4 py-2 text-xs font-semibold text-[#1f7a5f]">
+            <div className="border-b border-emerald-500/25 bg-emerald-500/10 px-4 py-2 text-xs font-medium text-emerald-200">
               {actionMessage}
             </div>
           )}
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse">
-              <thead className="bg-[#dde2e7]">
+              <thead className="bg-[#0f141b]">
                 <tr>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Name</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Email</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Role</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Status</th>
-                  <th className="header-support-font px-4 py-3 text-left text-[0.68rem] font-bold uppercase tracking-[0.1em] text-[#6e8193]">Actions</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Name</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Email</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Role</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Status</th>
+                  <th className="px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-[0.12em] text-white/55">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading && (
                   <tr>
-                    <td colSpan={5} className="header-support-font px-4 py-6 text-center text-sm font-semibold text-[#5f7385]">
+                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-white/55">
                       Loading users...
                     </td>
                   </tr>
@@ -267,7 +268,7 @@ const ReviewerUsersPage = () => {
 
                 {!isLoading && users.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="header-support-font px-4 py-6 text-center text-sm font-semibold text-[#5f7385]">
+                    <td colSpan={5} className="px-4 py-6 text-center text-sm text-white/55">
                       No users found.
                     </td>
                   </tr>
@@ -278,11 +279,11 @@ const ReviewerUsersPage = () => {
                     const isSelf = user.id === profile?.id;
 
                     return (
-                      <tr key={user.id} className="border-t border-[#cfd5db] even:bg-[#edf0f3]">
+                      <tr key={user.id} className="border-t border-white/8 even:bg-[#10151c]">
                         <td className="px-4 py-3">
-                          <p className="header-support-font text-sm font-bold text-[#001f3f]">{user.full_name ?? "Unknown User"}</p>
+                          <p className="text-sm font-semibold text-white">{user.full_name ?? "Unknown User"}</p>
                         </td>
-                        <td className="header-support-font px-4 py-3 text-sm font-semibold text-[#1f2d3d]">{user.email ?? "No email"}</td>
+                        <td className="px-4 py-3 text-sm text-white/55">{user.email ?? "No email"}</td>
                         <td className="px-4 py-3">
                           <span className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${rolePill[user.role]}`}>
                             {user.role}
@@ -290,8 +291,8 @@ const ReviewerUsersPage = () => {
                         </td>
                         <td className="px-4 py-3">
                           <span
-                            className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${
-                              user.is_suspended ? "bg-[#dc3545] text-white" : "bg-[#28a745] text-white"
+                            className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              user.is_suspended ? "bg-rose-500/10 text-rose-200 border border-rose-500/20" : "bg-emerald-500/10 text-emerald-200 border border-emerald-500/20"
                             }`}
                           >
                             {user.is_suspended ? "Suspended" : "Active"}
@@ -303,7 +304,7 @@ const ReviewerUsersPage = () => {
                               type="button"
                               disabled={activeUserId === user.id || isSelf}
                               onClick={() => void handleSuspendToggle(user)}
-                              className="header-support-font border border-[#6c757d] bg-[#6c757d] px-2 py-1 text-[0.66rem] font-bold uppercase tracking-[0.08em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                              className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#111821] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {user.is_suspended ? "Unsuspend" : "Suspend"}
                             </button>
@@ -311,7 +312,7 @@ const ReviewerUsersPage = () => {
                               type="button"
                               disabled={activeUserId === user.id || isSelf}
                               onClick={() => void handleDeleteUser(user)}
-                              className="header-support-font border border-[#dc3545] bg-[#dc3545] px-2 py-1 text-[0.66rem] font-bold uppercase tracking-[0.08em] text-white disabled:cursor-not-allowed disabled:opacity-60"
+                              className="rounded-xl bg-[#ff4b54] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#ff5d65] disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               Delete
                             </button>
