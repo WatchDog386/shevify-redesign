@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   ClipboardCheck,
+  CreditCard,
   Upload,
   BarChart3,
   User,
@@ -38,6 +39,7 @@ type NavItem = {
 const navByRole: Record<UserRole, NavItem[]> = {
   client: [
     { label: "Overview", path: "/dashboard/client", icon: LayoutDashboard, iconTone: "text-cyan-300" },
+    { label: "Subscription", path: "/dashboard/client/subscription", icon: CreditCard, iconTone: "text-amber-300" },
     { label: "Messages", path: "/dashboard/client/messages", icon: MessageSquare, iconTone: "text-sky-300" },
     { label: "Feedback", path: "/dashboard/client/feedback", icon: ClipboardCheck, iconTone: "text-emerald-300" },
     { label: "Post Footage", path: "/dashboard/client/upload", icon: Upload, iconTone: "text-amber-300" },

@@ -20,6 +20,7 @@ import SignUpPage from "./pages/SignUp";
 import ClientDashboard from "./pages/dashboard/ClientDashboard";
 import UsersPage from "./pages/dashboard/UsersPage";
 import BillingPage from "./pages/dashboard/BillingPage";
+import SubscriptionPage from "./pages/dashboard/client/SubscriptionPage";
 import RequestsPage from "./pages/dashboard/RequestsPage";
 import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
 import ClientMessagesPage from "./pages/dashboard/client/ClientMessagesPage";
@@ -165,6 +166,15 @@ const AnimatedRoutes = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+          path="/dashboard/client/subscription"
+          element={
+            <ProtectedRoute role="client">
+              <SubscriptionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/subscription" element={<Navigate to="/dashboard/client/subscription" replace />} />
         <Route
           path="/dashboard"
           element={

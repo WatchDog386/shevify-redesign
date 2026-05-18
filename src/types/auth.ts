@@ -8,6 +8,12 @@ export interface UserProfile {
   avatar_url?: string;
   created_at?: string;
   is_suspended?: boolean;
+  subscriptionPlanId?: string | null;
+  subscriptionBillingCycle?: "monthly" | "yearly" | null;
+  subscriptionAmountCents?: number | null;
+  subscriptionCurrency?: string | null;
+  subscriptionReference?: string | null;
+  subscriptionStatus?: string | null;
 }
 
 export const normalizeUserRole = (rawRole: unknown): UserRole => {

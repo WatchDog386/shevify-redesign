@@ -13,6 +13,7 @@ const ClientDashboard = () => {
   const greeting = currentHour < 12 ? "Good morning" : currentHour < 18 ? "Good afternoon" : "Good evening";
 
   const quickLinks = [
+    { path: "/dashboard/client/subscription", label: "Subscription" },
     { path: "/dashboard/client/messages", label: "Open Messages" },
     { path: "/dashboard/client/feedback", label: "Review Feedback" },
     { path: "/dashboard/client/upload", label: "Post New Footage" },

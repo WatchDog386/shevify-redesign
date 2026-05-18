@@ -1,9 +1,20 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import {
+  formatUsd,
+  getBillingCycleLabel,
+  getSubscriptionAmount,
+  getSubscriptionPlan,
+  subscriptionPlans,
+  type BillingCycle,
+} from "@/lib/subscriptionPlans";
 
 const SignUpPage = () => {
   const navigate = useNavigate();
+  const { signUp } = useAuth();
+  const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -15,6 +26,9 @@ const SignUpPage = () => {
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [showNotice, setShowNotice] = useState(true);
+  const selectedPlan = useMemo(() => getSubscriptionPlan(searchParams.get("plan")) ?? subscriptionPlans[1], [searchParams]);
+  const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : "yearly") as BillingCycle;
+  const selectedAmount = useMemo(() => getSubscriptionAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
   useEffect(() => {
     setShowPassword(false);
@@ -57,10 +71,33 @@ const SignUpPage = () => {
       return;
     }
 
-    // Sign up is not enabled
-    setIsSubmitting(false);
-    setFeedbackTone("error");
-    setFormError("Sign up is not enabled on this page. Please contact support to create an account.");
+    try {
+      const result = await signUp({
+        email: email.trim(),
+        password,
+        fullName: fullName.trim(),
+        role: "client",
+        subscriptionPlanId: selectedPlan.id,
+        subscriptionBillingCycle: selectedBillingCycle,
+        subscriptionAmountCents: selectedAmount * 100,
+        subscriptionCurrency: "USD",
+      });
+
+      setFeedbackTone("success");
+      setFormMessage(
+        result.requiresEmailVerification
+          ? "Account created. Verify your email, then continue to your subscription checkout."
+          : "Account created. Opening your subscription checkout...",
+      );
+
+      navigate(`/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`, { replace: true });
+    } catch (caughtError) {
+      const message = caughtError instanceof Error ? caughtError.message : "Unable to create your account.";
+      setFeedbackTone("error");
+      setFormError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -78,13 +115,28 @@ const SignUpPage = () => {
                 Create Account
               </h1>
               <p className="text-[0.85rem] text-white/70 sm:text-[1.05rem] md:text-[1.15rem]">
-                join our community
+                join our community and activate your subscription
               </p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
             <div className="mx-auto grid max-w-[640px] gap-4 sm:gap-5 md:gap-6">
+              <div className="rounded-2xl border border-white/10 bg-[#10151c] px-4 py-4 text-white shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-[0.78rem] uppercase tracking-[0.12em] text-white/45">Selected package</p>
+                    <h2 className="mt-1 text-[1.05rem] font-bold text-white sm:text-[1.2rem]">{selectedPlan.name} {getBillingCycleLabel(selectedBillingCycle)}</h2>
+                    <p className="mt-1 text-[0.88rem] text-white/70">{selectedPlan.summary}</p>
+                  </div>
+                  <div className="text-left sm:text-right">
+                    <p className="text-[0.78rem] uppercase tracking-[0.12em] text-white/45">Checkout amount</p>
+                    <p className="mt-1 text-[1.5rem] font-black text-[#b7ff4a]">{formatUsd(selectedAmount)}</p>
+                    <p className="text-[0.82rem] text-white/55">{selectedBillingCycle === "yearly" ? "Billed annually" : "Billed monthly"}</p>
+                  </div>
+                </div>
+              </div>
+
               <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
                 <label htmlFor="fullName" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
                   Full Name:
@@ -244,6 +296,10 @@ const SignUpPage = () => {
                 >
                   ← Back to Home
                 </Link>
+              </div>
+
+              <div className="pt-1 text-center text-[0.78rem] text-white/45">
+                Your selected package will be carried into the subscription checkout immediately after signup.
               </div>
             </div>
           </form>

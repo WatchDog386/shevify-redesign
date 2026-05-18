@@ -3,6 +3,7 @@ import { Mail, ShieldCheck, User } from "lucide-react";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
 import { updateMyProfile } from "@/lib/dashboardApi";
+import { formatUsd, getBillingCycleLabel, getSubscriptionAmount, getSubscriptionPlan, subscriptionPlans } from "@/lib/subscriptionPlans";
 import { normalizeUserRole } from "@/types/auth";
 
 const roleLabelMap = {
@@ -37,12 +38,21 @@ const ProfilePage = () => {
       .toUpperCase();
   }, [email, fullName]);
 
+  const subscriptionPlan = getSubscriptionPlan(profile?.subscriptionPlanId) ?? subscriptionPlans[1];
+  const subscriptionAmount = profile?.subscriptionBillingCycle
+    ? getSubscriptionAmount(subscriptionPlan, profile.subscriptionBillingCycle)
+    : null;
+
   const stats = useMemo(
     () => [
       { label: "Role", value: roleLabelMap[role], change: "Access tier" },
       { label: "Account", value: profile?.id ? "Active" : "Pending", change: "Profile status" },
       { label: "Email", value: email ? "Verified" : "Missing", change: "Contact health" },
-      { label: "Security", value: "Standard", change: "Auth policy" },
+      {
+        label: "Subscription",
+        value: profile?.subscriptionPlanId ? subscriptionPlan.name : "Unassigned",
+        change: profile?.subscriptionBillingCycle ? `${getBillingCycleLabel(profile.subscriptionBillingCycle)} plan` : "Auth profile",
+      },
     ],
     [email, profile?.id, role],
   );
@@ -147,6 +157,15 @@ const ProfilePage = () => {
               </div>
               <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
                 Status: <span className="text-white">{profile?.is_suspended ? "Suspended" : "Active"}</span>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                Package: <span className="text-white">{profile?.subscriptionPlanId ? subscriptionPlan.name : "Not selected"}</span>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                Billing: <span className="text-white">{profile?.subscriptionBillingCycle ? getBillingCycleLabel(profile.subscriptionBillingCycle) : "Monthly"}</span>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                Amount: <span className="text-white">{subscriptionAmount ? formatUsd(subscriptionAmount) : "Pending"}</span>
               </div>
             </div>
           </aside>

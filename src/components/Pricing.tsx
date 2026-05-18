@@ -2,26 +2,9 @@ import React, { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import HomeContactForm from "@/components/HomeContactForm";
 import { useToast } from "@/hooks/use-toast";
+import { formatUsd, getSubscriptionAmount, getSubscriptionPlan, subscriptionPlans, type BillingCycle, type SubscriptionPlanId } from "@/lib/subscriptionPlans";
 
-type PricingPlan = {
-  id: "bronze" | "silver" | "gold";
-  name: string;
-  summary: string;
-  teamLine: string;
-  packagePrice: number;
-  yearlyPrice: number;
-  features: string[];
-};
-
-type BillingCycle = "package" | "yearly";
-
-const planCheckoutLevels: Record<PricingPlan["id"], number> = {
-  bronze: 1,
-  silver: 2,
-  gold: 3,
-};
-
-const planButtonStyles: Record<PricingPlan["id"], { active: string; inactive: string }> = {
+const planButtonStyles: Record<SubscriptionPlanId, { active: string; inactive: string }> = {
   bronze: {
     active:
       "bg-[linear-gradient(100deg,#17040b_0%,#5f1a2b_52%,#9e3751_100%)] text-[#fefefe] border-[#6c2437] shadow-[0_11px_24px_rgba(99,30,48,0.48)]",
@@ -42,89 +25,8 @@ const planButtonStyles: Record<PricingPlan["id"], { active: string; inactive: st
   },
 };
 
-const plans: PricingPlan[] = [
-  {
-    id: "bronze",
-    name: "Bronze",
-    summary: "Starter package for creators launching consistent content.",
-    teamLine: "Bronze package",
-    packagePrice: 649,
-    yearlyPrice: 549,
-    features: [
-      "Up to 12 short form or 4 long form videos edited per month",
-      "Text overlays and transitions",
-      "Royalty-free background music",
-      "Simple color correction-exposure/contrast",
-      "1 round of revision per video",
-      "48-hour turnaround time",
-      "Aspect ratio optimization",
-      "Standard end screen placement",
-      "Storage of final files for 30 days",
-      "Basic noise reduction for audio",
-      "24/7 VIP Support",
-    ],
-  },
-  {
-    id: "silver",
-    name: "Silver",
-    summary: "Growth package for brands scaling content output.",
-    teamLine: "Silver package",
-    packagePrice: 949,
-    yearlyPrice: 749,
-    features: [
-      "Up to 18 Short form or 6 long form videos edited per month",
-      "Advanced jump cut editing for high retention",
-      "Customized motion graphics and lower third",
-      "Curated sound design",
-      "Advanced color grading for specific mood",
-      "Multi-camera syncing up to 2 angles",
-      "Dynamic burned-in captions",
-      "Integrated stock footage",
-      "3 rounds of revisions per video",
-      "24-hour turnaround time",
-      "Dedicated project manager via Slack or Discord",
-      "Custom thumbnail design per video",
-      "Green screen/chroma key removal",
-      "24/7 VIP Support",
-      "Storage of project files for 90 days",
-    ],
-  },
-  {
-    id: "gold",
-    name: "Gold",
-    summary: "Premium package for high-volume production teams.",
-    teamLine: "Gold package",
-    packagePrice: 1649,
-    yearlyPrice: 1449,
-    features: [
-      "Up to 30 Short form or 10 long form videos edited /Month",
-      "Premium 4K and pro-Res export.",
-      "Complex 2/3D motion graphics and animations",
-      "Full audio mastering and professional mixing",
-      "Professional grade color mixing",
-      "Social media repurposing",
-      "Premium stock footage and music access",
-      "Revision until satisfied",
-      "Dedicated video editor",
-      "1-on-1 monthly strategy call with a Creative director",
-      "A/B testing thumbnails - 2 designs per video",
-      "Custom intro/outro animations unique to the brand",
-      "Direct uploads to socials",
-      "Advanced VFX <object removal, sky replacement>",
-      "White-labelling options",
-      "Perpetual cloud storage of assets",
-      "24/7 Support",
-    ],
-  },
-];
-
-const formatUsd = (value: number) => {
-  const hasDecimals = !Number.isInteger(value);
-  return hasDecimals ? `$${value.toFixed(2)}` : `$${Math.round(value)}`;
-};
-
 const Pricing = () => {
-  const [selectedPlanId, setSelectedPlanId] = useState<PricingPlan["id"]>("silver");
+  const [selectedPlanId, setSelectedPlanId] = useState<SubscriptionPlanId>("silver");
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("yearly");
   const [isFeatureListExpanded, setIsFeatureListExpanded] = useState(false);
 
@@ -132,21 +34,21 @@ const Pricing = () => {
   const navigate = useNavigate();
 
   const selectedPlan = useMemo(() => {
-    return plans.find((plan) => plan.id === selectedPlanId) ?? plans[0];
+    return getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1];
   }, [selectedPlanId]);
 
   const visibleFeatures = isFeatureListExpanded ? selectedPlan.features : selectedPlan.features.slice(0, 4);
-  const displayedPrice = billingCycle === "yearly" ? selectedPlan.yearlyPrice : selectedPlan.packagePrice;
+  const displayedPrice = getSubscriptionAmount(selectedPlan, billingCycle);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubscribe = () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
-    toast({ title: "Redirecting", description: `Please log in to continue with the ${selectedPlan.name} plan.` });
-    navigate("/signup");
+    toast({ title: "Redirecting", description: `Please create your account to continue with the ${selectedPlan.name} plan.` });
+    navigate(`/signup?plan=${selectedPlan.id}&billing=${billingCycle}`);
   };
 
-  const handlePlanChange = (planId: PricingPlan["id"]) => {
+  const handlePlanChange = (planId: SubscriptionPlanId) => {
     setSelectedPlanId(planId);
     setIsFeatureListExpanded(false);
   };
@@ -173,16 +75,16 @@ const Pricing = () => {
             <div className="inline-flex overflow-visible border border-black/15 bg-white shadow-[0_8px_20px_rgba(0,0,0,0.2)] transition-colors dark:border-[#2a3449] dark:bg-[#11192a]">
               <button
                 type="button"
-                onClick={() => setBillingCycle("package")}
+                onClick={() => setBillingCycle("monthly")}
                 className={`relative flex h-10 md:h-[54px] min-w-[120px] md:min-w-[148px] flex-col items-center justify-center px-4 md:px-6 text-[10px] md:text-[13px] font-extrabold uppercase tracking-[0.04em] transition-all ${
-                  billingCycle === "package"
+                  billingCycle === "monthly"
                     ? "bg-[#18c930] text-white"
                     : "bg-[#f3f3f3] text-[#2f3440] hover:bg-[#ebebeb] dark:bg-[#1a2334] dark:text-[#d5def2] dark:hover:bg-[#222e45]"
                 }`}
               >
                 <span className="mb-1 inline-flex h-3 w-3 items-center justify-center rounded-sm bg-white/90 text-[9px] font-black text-[#0f172a]">$</span>
                 Monthly
-                {billingCycle === "package" ? (
+                {billingCycle === "monthly" ? (
                   <span className="absolute bottom-[-12px] left-1/2 h-0 w-0 -translate-x-1/2 border-l-[11px] border-r-[11px] border-t-[12px] border-l-transparent border-r-transparent border-t-[#18c930]" />
                 ) : null}
               </button>
@@ -205,7 +107,7 @@ const Pricing = () => {
           </div>
 
           <div className="mb-[-1px] grid grid-cols-1 gap-1 md:gap-2 px-1 sm:grid-cols-3">
-            {plans.map((plan) => {
+            {subscriptionPlans.map((plan) => {
               const isActive = plan.id === selectedPlan.id;
               const styleSet = planButtonStyles[plan.id];
               return (
@@ -255,7 +157,7 @@ const Pricing = () => {
                   {formatUsd(displayedPrice)}
                 </p>
                 <p className="mt-3 text-[12px] font-semibold text-white/95 md:text-[15px] lg:text-[18px]">
-                  {billingCycle === "yearly" ? "per year (paid annually)" : "per package"}
+                  {billingCycle === "yearly" ? "per year (paid annually)" : "per month"}
                 </p>
 
                 <button
@@ -267,7 +169,7 @@ const Pricing = () => {
                 </button>
 
                 <p className="mt-4 md:mt-7 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px] lg:text-[13px]">
-                  Additional taxes (VAT) may apply. {billingCycle === "yearly" ? "Yearly plans are billed once per year." : "Per-package pricing is charged per package."}
+                  Additional taxes (VAT) may apply. {billingCycle === "yearly" ? "Yearly plans are billed once per year." : "Monthly plans are billed once per month."}
                 </p>
               </div>
             </div>

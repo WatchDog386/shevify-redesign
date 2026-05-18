@@ -1,0 +1,110 @@
+export type BillingCycle = "monthly" | "yearly";
+
+export type SubscriptionPlanId = "bronze" | "silver" | "gold";
+
+export interface SubscriptionPlan {
+  id: SubscriptionPlanId;
+  name: string;
+  summary: string;
+  teamLine: string;
+  monthlyPrice: number;
+  yearlyPrice: number;
+  features: string[];
+}
+
+export const subscriptionPlans: SubscriptionPlan[] = [
+  {
+    id: "bronze",
+    name: "Bronze",
+    summary: "Starter package for creators launching consistent content.",
+    teamLine: "Bronze package",
+    monthlyPrice: 649,
+    yearlyPrice: 549,
+    features: [
+      "Up to 12 short form or 4 long form videos edited per month",
+      "Text overlays and transitions",
+      "Royalty-free background music",
+      "Simple color correction-exposure/contrast",
+      "1 round of revision per video",
+      "48-hour turnaround time",
+      "Aspect ratio optimization",
+      "Standard end screen placement",
+      "Storage of final files for 30 days",
+      "Basic noise reduction for audio",
+      "24/7 VIP Support",
+    ],
+  },
+  {
+    id: "silver",
+    name: "Silver",
+    summary: "Growth package for brands scaling content output.",
+    teamLine: "Silver package",
+    monthlyPrice: 949,
+    yearlyPrice: 749,
+    features: [
+      "Up to 18 Short form or 6 long form videos edited per month",
+      "Advanced jump cut editing for high retention",
+      "Customized motion graphics and lower third",
+      "Curated sound design",
+      "Advanced color grading for specific mood",
+      "Multi-camera syncing up to 2 angles",
+      "Dynamic burned-in captions",
+      "Integrated stock footage",
+      "3 rounds of revisions per video",
+      "24-hour turnaround time",
+      "Dedicated project manager via Slack or Discord",
+      "Custom thumbnail design per video",
+      "Green screen/chroma key removal",
+      "24/7 VIP Support",
+      "Storage of project files for 90 days",
+    ],
+  },
+  {
+    id: "gold",
+    name: "Gold",
+    summary: "Premium package for high-volume production teams.",
+    teamLine: "Gold package",
+    monthlyPrice: 1649,
+    yearlyPrice: 1449,
+    features: [
+      "Up to 30 Short form or 10 long form videos edited /Month",
+      "Premium 4K and pro-Res export.",
+      "Complex 2/3D motion graphics and animations",
+      "Full audio mastering and professional mixing",
+      "Professional grade color mixing",
+      "Social media repurposing",
+      "Premium stock footage and music access",
+      "Revision until satisfied",
+      "Dedicated video editor",
+      "1-on-1 monthly strategy call with a Creative director",
+      "A/B testing thumbnails - 2 designs per video",
+      "Custom intro/outro animations unique to the brand",
+      "Direct uploads to socials",
+      "Advanced VFX <object removal, sky replacement>",
+      "White-labelling options",
+      "Perpetual cloud storage of assets",
+      "24/7 Support",
+    ],
+  },
+];
+
+export const formatUsd = (value: number) => {
+  const hasDecimals = !Number.isInteger(value);
+  return hasDecimals ? `$${value.toFixed(2)}` : `$${Math.round(value)}`;
+};
+
+export const getSubscriptionPlan = (planId: string | null | undefined): SubscriptionPlan | undefined => {
+  if (!planId) {
+    return undefined;
+  }
+
+  return subscriptionPlans.find((plan) => plan.id === planId);
+};
+
+export const getSubscriptionAmount = (plan: SubscriptionPlan, billingCycle: BillingCycle) => {
+  return billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
+};
+
+export const getBillingCycleLabel = (billingCycle: BillingCycle) => {
+  return billingCycle === "yearly" ? "Yearly" : "Monthly";
+};

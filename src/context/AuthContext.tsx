@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { normalizeAvatarUrl } from "@/lib/avatarUrl";
+import type { BillingCycle, SubscriptionPlanId } from "@/lib/subscriptionPlans";
 import { normalizeUserRole, type UserProfile, type UserRole } from "@/types/auth";
 
 interface SignInPayload {
@@ -14,6 +15,10 @@ interface SignUpPayload {
   password: string;
   fullName: string;
   role: UserRole;
+  subscriptionPlanId?: SubscriptionPlanId;
+  subscriptionBillingCycle?: BillingCycle;
+  subscriptionAmountCents?: number;
+  subscriptionCurrency?: string;
 }
 
 interface SignUpResult {
@@ -66,6 +71,16 @@ const toUserProfile = (row: unknown): UserProfile | null => {
     avatar_url: normalizeAvatarUrl(typeof input.avatar_url === "string" ? input.avatar_url : undefined),
     created_at: typeof input.created_at === "string" ? input.created_at : undefined,
     is_suspended: Boolean(input.is_suspended),
+    subscriptionPlanId: typeof input.subscription_plan_id === "string" ? input.subscription_plan_id : null,
+    subscriptionBillingCycle:
+      input.subscription_billing_cycle === "monthly" || input.subscription_billing_cycle === "yearly"
+        ? input.subscription_billing_cycle
+        : null,
+    subscriptionAmountCents:
+      typeof input.subscription_amount_cents === "number" ? input.subscription_amount_cents : null,
+    subscriptionCurrency: typeof input.subscription_currency === "string" ? input.subscription_currency : null,
+    subscriptionReference: typeof input.subscription_reference === "string" ? input.subscription_reference : null,
+    subscriptionStatus: typeof input.subscription_status === "string" ? input.subscription_status : null,
   };
 };
 
@@ -74,10 +89,45 @@ const getAvatarUrl = (user: User): string | undefined => {
   return normalizeAvatarUrl(typeof metadata?.avatar_url === "string" ? metadata.avatar_url : undefined);
 };
 
+const getSubscriptionPlanId = (value: unknown): SubscriptionPlanId | null => {
+  return value === "bronze" || value === "silver" || value === "gold" ? value : null;
+};
+
+const getSubscriptionBillingCycle = (value: unknown): BillingCycle | null => {
+  return value === "monthly" || value === "yearly" ? value : null;
+};
+
+const mergeSubscriptionMetadata = (baseProfile: UserProfile, metadata: Record<string, unknown> | undefined): UserProfile => {
+  return {
+    ...baseProfile,
+    subscriptionPlanId: getSubscriptionPlanId(metadata?.subscription_plan_id) ?? baseProfile.subscriptionPlanId ?? null,
+    subscriptionBillingCycle: getSubscriptionBillingCycle(metadata?.subscription_billing_cycle) ?? baseProfile.subscriptionBillingCycle ?? null,
+    subscriptionAmountCents:
+      typeof metadata?.subscription_amount_cents === "number"
+        ? metadata.subscription_amount_cents
+        : baseProfile.subscriptionAmountCents ?? null,
+    subscriptionCurrency:
+      typeof metadata?.subscription_currency === "string"
+        ? metadata.subscription_currency
+        : baseProfile.subscriptionCurrency ?? null,
+    subscriptionReference:
+      typeof metadata?.subscription_reference === "string"
+        ? metadata.subscription_reference
+        : baseProfile.subscriptionReference ?? null,
+    subscriptionStatus:
+      typeof metadata?.subscription_status === "string"
+        ? metadata.subscription_status
+        : baseProfile.subscriptionStatus ?? null,
+  };
+};
+
 const mergeProfileWithUser = (baseProfile: UserProfile, user: User): UserProfile => {
+  const metadata = user.user_metadata as Record<string, unknown> | undefined;
+
   return {
     ...baseProfile,
     avatar_url: getAvatarUrl(user),
+    ...mergeSubscriptionMetadata(baseProfile, metadata),
   };
 };
 
@@ -315,7 +365,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return nextProfile.role;
   }, []);
 
-  const signUp = useCallback(async ({ email, password, fullName, role }: SignUpPayload): Promise<SignUpResult> => {
+  const signUp = useCallback(async ({ email, password, fullName, role, subscriptionPlanId, subscriptionBillingCycle, subscriptionAmountCents, subscriptionCurrency }: SignUpPayload): Promise<SignUpResult> => {
     setError(null);
 
     if (!supabase) {
@@ -329,6 +379,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         data: {
           full_name: fullName,
           role,
+          subscription_plan_id: subscriptionPlanId ?? null,
+          subscription_billing_cycle: subscriptionBillingCycle ?? null,
+          subscription_amount_cents: subscriptionAmountCents ?? null,
+          subscription_currency: subscriptionCurrency ?? null,
+          subscription_status: subscriptionPlanId ? "pending_payment" : null,
         },
       },
     });

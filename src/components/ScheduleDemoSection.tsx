@@ -44,7 +44,7 @@ const ScheduleDemoSection = () => {
 
 					   <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-3 xl:gap-8">
 						{demoSteps.map((step) => (
-							<article key={step.id} className="h-full rounded-2xl border border-black/10 bg-white/75 p-5 md:p-6">
+							<article key={step.id} className="h-full rounded-2xl border border-black/10 bg-white p-5 md:p-6">
 								<h4 className="trusted-display-font text-[1.8rem] font-bold leading-none tracking-tight text-[#111111] md:text-[2.05rem]">
 									{step.titleStart}
 									<span className={step.titleHighlightClass}>{step.titleHighlight}</span>
