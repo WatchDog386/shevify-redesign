@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -27,8 +27,8 @@ const Hero = () => {
     const atEnd = typedSuffix === currentSuffix;
     const atStart = typedSuffix.length === 0;
 
-    const typeSpeed = 76;
-    const deleteSpeed = 52;
+    const typeSpeed = 86;
+    const deleteSpeed = 58;
     const endPause = 2200;
     const startPause = 420;
 
@@ -85,7 +85,7 @@ const Hero = () => {
               Re-Imagine Shevify
             </h2>
             <div 
-              className="text-sm font-medium text-white min-h-[1.5rem] flex flex-wrap justify-center"
+              className="text-sm font-medium text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
             >
               <span className="whitespace-nowrap">{heroStaticPrefix}</span>
@@ -146,22 +146,11 @@ const Hero = () => {
               className="hero-secondary-font block text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
             >
-              <span className="whitespace-nowrap">{heroStaticPrefix}</span>
-                <span className="ml-2 whitespace-nowrap">
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span
-                      key={typedSuffix}
-                      initial={{ opacity: 0, y: 6, filter: "blur(1.5px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, y: -4, filter: "blur(1.5px)" }}
-                      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                      className="inline-block"
-                    >
-                      {typedSuffix}
-                    </motion.span>
-                  </AnimatePresence>
+                <span className="whitespace-nowrap">{heroStaticPrefix}</span>
+                <span className="whitespace-nowrap">
+                  {typedSuffix}
                   <span className="ml-0.5 inline-block animate-pulse">|</span>
-              </span>
+                </span>
             </span>
           </motion.h1>
 
