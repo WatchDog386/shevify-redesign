@@ -34,10 +34,10 @@ const Hero = () => {
     const startPause = 420;
 
     const speed = isDeleting ? deleteSpeed : typeSpeed;
-    const pause = atEnd && !isDeleting 
-      ? endPause 
-      : atStart && isDeleting 
-        ? startPause 
+    const pause = atEnd && !isDeleting
+      ? endPause
+      : atStart && isDeleting
+        ? startPause
         : speed;
 
     const timeoutId = window.setTimeout(() => {
@@ -83,13 +83,13 @@ const Hero = () => {
         <div className="mx-auto w-full rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-[0_8px_28px_rgba(2,6,23,0.08)]">
           <div className="flex flex-col items-center text-center gap-3">
             <h2 className="hero-primary-font text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
-              Re-Imagine <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
+              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#1DC79B]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
             </h2>
-            <div 
+            <div
               className="text-lg font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
-              aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
+              aria-label={`${heroStaticPrefix} ${heroTypingSuffixes[suffixIndex]}`}
             >
-              <span className="whitespace-nowrap mr-6 text-xl font-extrabold">{heroStaticPrefix}</span>
+              <span className="whitespace-nowrap mr-1.5 text-xl font-extrabold">{heroStaticPrefix}</span>
               <span className="whitespace-nowrap text-xl font-semibold">
                 {typedSuffix}
                 <span className="ml-1 inline-block animate-pulse">|</span>
@@ -100,7 +100,7 @@ const Hero = () => {
             </p>
 
             <div className="mt-4 w-full flex flex-row gap-3 justify-center flex-wrap">
-              <Link to="/signup" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
+              <Link to="/pricing" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
                 Get Started
               </Link>
               <a href="#services" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
@@ -141,13 +141,13 @@ const Hero = () => {
             className="leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
           >
             <span className="hero-primary-font block max-w-[16ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
-              Re-Imagine <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
+              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#1DC79B]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
             </span>
             <span
               className="hero-secondary-font block text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem] flex flex-wrap items-center justify-center"
-              aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
+              aria-label={`${heroStaticPrefix} ${heroTypingSuffixes[suffixIndex]}`}
             >
-                <span className="whitespace-nowrap mr-6 text-[1.15rem] font-extrabold">{heroStaticPrefix}</span>
+                <span className="whitespace-nowrap mr-2 text-[1.15rem] font-extrabold">{heroStaticPrefix}</span>
                 <span className="whitespace-nowrap text-[1.15rem] font-semibold">
                   {typedSuffix}
                   <span className="ml-1 inline-block animate-pulse">|</span>
@@ -171,7 +171,7 @@ const Hero = () => {
             className="mt-5 flex w-full max-w-[360px] flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center sm:flex-wrap"
           >
             <Link
-              to="/signup"
+              to="/pricing"
               className="header-display-font inline-flex h-12 w-full items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-7 text-[0.88rem] font-semibold text-white transition-transform hover:-translate-y-0.5 sm:w-auto sm:min-w-[126px]"
             >
               Get Started
