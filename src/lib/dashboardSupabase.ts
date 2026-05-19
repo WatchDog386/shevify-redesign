@@ -501,6 +501,7 @@ export const createVideoRequest = async (
       target_format: payload.target_format ?? null,
       due_at: payload.due_at ?? null,
       priority: payload.priority ?? "normal",
+      status: "submitted",
     })
     .select("id, title, status, created_at")
     .single();
