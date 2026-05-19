@@ -83,7 +83,7 @@ const Hero = () => {
         <div className="mx-auto w-full rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-[0_8px_28px_rgba(2,6,23,0.08)]">
           <div className="flex flex-col items-center text-center gap-3">
             <h2 className="hero-primary-font text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
-              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#1DC79B]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
+              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#22C55E]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#22C55E]">fy</span></span>
             </h2>
             <div
               className="text-lg font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
@@ -141,7 +141,7 @@ const Hero = () => {
             className="leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
           >
             <span className="hero-primary-font block max-w-[16ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
-              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#1DC79B]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
+              <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#22C55E]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#22C55E]">fy</span></span>
             </span>
             <span
               className="hero-secondary-font block text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem] flex flex-wrap items-center justify-center"
