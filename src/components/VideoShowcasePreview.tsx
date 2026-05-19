@@ -243,19 +243,19 @@ const VideoShowcasePreview = () => {
         className="relative overflow-hidden py-2 md:py-4 lg:py-8 font-sans"
         id="portfolio-preview"
       >
-        {/* BACKGROUND IMAGE */}
+        {/* BACKGROUND IMAGE (black) */}
         <img
-          src="/ground.png"
+          src="/black.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
           style={{ imageRendering: "-webkit-optimize-contrast" }}
         />
 
-        {/* OVERLAY */}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.16)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.26)_0%,rgba(0,0,0,0.14)_30%,rgba(0,0,0,0.44)_100%)]" />
+        {/* dark overlay to match contact/home form treatment */}
+        <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.34)_35%,rgba(0,0,0,0.7)_100%)]" />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1460px] px-4 sm:px-6">
+        <div className="relative z-20 mx-auto w-full max-w-[1460px] px-4 sm:px-6">
           {/* HEADER */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}

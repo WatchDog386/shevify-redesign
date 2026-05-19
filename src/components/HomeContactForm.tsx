@@ -36,12 +36,12 @@ const HomeContactForm = () => {
         src="/contact.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full select-none object-cover object-center"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
         style={{ imageRendering: "-webkit-optimize-contrast" }}
       />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.34)_35%,rgba(0,0,0,0.7)_100%)]" />
+      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.34)_35%,rgba(0,0,0,0.7)_100%)]" />
 
-      <div className="relative z-10 mx-auto grid w-full max-w-[1420px] grid-cols-1 gap-8 md:gap-10 lg:grid-cols-[1fr_1.16fr] lg:gap-14 lg:items-center">
+      <div className="relative z-20 mx-auto grid w-full max-w-[1420px] grid-cols-1 gap-8 md:gap-10 lg:grid-cols-[1fr_1.16fr] lg:gap-14 lg:items-center">
         <div className="max-w-[520px] pl-1 md:pl-3 lg:pl-6">
           <h2 className="trusted-display-font text-[2.6rem] font-semibold leading-[0.98] tracking-[-0.02em] text-white md:text-[3rem] lg:text-[3.4rem]">
             Get In Touch

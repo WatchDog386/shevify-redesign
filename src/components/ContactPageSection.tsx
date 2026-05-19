@@ -41,12 +41,12 @@ const ContactPageSection = () => {
         src="/contact.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-20 h-full w-full select-none object-cover object-center"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
         style={{ imageRendering: "-webkit-optimize-contrast" }}
       />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.34)_0%,rgba(0,0,0,0.22)_35%,rgba(0,0,0,0.4)_100%)]" />
+      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.34)_0%,rgba(0,0,0,0.22)_35%,rgba(0,0,0,0.4)_100%)]" />
 
-      <div className="relative z-10 mx-auto w-full max-w-2xl rounded-lg border border-[#e0e3ea] bg-white shadow-md flex flex-col justify-center items-center">
+      <div className="relative z-20 mx-auto w-full max-w-2xl rounded-lg border border-[#e0e3ea] bg-white shadow-md flex flex-col justify-center items-center">
         <form
           onSubmit={handleSubmit}
           className="w-full p-7 md:p-10 flex flex-col justify-between"

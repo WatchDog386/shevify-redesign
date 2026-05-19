@@ -29,8 +29,8 @@ const demoSteps = [
 
 const ScheduleDemoSection = () => {
 	return (
-		<section className="bg-[#ececec] pb-8 font-sans md:pb-12">
-			<div className="mx-auto max-w-[1180px] px-4 md:px-6">
+		<section className="relative overflow-hidden bg-[url('/background.png')] bg-cover bg-center bg-no-repeat pb-8 font-sans md:pb-12">
+			<div className="relative z-20 mx-auto max-w-[1180px] px-4 md:px-6">
 				<motion.div
 					initial={{ opacity: 0, y: 22 }}
 					whileInView={{ opacity: 1, y: 0 }}
@@ -68,6 +68,15 @@ const ScheduleDemoSection = () => {
 					</div>
 				</motion.div>
 			</div>
+
+				{/* Decorative background accent (matches WhyShevify) */}
+				<img
+					src="/back.png"
+					alt=""
+					aria-hidden="true"
+					className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-[115%] w-[95%] object-contain object-center opacity-90"
+					style={{ transform: "translateX(-30%)" }}
+				/>
 		</section>
 	);
 };

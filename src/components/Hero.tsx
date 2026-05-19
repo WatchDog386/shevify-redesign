@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 const heroSide3DImage = "/login.png";
 
 // Static prefix that never changes
-const heroStaticPrefix = "Video Editing ";
+const heroStaticPrefix = "Video Editing";
 
 // Suffix phrases that cycle in the typewriter animation
 const heroTypingSuffixes = [
@@ -29,7 +29,8 @@ const Hero = () => {
 
     const typeSpeed = 86;
     const deleteSpeed = 58;
-    const endPause = 2200;
+    // Keep the typed phrase visible for 3 seconds before deleting
+    const endPause = 3000;
     const startPause = 420;
 
     const speed = isDeleting ? deleteSpeed : typeSpeed;
@@ -81,17 +82,17 @@ const Hero = () => {
       <div className="relative z-10 mx-auto w-full max-w-[820px] px-4 mt-6 md:hidden">
         <div className="mx-auto w-full rounded-3xl border border-white/15 bg-white/10 backdrop-blur-md p-6 shadow-[0_8px_28px_rgba(2,6,23,0.08)]">
           <div className="flex flex-col items-center text-center gap-3">
-            <h2 className="hero-primary-font text-[#ff5444] text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
-              Re-Imagine Shevify
+            <h2 className="hero-primary-font text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
+              Re-Imagine <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
             </h2>
             <div 
-              className="text-sm font-medium text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
+              className="text-lg font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
             >
-              <span className="whitespace-nowrap">{heroStaticPrefix}</span>
-              <span className="whitespace-nowrap">
+              <span className="whitespace-nowrap mr-6 text-xl font-extrabold">{heroStaticPrefix}</span>
+              <span className="whitespace-nowrap text-xl font-semibold">
                 {typedSuffix}
-                <span className="ml-0.5 inline-block animate-pulse">|</span>
+                <span className="ml-1 inline-block animate-pulse">|</span>
               </span>
             </div>
             <p className="mt-2 max-w-[36ch] text-[0.95rem] font-semibold text-white">
@@ -133,23 +134,23 @@ const Hero = () => {
 
         {/* Text Section (Right) */}
         <div className="flex w-full flex-col items-center justify-center gap-2 text-center md:order-2 md:max-w-[640px] md:gap-0">
-          <motion.h1
+            <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.6, ease: "easeOut" }}
             className="leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
           >
-            <span className="hero-primary-font block max-w-[16ch] text-[#ff5444] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
-              Re-Imagine Shevify
+            <span className="hero-primary-font block max-w-[16ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
+              Re-Imagine <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#1DC79B]">fy</span></span>
             </span>
             <span
               className="hero-secondary-font block text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix}${heroTypingSuffixes[suffixIndex]}`}
             >
-                <span className="whitespace-nowrap">{heroStaticPrefix}</span>
-                <span className="whitespace-nowrap">
+                <span className="whitespace-nowrap mr-6 text-[1.15rem] font-extrabold">{heroStaticPrefix}</span>
+                <span className="whitespace-nowrap text-[1.15rem] font-semibold">
                   {typedSuffix}
-                  <span className="ml-0.5 inline-block animate-pulse">|</span>
+                  <span className="ml-1 inline-block animate-pulse">|</span>
                 </span>
             </span>
           </motion.h1>

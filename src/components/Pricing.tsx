@@ -58,17 +58,17 @@ const Pricing = () => {
       id="pricing"
       className="relative overflow-hidden pt-6 pb-0 md:pt-10 md:pb-0 lg:pt-14 lg:pb-0 font-sans text-white transition-colors"
     >
-      {/* full-bleed background image */}
+      {/* full-bleed background image (restored layering) */}
       <img
-        src="/ground.png"
+        src="/contact.png"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
         style={{ imageRendering: "-webkit-optimize-contrast" }}
       />
-      {/* subtle overlay to keep text readable */}
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.48)_0%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0.18)_30%,rgba(0,0,0,0.5)_100%)]" />
-      <div className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
+      {/* white wash overlay to match Schedule Demo treatment */}
+      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.78)_0%,rgba(255,255,255,0.62)_35%,rgba(255,255,255,0.82)_100%)]" />
+      <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
 
         <div className="relative mx-auto w-full max-w-[1120px]">
           <div className="mb-4 md:mb-5 flex justify-center">

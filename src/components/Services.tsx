@@ -290,15 +290,15 @@ const Services = () => {
 
         {/* Schedule Demo Section */}
         <div className="relative z-10 px-3 md:px-5 lg:px-8 py-6 transition-colors">
-          {/* match Pricing full-bleed background image + overlay (contained to this section) */}
+          {/* full-bleed background image (no overlay) */}
           <img
             src="/background.png"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
             style={{ imageRendering: "-webkit-optimize-contrast" }}
           />
-          <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.48)_0%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.32)_0%,rgba(0,0,0,0.18)_30%,rgba(0,0,0,0.5)_100%)]" />
+          {/* intentionally no overlay so background shows clearly */}
 
           <div className="mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2">
             {/* Left Image */}
@@ -315,7 +315,7 @@ const Services = () => {
                 className="w-full object-contain object-center max-h-[340px] md:max-h-[400px] lg:max-h-[460px]"
                 loading="lazy"
               />
-              <div className="absolute inset-0 bg-white/74 dark:bg-black/45" />
+              {/* removed inner wash so the left visual shows clearly */}
             </motion.div>
 
             {/* Right CTA Section (no orange wrapper) */}

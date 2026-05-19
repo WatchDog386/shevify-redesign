@@ -134,18 +134,18 @@ const VideoShowcaseSection = () => {
           src="/background.png"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 h-full w-full select-none object-cover object-center"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
           style={{ imageRendering: "-webkit-optimize-contrast" }}
         />
-        {/* subtle overlay to keep text readable */}
-        <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0.18)_30%,rgba(255,255,255,0.6)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.28)_0%,rgba(0,0,0,0.18)_30%,rgba(0,0,0,0.48)_100%)]" />
+        {/* subtle overlay to keep text readable (darker, less intrusive) */}
+          <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.78)_0%,rgba(255,255,255,0.62)_35%,rgba(255,255,255,0.82)_100%)]" />
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -left-16 top-4 h-48 w-48 rounded-full bg-[#ff6948]/10 blur-3xl" />
           <div className="absolute right-4 top-20 h-56 w-56 rounded-full bg-[#2c65c8]/10 blur-3xl" />
           <div className="absolute bottom-4 left-1/2 h-36 w-[420px] -translate-x-1/2 rounded-full bg-black/8 blur-3xl" />
         </div>
 
-        <div className="relative mx-auto max-w-[1260px] px-4 md:px-6">
+        <div className="relative z-20 mx-auto max-w-[1260px] px-4 md:px-6">
           <header className="mx-auto mb-8 max-w-[1120px] md:mb-10">
             <div className="overflow-hidden rounded-[12px] border border-black/10 bg-[linear-gradient(145deg,#f6f7f9_0%,#edf0f4_56%,#e8ebef_100%)] p-6 shadow-[0_16px_34px_rgba(18,23,36,0.11)] md:p-8">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
