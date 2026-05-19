@@ -26,7 +26,7 @@ const AdminPage = () => {
   const initials = (profile?.full_name ?? profile?.email ?? "SO").split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <div className="min-h-screen bg-[#090c11] text-white overflow-hidden">
+    <div className="min-h-screen bg-[#090c11] text-white overflow-auto">
       <header className="flex items-center justify-between px-4 sm:px-5 py-3">
         <div className="flex items-center gap-3">
           <div className="text-[18px] font-semibold tracking-tight">Admin Console</div>
@@ -51,7 +51,7 @@ const AdminPage = () => {
         </div>
       </header>
 
-      <main className="px-4 sm:px-5 py-6 sm:py-8">
+      <main className="px-6 sm:px-8 py-6 sm:py-8 min-h-[calc(100vh-4rem)]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-[28px] sm:text-[34px] font-medium tracking-tight text-white">Platform overview</h1>

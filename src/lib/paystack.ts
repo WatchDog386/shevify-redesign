@@ -26,48 +26,90 @@ const ensurePaystackScript = () => {
 
   if (!paystackScriptPromise) {
     paystackScriptPromise = new Promise((resolve, reject) => {
-      const existingScript = document.querySelector<HTMLScriptElement>('script[data-paystack-inline="true"]');
+      const existingScript = document.querySelector<HTMLScriptElement>('script[src*="paystack"]');
 
-      if (existingScript) {
-        existingScript.addEventListener("load", () => resolve(), { once: true });
-        existingScript.addEventListener("error", () => reject(new Error("Unable to load Paystack checkout")), { once: true });
+      if (existingScript && existingScript.readyState === "loaded") {
+        resolve();
         return;
       }
 
       const script = document.createElement("script");
       script.src = "https://js.paystack.co/v1/inline.js";
+      script.type = "text/javascript";
       script.async = true;
-      script.dataset.paystackInline = "true";
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error("Unable to load Paystack checkout"));
-      document.head.appendChild(script);
+
+      script.onload = () => {
+        // Give Paystack time to initialize
+        setTimeout(() => {
+          if (window.PaystackPop) {
+            resolve();
+          } else {
+            reject(new Error("Paystack failed to initialize"));
+          }
+        }, 100);
+      };
+
+      script.onerror = () => reject(new Error("Unable to load Paystack checkout script"));
+
+      document.body.appendChild(script);
     });
   }
 
   return paystackScriptPromise;
 };
 
+const createPaystackForm = (): HTMLFormElement => {
+  let form = document.querySelector<HTMLFormElement>("#paystack-form");
+  if (!form) {
+    form = document.createElement("form");
+    form.id = "paystack-form";
+    form.style.display = "none";
+    document.body.appendChild(form);
+  }
+  return form;
+};
+
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
+  // Ensure form exists (Paystack Inline requires this)
+  createPaystackForm();
+
   await ensurePaystackScript();
 
   if (!window.PaystackPop) {
-    throw new Error("Paystack checkout is unavailable.");
+    throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  const checkout = window.PaystackPop.setup({
+  // Validate amount (must be positive integer in cents)
+  const amountInCents = Math.round(config.amount);
+  if (amountInCents <= 0) {
+    throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
+  }
+
+  const checkoutConfig = {
     key: config.publicKey,
     email: config.email,
-    amount: config.amount,
+    amount: amountInCents,
     currency: config.currency,
     ref: config.reference,
     metadata: config.metadata ?? {},
-    callback: async (response: { reference?: string }) => {
-      await config.onSuccess(response.reference ?? config.reference);
+    callback: (response: { reference?: string }) => {
+      // Call the success handler asynchronously without awaiting
+      const reference = response.reference ?? config.reference;
+      console.log("Paystack callback received:", reference);
+      config.onSuccess(reference).catch((error) => {
+        console.error("Error in onSuccess handler:", error);
+      });
     },
     onClose: () => {
       config.onClose?.();
     },
-  });
+  };
 
-  checkout.openIframe();
+  try {
+    const checkout = window.PaystackPop.setup(checkoutConfig);
+    checkout.openIframe();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Failed to open checkout";
+    throw new Error(`Paystack checkout error: ${message}`);
+  }
 };

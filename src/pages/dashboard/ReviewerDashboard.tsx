@@ -157,20 +157,10 @@ const ReviewerDashboard = () => {
   );
 
   const members = useMemo(() => {
-    if ((data.editors ?? []).length > 0) {
-      return (data.editors ?? []).slice(0, 6).map((editor) => ({
-        name: editor.full_name,
-        meta: `${editor.active_tasks} active tasks`,
-      }));
-    }
-    return [
-      { name: "Alexander Pierce", meta: "Today" },
-      { name: "Norman", meta: "Yesterday" },
-      { name: "Jane", meta: "12 Jan" },
-      { name: "John", meta: "12 Jan" },
-      { name: "Sarah", meta: "14 Jan" },
-      { name: "Nadia", meta: "15 Jan" },
-    ];
+    return (data.editors ?? []).slice(0, 6).map((editor) => ({
+      name: editor.full_name,
+      meta: `${editor.active_tasks} active tasks`,
+    }));
   }, [data.editors]);
 
   const queueRows = (data.pending ?? []).slice(0, 6);
@@ -186,23 +176,15 @@ const ReviewerDashboard = () => {
         editor_id: row.editor_id,
         editor_name: row.editor_name,
       }))
-    : queueRows.length > 0
-      ? queueRows.map((row) => ({
-          id: row.id,
-          title: row.title,
-          status: row.status,
-          requested_by: row.requested_by ?? "Client",
-          priority: row.priority ?? "normal",
-          editor_id: null,
-          editor_name: null,
-        }))
-      : [
-          { id: "REQ8421", title: "Postpidia Brand Launch Reel", status: "in_review", requested_by: "Arielle Studio", priority: "high", editor_id: null, editor_name: null },
-          { id: "REQ8422", title: "Client Testimonial Cut", status: "submitted", requested_by: "North Frame", priority: "normal", editor_id: null, editor_name: null },
-          { id: "REQ8423", title: "Product Feature Promo", status: "assigned", requested_by: "Pixel Forge", priority: "medium", editor_id: null, editor_name: "Assigned Editor" },
-          { id: "REQ8424", title: "Social Shorts Batch", status: "in_edit", requested_by: "Nova Creators", priority: "medium", editor_id: null, editor_name: "Assigned Editor" },
-          { id: "REQ8425", title: "UGC Cleanup Pack", status: "revision_requested", requested_by: "Lumen Ads", priority: "high", editor_id: null, editor_name: null },
-        ];
+    : queueRows.map((row) => ({
+        id: row.id,
+        title: row.title,
+        status: row.status,
+        requested_by: row.requested_by ?? null,
+        priority: row.priority ?? null,
+        editor_id: null,
+        editor_name: null,
+      }));
 
   const editorLoad = (data.editors ?? []).length
     ? data.editors!.slice(0, 5).map((editor) => ({ id: editor.id, name: editor.full_name, activeTasks: editor.active_tasks }))
@@ -277,12 +259,6 @@ const ReviewerDashboard = () => {
     })
     .join(", ");
 
-  const dashboardMessages = [
-    { id: "chat-1", sender: members[0]?.name ?? "Alexander Pierce", timestamp: "Now", body: `New request \"${queueItems[0]?.title ?? "Untitled Request"}\" is waiting for reviewer triage.`, side: "left" as const },
-    { id: "chat-2", sender: members[1]?.name ?? "Reviewer Team", timestamp: "2m ago", body: `${(data.metrics?.assigned_today ?? 0).toLocaleString()} request(s) were assigned today in Postpidia.`, side: "right" as const },
-    { id: "chat-3", sender: members[2]?.name ?? "QA Coordinator", timestamp: "5m ago", body: `${(data.metrics?.qa_pending ?? 0).toLocaleString()} project(s) currently need QA review feedback.`, side: "left" as const },
-  ];
-
   const assignmentCandidates = queueItems.filter((item) => ["submitted", "assigned", "revision_requested"].includes(item.status));
   const assignableEditors = data.editors ?? [];
 
@@ -322,41 +298,13 @@ const ReviewerDashboard = () => {
   
   // A simplified section header without the heavy boxy feel
   const SectionHeader = ({ title, badge }: { title: string; badge?: string | number }) => (
-    <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-      <h3 className="text-lg font-bold text-slate-800">{title}</h3>
+    <div className="flex items-center justify-between border-b border-white/8 pb-3 mb-4">
+      <h3 className="text-lg font-bold text-white">{title}</h3>
       {badge && (
-        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-amber-100 px-2 text-xs font-bold text-amber-800">
+        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-white/10 px-2 text-xs font-bold text-white">
           {badge}
         </span>
       )}
-    </div>
-  );
-
-  // Local replacement for removed `VideoReviewCard` component
-  const VideoReviewCard = ({
-    title,
-    subtitle,
-    dark = true,
-    version,
-    priority,
-  }: {
-    title: string;
-    subtitle?: string;
-    dark?: boolean;
-    version?: string;
-    priority?: "high" | "medium" | "normal" | string;
-  }) => (
-    <div className={`w-full flex items-center justify-between py-5 ${dark ? "text-white" : "text-slate-900"}`}>
-      <div className="flex-1">
-        <div className={`text-[17px] font-semibold leading-snug tracking-[0.01em] ${dark ? "text-white" : "text-slate-800"}`}>{title}</div>
-        {subtitle && <div className={`mt-2 text-[16px] font-medium leading-snug ${dark ? "text-white/90" : "text-slate-600"}`}>{subtitle}</div>}
-        {version && <div className={`text-xs ${dark ? "text-slate-400" : "text-slate-500"} mt-1`}>{version}</div>}
-      </div>
-
-      <div className="ml-5 flex items-center gap-2.5">
-        <button className="rounded-xl border border-white/10 bg-[#0e131a] px-5 py-3 text-sm font-semibold text-white hover:bg-[#111821]">Review</button>
-        <button className="rounded-xl bg-[#ff4b54] px-5 py-3 text-sm font-semibold text-white hover:bg-[#ff5d65]">Remove</button>
-      </div>
     </div>
   );
 
@@ -369,7 +317,7 @@ const ReviewerDashboard = () => {
       removeContentFrame={activeSection === "queue"}
     >
       {/* Global Background Wrapper */}
-      <div className="w-full p-2 md:p-3 text-white bg-transparent h-[calc(100vh-4rem)] overflow-hidden">
+      <div className="w-full px-6 py-6 text-white bg-transparent min-h-[calc(100vh-4rem)] overflow-auto">
         
         {error && (
           <div className="mb-4 flex items-center gap-2 rounded-md border-l-4 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm">
@@ -383,7 +331,7 @@ const ReviewerDashboard = () => {
         )}
 
         {activeSection === "queue" && (
-          <div className="mx-auto max-w-7xl space-y-8">
+          <div className="w-full space-y-8">
             {/* Header Area */}
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -391,16 +339,20 @@ const ReviewerDashboard = () => {
                 <p className="mt-1 text-xs text-[#7f8a97]">Real-time insights into your review pipeline.</p>
               </div>
               <div className="flex items-center gap-2">
-                <button className="rounded-xl bg-[#b7ff4a] px-5 py-2.5 text-sm font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]">
+                <button
+                  type="button"
+                  onClick={() => navigate("/dashboard/reviewer/users")}
+                  className="rounded-xl bg-[#b7ff4a] px-5 py-2.5 text-sm font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]"
+                >
                   Invite admin
                 </button>
               </div>
             </div>
 
-            <div className="mt-6 flex items-start gap-6">
-              <div className="flex-1">
+            <div className="mt-6 space-y-6">
+              <div className="w-full">
                 {/* Top Stats Cards */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                   {topCards.map((card) => {
                     const Icon = card.icon;
                     return (
@@ -417,7 +369,7 @@ const ReviewerDashboard = () => {
                 </div>
 
                 {/* Secondary Nav Tabs (Users, Billing, Analytics, Moderation) */}
-                <div className="mt-8">
+                <div className="mt-8 w-full">
                   <div className="inline-flex rounded-2xl border border-white/8 bg-[#0f141b] p-1.5 shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
                     <button
                       onClick={() => navigate("/dashboard/reviewer/users")}
@@ -446,21 +398,13 @@ const ReviewerDashboard = () => {
                   </div>
                 </div>
 
-                <div className="mt-6 space-y-3">
-                  <h3 className="text-2xl font-bold text-white">Video Review</h3>
-                  <div className="space-y-3">
-                    <VideoReviewCard dark title="Untitled Cut — vlog_oct.mp4" subtitle="Copyrighted audio · reported by mira@vlog.de · 2h ago" />
-                    <VideoReviewCard dark title="Wedding Highlight v3" subtitle="User flag — spam · reported by noor@brand.io · 5h ago" />
-                  </div>
-                </div>
               </div>
 
             </div>
 
             {/* Main Content Grid */}
-            <div className="grid gap-6 xl:grid-cols-3">
-              {/* Left Column: Queue Table */}
-              <div className="space-y-3 xl:col-span-2">
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="space-y-3 min-w-0">
                 <div className="rounded-2xl border border-white/8 bg-[#12161d] p-4 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-semibold text-white">Pending Requests</h3>
@@ -523,8 +467,46 @@ const ReviewerDashboard = () => {
                 </div>
               </div>
 
-              {/* Right Column removed (kept minimal) */}
-              <div className="space-y-3" />
+              <aside className="space-y-6">
+                <div className="rounded-2xl border border-white/8 bg-[#12161d] p-5 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                  <h3 className="text-lg font-semibold text-white">Quick Actions</h3>
+                  <div className="mt-4 space-y-3">
+                    {[
+                      { label: "Assign Requests", path: "/dashboard/reviewer/assign" },
+                      { label: "Editor Ops", path: "/dashboard/reviewer/editors" },
+                      { label: "Audit Trail", path: "/dashboard/reviewer/audit" },
+                    ].map((item) => (
+                      <button
+                        key={item.path}
+                        type="button"
+                        onClick={() => navigate(item.path)}
+                        className="flex w-full items-center justify-between rounded-xl border border-white/10 bg-[#10151c] px-4 py-3 text-left text-sm font-medium text-white/85 transition hover:bg-[#111821]"
+                      >
+                        {item.label}
+                        <ArrowRightCircle className="h-4 w-4 text-[#b7ff4a]" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-white/8 bg-[#12161d] p-5 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                  <h3 className="text-lg font-semibold text-white">Queue Health</h3>
+                  <div className="mt-4 space-y-3 text-sm text-white/75">
+                    <div className="flex items-center justify-between rounded-xl bg-[#10151c] px-4 py-3">
+                      <span>High priority</span>
+                      <span className="font-semibold text-white">{highPriorityCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-[#10151c] px-4 py-3">
+                      <span>In review</span>
+                      <span className="font-semibold text-white">{inReviewCount}</span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl bg-[#10151c] px-4 py-3">
+                      <span>Pending payments</span>
+                      <span className="font-semibold text-white">{pendingPaymentsCount}</span>
+                    </div>
+                  </div>
+                </div>
+              </aside>
             </div>
 
             {/* Signals column removed per request */}
@@ -532,32 +514,32 @@ const ReviewerDashboard = () => {
         )}
 
         {activeSection === "assign" && (
-            <div className="mx-auto max-w-7xl grid gap-6 xl:grid-cols-3">
-            <div className="xl:col-span-2 rounded-lg bg-white p-0 border border-slate-100 overflow-hidden shadow-sm">
-              <div className="border-b border-slate-100 px-6 py-4 flex justify-between items-center bg-white">
-                 <h3 className="font-bold text-slate-800">Assignment Console</h3>
-                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">{assignmentCandidates.length} Candidates</span>
+          <div className="w-full grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="min-w-0 rounded-2xl border border-white/8 bg-[#12161d] overflow-hidden shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+              <div className="border-b border-white/8 px-6 py-4 flex justify-between items-center bg-[#0f141b]">
+                 <h3 className="font-bold text-white">Assignment Console</h3>
+                 <span className="text-xs font-bold uppercase tracking-wider text-white/55">{assignmentCandidates.length} Candidates</span>
               </div>
               
               {/* Mini Stats for Assignment */}
-                <div className="grid grid-cols-3 gap-px bg-slate-50 border-b border-slate-200">
-                  <div className="bg-white p-4 text-center border-r border-slate-100">
-                    <p className="text-[10px] font-bold uppercase text-slate-500">Needs Assignment</p>
-                    <p className="text-xl font-extrabold text-slate-800">{assignmentCandidates.filter(r => !r.editor_id || r.status === 'submitted').length}</p>
+                <div className="grid grid-cols-3 gap-px border-b border-white/8 bg-white/5">
+                  <div className="bg-[#10151c] p-4 text-center border-r border-white/8">
+                    <p className="text-[10px] font-bold uppercase text-white/45">Needs Assignment</p>
+                    <p className="text-xl font-extrabold text-white">{assignmentCandidates.filter(r => !r.editor_id || r.status === 'submitted').length}</p>
                  </div>
-                  <div className="bg-white p-4 text-center border-r border-slate-100">
-                    <p className="text-[10px] font-bold uppercase text-slate-500">Reassignments</p>
-                    <p className="text-xl font-extrabold text-slate-800">{assignmentCandidates.filter(r => r.status === 'assigned').length}</p>
+                  <div className="bg-[#10151c] p-4 text-center border-r border-white/8">
+                    <p className="text-[10px] font-bold uppercase text-white/45">Reassignments</p>
+                    <p className="text-xl font-extrabold text-white">{assignmentCandidates.filter(r => r.status === 'assigned').length}</p>
                  </div>
-                  <div className="bg-white p-4 text-center">
-                    <p className="text-[10px] font-bold uppercase text-slate-500">Available Editors</p>
-                    <p className="text-xl font-extrabold text-slate-800">{assignableEditors.length}</p>
+                  <div className="bg-[#10151c] p-4 text-center">
+                    <p className="text-[10px] font-bold uppercase text-white/45">Available Editors</p>
+                    <p className="text-xl font-extrabold text-white">{assignableEditors.length}</p>
                  </div>
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="w-full min-w-[920px] text-left text-sm">
+                  <thead className="bg-[#0f141b] text-xs uppercase text-white/50">
                     <tr>
                       <th className="px-6 py-3 font-semibold">Request</th>
                       <th className="px-6 py-3 font-semibold">Client</th>
@@ -567,24 +549,24 @@ const ReviewerDashboard = () => {
                       <th className="px-6 py-3 font-semibold">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-white/8">
                     {assignmentCandidates.length === 0 && (
-                      <tr><td colSpan={6} className="px-6 py-8 text-center text-slate-500">No assignable requests.</td></tr>
+                      <tr><td colSpan={6} className="px-6 py-8 text-center text-white/55">No assignable requests.</td></tr>
                     )}
-                    {assignmentCandidates.map((row) => (
-                      <tr key={row.id} className="hover:bg-slate-50">
+                    {assignmentCandidates.map((row, index) => (
+                      <tr key={row.id} className={`hover:bg-white/5 ${index % 2 === 0 ? "bg-[#12161d]" : "bg-[#10151c]"}`}>
                         <td className="px-6 py-3">
-                          <p className="font-bold text-slate-900">{row.id}</p>
-                          <p className="text-xs text-slate-500 truncate max-w-[150px]">{row.title}</p>
+                          <p className="font-bold text-white">{row.id}</p>
+                          <p className="text-xs text-white/45 truncate max-w-[150px]">{row.title}</p>
                         </td>
-                        <td className="px-6 py-3 text-slate-600">{row.requested_by ?? "Client"}</td>
+                        <td className="px-6 py-3 text-white/75">{row.requested_by ?? "Client"}</td>
                         <td className="px-6 py-3"><span className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${statusToneMap[row.status]}`}>{row.status.replace(/_/g, " ")}</span></td>
-                        <td className="px-6 py-3 text-slate-600">{row.editor_name ?? "Unassigned"}</td>
+                        <td className="px-6 py-3 text-white/75">{row.editor_name ?? "Unassigned"}</td>
                         <td className="px-6 py-3">
                           <select
                             value={selectedEditorByRequest[row.id] ?? ""}
                             onChange={(e) => setSelectedEditorByRequest(prev => ({ ...prev, [row.id]: e.target.value }))}
-                            className="block w-full rounded border-slate-200 bg-white py-1.5 text-xs focus:border-blue-500 focus:ring-blue-500"
+                            className="block w-full rounded border border-white/10 bg-[#0f141b] py-1.5 text-xs text-white/85 outline-none focus:border-[#b7ff4a]"
                           >
                             <option value="">Select editor</option>
                             {assignableEditors.map(ed => <option key={ed.id} value={ed.id}>{ed.full_name}</option>)}
@@ -594,7 +576,7 @@ const ReviewerDashboard = () => {
                           <button
                             onClick={() => void handleAssignRequest(row.id)}
                             disabled={!selectedEditorByRequest[row.id]}
-                            className="rounded bg-blue-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+                            className="rounded bg-[#1d4ed8] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#2563eb] disabled:opacity-50"
                           >
                             Assign
                           </button>
@@ -607,25 +589,25 @@ const ReviewerDashboard = () => {
             </div>
 
             <div className="space-y-6">
-              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
-                <h3 className="mb-4 font-bold text-slate-800">Editor Capacity</h3>
+              <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                <h3 className="mb-4 font-bold text-white">Editor Capacity</h3>
                   <div className="space-y-4">
                     {editorLoad.map((editor) => (
                       <div key={editor.id}>
                         <div className="mb-1 flex justify-between text-xs">
-                          <span className="font-semibold text-slate-700">{editor.name}</span>
-                          <span className="font-bold text-slate-500">{editor.activeTasks} active</span>
+                          <span className="font-semibold text-white/80">{editor.name}</span>
+                          <span className="font-bold text-white/55">{editor.activeTasks} active</span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                          <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.min(100, editor.activeTasks * 12)}%` }} />
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-white/8">
+                          <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600" style={{ width: `${Math.min(100, editor.activeTasks * 12)}%` }} />
                         </div>
                       </div>
                     ))}
                   </div>
                </div>
-              <div className="rounded-lg bg-white p-6 border border-blue-100">
-                <h3 className="mb-2 font-bold text-slate-800">Guidance</h3>
-                <ul className="list-inside list-disc space-y-1 text-sm text-slate-700">
+              <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+                <h3 className="mb-2 font-bold text-white">Guidance</h3>
+                <ul className="list-inside list-disc space-y-1 text-sm text-white/75">
                     <li>Prioritize high priority items.</li>
                     <li>Balance load using lower active-task editors.</li>
                     <li>Reassign stalled items to keep SLA on track.</li>
@@ -636,13 +618,13 @@ const ReviewerDashboard = () => {
         )}
 
         {(activeSection === "editors" || activeSection === "audit") && (
-          <div className="mx-auto max-w-7xl space-y-6">
+          <div className="w-full space-y-6">
              {/* Editor Stats */}
-             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {editorSummaryCards.map((card) => {
                 const Icon = card.icon;
                 return (
-                  <article key={card.label} className={`relative overflow-hidden rounded-lg border border-slate-100 shadow-sm ${card.cardTone} ${card.textTone}`}>
+                  <article key={card.label} className={`relative overflow-hidden rounded-xl border border-white/8 shadow-[0_10px_22px_rgba(0,0,0,0.2)] ${card.cardTone} ${card.textTone}`}>
                     <div className="p-5">
                       <p className="text-3xl font-bold">{card.value}</p>
                       <p className="mt-1 text-sm font-medium opacity-90">{card.label}</p>
@@ -655,16 +637,16 @@ const ReviewerDashboard = () => {
 
             <div className="grid gap-6 lg:grid-cols-3">
               {/* Workload */}
-              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
+              <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)] lg:col-span-1">
                 <SectionHeader title="Workload Distribution" />
                 <div className="space-y-5">
                   {editorLoad.map((editor) => (
                     <div key={editor.id}>
                       <div className="mb-1.5 flex items-center justify-between">
-                        <span className="text-sm font-semibold text-slate-700">{editor.name}</span>
-                        <span className="text-xs font-bold text-slate-500">{editor.activeTasks} tasks</span>
+                        <span className="text-sm font-semibold text-white/80">{editor.name}</span>
+                        <span className="text-xs font-bold text-white/55">{editor.activeTasks} tasks</span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/8">
                          <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-600" style={{ width: `${Math.min(100, editor.activeTasks * 12)}%` }} />
                       </div>
                     </div>
@@ -673,16 +655,16 @@ const ReviewerDashboard = () => {
               </div>
 
               {/* Compliance */}
-              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
+              <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)] lg:col-span-1">
                 <SectionHeader title="Compliance Snapshot" />
                 <div className="space-y-5">
                   {editorComplianceRows.map((item) => (
                     <div key={item.label}>
                       <div className="mb-1.5 flex justify-between text-xs">
-                        <span className="font-semibold text-slate-600">{item.label}</span>
-                        <span className="font-bold text-slate-800">{item.value}%</span>
+                        <span className="font-semibold text-white/75">{item.label}</span>
+                        <span className="font-bold text-white">{item.value}%</span>
                       </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-white/8">
                         <div className={`h-full rounded-full ${item.tone}`} style={{ width: `${item.value}%` }} />
                       </div>
                     </div>
@@ -691,7 +673,7 @@ const ReviewerDashboard = () => {
               </div>
 
               {/* Team Pulse */}
-              <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm lg:col-span-1">
+              <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)] lg:col-span-1">
                 <SectionHeader title="Team Pulse" />
                 <div className="space-y-3">
                    {[
@@ -700,8 +682,8 @@ const ReviewerDashboard = () => {
                      { l: "Blocked items", v: "2", c: "bg-rose-100 text-rose-700" },
                      { l: "High-load editors", v: `${overloadedEditors}`, c: "bg-violet-100 text-violet-700" },
                    ].map(i => (
-                     <div key={i.l} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-3 py-2.5">
-                       <span className="text-xs font-medium text-slate-600">{i.l}</span>
+                     <div key={i.l} className="flex items-center justify-between rounded-lg border border-white/8 bg-[#10151c] px-3 py-2.5">
+                       <span className="text-xs font-medium text-white/70">{i.l}</span>
                        <span className={`rounded px-2 py-0.5 text-xs font-bold ${i.c}`}>{i.v}</span>
                      </div>
                    ))}
@@ -711,31 +693,31 @@ const ReviewerDashboard = () => {
 
             {/* Bottom Section: Members & Ops */}
             <div className="grid gap-6 lg:grid-cols-2">
-               <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
+               <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
                   <SectionHeader title="Top Contributors" />
                   <div className="space-y-3">
                     {members.slice(0, 4).map((member) => (
-                      <div key={member.name} className="flex items-center justify-between rounded-lg border border-slate-100 bg-white px-4 py-3">
+                      <div key={member.name} className="flex items-center justify-between rounded-lg border border-white/8 bg-[#10151c] px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-white">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1f2937] text-xs font-bold text-white">
                              {member.name.split(" ").map(p=>p[0]).join("").slice(0,2)}
                           </div>
-                          <span className="text-sm font-semibold text-slate-700">{member.name}</span>
+                          <span className="text-sm font-semibold text-white/80">{member.name}</span>
                         </div>
-                        <span className="text-xs font-bold text-slate-500">{member.meta}</span>
+                        <span className="text-xs font-bold text-white/55">{member.meta}</span>
                       </div>
                     ))}
                   </div>
                </div>
 
-               <div className="rounded-lg bg-white p-6 border border-slate-100 shadow-sm">
+               <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
                   <SectionHeader title="Ops Indicators" />
                   <div className="grid grid-cols-2 gap-4">
                      {[
-                       { l: "Current Queue", v: `${queueItems.length}`, i: Users, c: "text-blue-600 bg-blue-50" },
-                       { l: "Checks Passed", v: "128", i: CheckCircle2, c: "text-emerald-600 bg-emerald-50" },
-                       { l: "Risk Flags", v: "7", i: AlertTriangle, c: "text-amber-600 bg-amber-50" },
-                       { l: "Review Depth", v: "A-", i: ShieldCheck, c: "text-violet-600 bg-violet-50" },
+                       { l: "Current Queue", v: `${queueItems.length}`, i: Users, c: "text-blue-300 bg-blue-500/10" },
+                       { l: "Checks Passed", v: "128", i: CheckCircle2, c: "text-emerald-300 bg-emerald-500/10" },
+                       { l: "Risk Flags", v: "7", i: AlertTriangle, c: "text-amber-300 bg-amber-500/10" },
+                       { l: "Review Depth", v: "A-", i: ShieldCheck, c: "text-violet-300 bg-violet-500/10" },
                      ].map(item => (
                        <div key={item.l} className={`flex flex-col justify-between rounded-lg p-4 ${item.c}`}>
                           <div className="mb-2 flex items-center justify-between">
@@ -752,14 +734,14 @@ const ReviewerDashboard = () => {
         )}
 
         {activeSection === "audit" && (
-          <div className="mx-auto max-w-7xl">
-            <div className="rounded-lg bg-white shadow-sm border border-slate-100 overflow-hidden">
-              <div className="border-b border-slate-100 px-6 py-4 bg-white">
-                <h3 className="font-bold text-slate-800">Payment Audit Trail</h3>
+          <div className="w-full">
+            <div className="rounded-2xl border border-white/8 bg-[#12161d] overflow-hidden shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
+              <div className="border-b border-white/8 px-6 py-4 bg-[#0f141b]">
+                <h3 className="font-bold text-white">Payment Audit Trail</h3>
               </div>
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="w-full min-w-[860px] text-left text-sm">
+                  <thead className="bg-[#0f141b] text-xs uppercase text-white/50">
                     <tr>
                       <th className="px-6 py-3 font-semibold">Request</th>
                       <th className="px-6 py-3 font-semibold">Client</th>
@@ -768,20 +750,20 @@ const ReviewerDashboard = () => {
                       <th className="px-6 py-3 font-semibold">Action</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {payments.length === 0 && <tr><td colSpan={5} className="px-6 py-8 text-center text-slate-500">No records found.</td></tr>}
-                    {payments.map((payment) => (
-                      <tr key={payment.id} className="hover:bg-slate-50">
-                        <td className="px-6 py-3 font-medium text-slate-900">{payment.request_title}</td>
-                        <td className="px-6 py-3 text-slate-600">{payment.client_name}</td>
-                        <td className="px-6 py-3 font-mono text-slate-700">{(payment.amount_cents / 100).toFixed(2)} {payment.currency}</td>
-                        <td className="px-6 py-3"><span className="rounded bg-blue-50 px-2 py-1 text-xs font-bold uppercase text-blue-700">{payment.status}</span></td>
+                  <tbody className="divide-y divide-white/8">
+                    {payments.length === 0 && <tr><td colSpan={5} className="px-6 py-8 text-center text-white/55">No records found.</td></tr>}
+                    {payments.map((payment, index) => (
+                      <tr key={payment.id} className={`hover:bg-white/5 ${index % 2 === 0 ? "bg-[#12161d]" : "bg-[#10151c]"}`}>
+                        <td className="px-6 py-3 font-medium text-white">{payment.request_title}</td>
+                        <td className="px-6 py-3 text-white/75">{payment.client_name}</td>
+                        <td className="px-6 py-3 font-mono text-white/75">{(payment.amount_cents / 100).toFixed(2)} {payment.currency}</td>
+                        <td className="px-6 py-3"><span className="rounded bg-blue-500/10 px-2 py-1 text-xs font-bold uppercase text-blue-300">{payment.status}</span></td>
                         <td className="px-6 py-3">
                           <div className="flex items-center gap-2">
                             <select
                               value={selectedPaymentStatusById[payment.id] ?? payment.status}
                               onChange={(e) => setSelectedPaymentStatusById(prev => ({ ...prev, [payment.id]: e.target.value as any }))}
-                              className="rounded border-slate-200 py-1 text-xs"
+                              className="rounded border border-white/10 bg-[#0f141b] py-1 text-xs text-white/85 outline-none"
                             >
                               <option value="pending">pending</option>
                               <option value="paid">paid</option>
@@ -789,7 +771,7 @@ const ReviewerDashboard = () => {
                             </select>
                             <button
                                onClick={() => void handlePaymentStatusUpdate(payment.id)}
-                               className="rounded bg-slate-800 px-3 py-1 text-xs font-bold text-white hover:bg-slate-900"
+                               className="rounded bg-[#334155] px-3 py-1 text-xs font-bold text-white hover:bg-[#475569]"
                             >
                                Update
                             </button>

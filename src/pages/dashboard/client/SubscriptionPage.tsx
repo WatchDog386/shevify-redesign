@@ -57,12 +57,26 @@ const SubscriptionPage = () => {
 
     try {
       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+      const amountInCents = Math.round(selectedAmount * 100);
       const reference = `shevify_${selectedPlan.id}_${selectedBillingCycle}_${Date.now()}`;
+
+      if (amountInCents <= 0) {
+        throw new Error("Invalid amount. Please check your plan selection.");
+      }
+
+      console.log("Initiating Paystack checkout:", {
+        plan: selectedPlan.id,
+        amount: selectedAmount,
+        amountInCents,
+        currency,
+        email: session.user.email,
+        reference,
+      });
 
       await openPaystackCheckout({
         publicKey,
         email: session.user.email,
-        amount: selectedAmount * 100,
+        amount: amountInCents,
         currency,
         reference,
         metadata: {
@@ -74,19 +88,43 @@ const SubscriptionPage = () => {
           customer_name: profile?.full_name ?? session.user.email,
         },
         onSuccess: async (paymentReference) => {
+          console.log("Payment successful:", paymentReference);
+
+          // Store payment record in Supabase (frontend only, no backend needed)
           if (supabase) {
+            const { error: paymentError } = await supabase
+              .from("payments")
+              .insert({
+                client_id: session.user.id,
+                amount_cents: amountInCents,
+                currency,
+                status: "paid",
+                provider: "paystack",
+                provider_reference: paymentReference,
+                note: `${selectedPlan.name} subscription (${selectedBillingCycle})`,
+                paid_at: new Date().toISOString(),
+              });
+
+            if (paymentError) {
+              console.error("Payment record error:", paymentError);
+              // Don't fail - subscription was paid, just log it
+            }
+
+            // Update user subscription status
             const { error: updateError } = await supabase.auth.updateUser({
               data: {
                 subscription_plan_id: selectedPlan.id,
                 subscription_billing_cycle: selectedBillingCycle,
-                subscription_amount_cents: selectedAmount * 100,
+                subscription_amount_cents: amountInCents,
                 subscription_currency: currency,
                 subscription_status: "active",
                 subscription_reference: paymentReference,
+                subscription_started_at: new Date().toISOString(),
               },
             });
 
             if (updateError) {
+              console.error("Subscription update error:", updateError);
               throw updateError;
             }
 
@@ -97,11 +135,13 @@ const SubscriptionPage = () => {
           navigate("/dashboard/client", { replace: true });
         },
         onClose: () => {
+          console.log("Paystack checkout closed by user");
           setIsProcessing(false);
         },
       });
     } catch (caughtError) {
       const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
+      console.error("Paystack error:", caughtError);
       setError(text);
     } finally {
       setIsProcessing(false);
