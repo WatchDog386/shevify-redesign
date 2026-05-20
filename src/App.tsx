@@ -17,6 +17,8 @@ import WhyPage from "./pages/Why";
 import VideoShowcasePage from "./pages/VideoShowcase";
 import LoginPage from "./pages/Login";
 import SignUpPage from "./pages/SignUp";
+import PrivacyPolicyPage from "./pages/PrivacyPolicy";
+import TermsOfServicePage from "./pages/TermsOfService";
 import ClientDashboard from "./pages/dashboard/ClientDashboard";
 import UsersPage from "./pages/dashboard/UsersPage";
 import BillingPage from "./pages/dashboard/BillingPage";
@@ -158,6 +160,8 @@ const AnimatedRoutes = () => {
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignUpPage />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route path="/terms" element={<TermsOfServicePage />} />
         <Route
           path="/dashboard/client"
           element={

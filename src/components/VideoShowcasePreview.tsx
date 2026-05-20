@@ -28,7 +28,7 @@ const previewVideos: PreviewVideo[] = [
   { id: "preview-8", title: "Shevify", videoId: "ho99v8xee94" },
 
   // UPDATED SLOT 9
-  { id: "preview-9", title: "Shevify", videoId: "LelSMhWCrlA" },
+  { id: "preview-9", title: "Shevify", videoId: "94Ds2UEEJSM" },
 
   // UPDATED SLOT 10
   { id: "preview-10", title: "Shevify", videoId: "3unpwlgHQ-8" },
@@ -77,7 +77,7 @@ const socialLinks = [
     id: "tt",
     name: "TikTok",
     handle: "@shevify",
-    url: "#",
+    url: "https://www.tiktok.com/@shevify",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -93,7 +93,7 @@ const socialLinks = [
     id: "li",
     name: "LinkedIn",
     handle: "Shevify LLC",
-    url: "#",
+    url: "https://www.linkedin.com/company/110777019/",
     icon: (
       <svg
         viewBox="0 0 24 24"
@@ -109,7 +109,7 @@ const socialLinks = [
 
 const metrics = [
   {
-    value: "2,453+",
+    value: "7,543+",
     label: "Videos Delivered",
     icon: <CheckCircle2 size={24} strokeWidth={2} />,
     cardBg: "bg-[#edf0f4]",
@@ -121,7 +121,7 @@ const metrics = [
   {
     value: "Fast",
     label: "Turnaround",
-    icon: <Zap size={24} strokeWidth={2} />,
+    url: "https://www.tiktok.com/@shevify",
     cardBg: "bg-[#f7a531]",
     iconBg: "bg-[#ff8c00]",
     iconColor: "text-white",
@@ -131,7 +131,7 @@ const metrics = [
   {
     value: "Low",
     label: "Revision Rates",
-    icon: <TrendingDown size={24} strokeWidth={2} />,
+    url: "https://www.linkedin.com/login/?session_redirect=https%3A%2F%2Fwww.linkedin.com%2Fcompany%2F110777019%2Fadmin",
     cardBg: "bg-[#25c7af]",
     iconBg: "bg-[#16a892]",
     iconColor: "text-white",
@@ -215,6 +215,7 @@ const metricCardVariants = {
 
 const VideoShowcasePreview = () => {
   const [showAllMobileVideos, setShowAllMobileVideos] = useState(false);
+  const [failedVideos, setFailedVideos] = useState<Set<string>>(new Set());
 
   const [windowWidth, setWindowWidth] = useState(
     typeof window !== "undefined" ? window.innerWidth : 768
@@ -313,14 +314,52 @@ const VideoShowcasePreview = () => {
                   damping: 22,
                 }}
                 className="col-span-6 sm:col-span-4 md:col-span-3 lg:col-span-2 group flex flex-col gap-2 cursor-pointer will-change-transform"
+                role="button"
+                tabIndex={0}
+                onClick={() => window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank")}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank");
+                  }
+                }}
               >
                 <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 transition-transform duration-300 group-hover:scale-[1.015]">
-                  <iframe
-                    src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&loop=1&playlist=${video.videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
-                    title={video.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    className="absolute inset-0 h-full w-full object-cover pointer-events-none"
-                  />
+                  {!failedVideos.has(video.videoId) ? (
+                    <iframe
+                      src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&loop=1&playlist=${video.videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
+                      title={video.title}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; autoplay"
+                      allowFullScreen
+                      onLoad={() => {
+                        // remove from failed set if it previously errored and now loaded
+                        setFailedVideos((prev) => {
+                          if (!prev.has(video.videoId)) return prev;
+                          const next = new Set(prev);
+                          next.delete(video.videoId);
+                          return next;
+                        });
+                      }}
+                      onError={() => {
+                        setFailedVideos((prev) => {
+                          if (prev.has(video.videoId)) return prev;
+                          const next = new Set(prev);
+                          next.add(video.videoId);
+                          return next;
+                        });
+                      }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+                      <button
+                        type="button"
+                        onClick={() => window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank")}
+                        className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-semibold text-black"
+                      >
+                        Open on YouTube
+                      </button>
+                    </div>
+                  )}
 
                   <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
 

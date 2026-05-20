@@ -1,11 +1,11 @@
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
   formatUsd,
   getBillingCycleLabel,
-  getSubscriptionAmount,
+  getCheckoutAmount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -15,6 +15,7 @@ const SignUpPage = () => {
   const navigate = useNavigate();
   const { signUp } = useAuth();
   const [searchParams] = useSearchParams();
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -28,7 +29,7 @@ const SignUpPage = () => {
   const [showNotice, setShowNotice] = useState(true);
   const selectedPlan = useMemo(() => getSubscriptionPlan(searchParams.get("plan")) ?? subscriptionPlans[1], [searchParams]);
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : "yearly") as BillingCycle;
-  const selectedAmount = useMemo(() => getSubscriptionAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
+  const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
   useEffect(() => {
     setShowPassword(false);
@@ -120,7 +121,7 @@ const SignUpPage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
+          <form ref={formRef} onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
             <div className="mx-auto grid max-w-[640px] gap-4 sm:gap-5 md:gap-6">
               <div className="rounded-2xl border border-white/10 bg-[#10151c] px-4 py-4 text-white shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -217,17 +218,22 @@ const SignUpPage = () => {
                 </div>
               </div>
 
-              <div className="hidden sm:flex flex-col gap-2 sm:gap-3 md:gap-4">
-                <div className="flex justify-center">
-                  <label className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#eef2f6] px-3 py-1.5 sm:px-4 sm:py-2 text-[0.8rem] sm:text-[0.9rem] text-[#536173] shadow-[0_4px_10px_rgba(0,0,0,0.18)]">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 accent-[#7E3AF2]"
-                      required
-                    />
-                    I agree to the Terms of Service
-                  </label>
-                </div>
+              <div className="rounded-2xl border border-white/10 bg-white/5 px-4 py-4 text-center sm:px-5 sm:py-4">
+                <label className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[0.8rem] sm:text-[0.9rem] text-white/72">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 accent-[#7E3AF2]"
+                    required
+                  />
+                  <span>I agree to the</span>
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#b7ff4a] hover:text-[#d8ff86]">
+                    Terms of Service
+                  </a>
+                  <span>and</span>
+                  <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#b7ff4a] hover:text-[#d8ff86]">
+                    Privacy Policy
+                  </a>
+                </label>
               </div>
 
               <button
@@ -237,6 +243,18 @@ const SignUpPage = () => {
               >
                 {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
               </button>
+
+              {/* Mobile sticky submit button */}
+              <div className="md:hidden fixed left-4 right-4 bottom-4 z-50">
+                <button
+                  type="button"
+                  onClick={() => formRef?.current?.requestSubmit()}
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 py-3 text-[1rem] font-bold text-white shadow-[0_10px_24px_rgba(126,58,242,0.28)] disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
+                </button>
+              </div>
 
               {formError && (
                 <div className="mx-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/10 bg-[#1b1d22] px-5 py-3 text-white/80">
@@ -287,6 +305,18 @@ const SignUpPage = () => {
                     Sign in
                   </Link>
                 </p>
+              </div>
+
+              <div className="pt-1 text-center text-[0.78rem] sm:text-[0.85rem] text-white/55">
+                Review our{" "}
+                <Link to="/terms" className="font-semibold text-[#b7ff4a] hover:text-[#d8ff86]">
+                  Terms of Service
+                </Link>
+                {" "}and{" "}
+                <Link to="/privacy-policy" className="font-semibold text-[#b7ff4a] hover:text-[#d8ff86]">
+                  Privacy Policy
+                </Link>
+                before continuing.
               </div>
 
               <div className="pt-2 text-center">

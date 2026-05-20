@@ -105,6 +105,10 @@ export const getSubscriptionAmount = (plan: SubscriptionPlan, billingCycle: Bill
   return billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 };
 
+export const getCheckoutAmount = (plan: SubscriptionPlan, billingCycle: BillingCycle) => {
+  return billingCycle === "yearly" ? plan.yearlyPrice * 12 : plan.monthlyPrice;
+};
+
 export const getBillingCycleLabel = (billingCycle: BillingCycle) => {
   return billingCycle === "yearly" ? "Yearly" : "Monthly";
 };

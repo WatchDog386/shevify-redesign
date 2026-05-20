@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
@@ -17,6 +17,7 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     setShowPassword(false);
@@ -74,7 +75,7 @@ const LoginPage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
+          <form ref={formRef} onSubmit={handleSubmit} className="px-4 py-5 sm:px-6 sm:py-6 md:px-8 md:py-8">
             <div className="mx-auto grid max-w-[640px] gap-4 sm:gap-5 md:gap-6">
               <div className="grid items-center gap-2 sm:gap-4 md:grid-cols-[140px_minmax(0,1fr)] md:gap-6">
                 <label htmlFor="email" className="text-[0.95rem] sm:text-[1rem] md:text-[1.1rem] font-semibold text-white">
@@ -153,12 +154,24 @@ const LoginPage = () => {
                 {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : mode === "signin" ? "Sign In" : "Sign Up"}
               </button>
 
+              {/* Mobile sticky submit */}
+              <div className="md:hidden fixed left-4 right-4 bottom-4 z-50">
+                <button
+                  type="button"
+                  onClick={() => formRef?.current?.requestSubmit()}
+                  disabled={isSubmitting || mode === "signup"}
+                  className="w-full inline-flex items-center justify-center rounded-full bg-[#18c930] px-6 py-3 text-[1rem] font-bold text-white shadow-[0_10px_24px_rgba(24,201,48,0.28)] disabled:opacity-70 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : mode === "signin" ? "Sign In" : "Sign Up"}
+                </button>
+              </div>
+
               {mode === "signin" && (
                 <div className="pt-2 text-center">
                   <p className="text-[0.85rem] sm:text-[0.95rem] text-white/70">
                     Don't have an account?{" "}
                     <Link
-                    to="/signup"
+                      to="/signup"
                       className="font-semibold text-[#18c930] hover:text-[#27d17f]"
                     >
                       Create one
@@ -166,6 +179,18 @@ const LoginPage = () => {
                   </p>
                 </div>
               )}
+
+              <div className="pt-1 text-center text-[0.78rem] sm:text-[0.85rem] text-white/55">
+                By signing in or creating an account, you agree to our{" "}
+                <a href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#18c930] hover:text-[#27d17f]">
+                  Terms of Service
+                </a>
+                {" "}and{" "}
+                <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#18c930] hover:text-[#27d17f]">
+                  Privacy Policy
+                </a>
+                .
+              </div>
 
               {mode === "signup" && (
                 <div className="rounded-full border border-[#ff4a44]/30 bg-[#ff4a44]/10 px-4 py-3 text-center">

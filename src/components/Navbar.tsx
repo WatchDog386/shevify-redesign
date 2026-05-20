@@ -162,6 +162,14 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                   Login
                 </Link>
               </div>
+              <div className="mt-3 grid grid-cols-1 gap-3">
+                <Link
+                  to="/signup"
+                  className="moveco-lift-hover header-support-font inline-flex h-10 min-w-[110px] items-center justify-center rounded-full border border-[#7E3AF2] bg-transparent px-6 text-[0.95rem] font-bold text-[#11131a] transition-transform hover:-translate-y-0.5"
+                >
+                  Sign up
+                </Link>
+              </div>
             </motion.div>
           </>
         )}

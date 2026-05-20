@@ -8,7 +8,7 @@ import { openPaystackCheckout } from "@/lib/paystack";
 import {
   formatUsd,
   getBillingCycleLabel,
-  getSubscriptionAmount,
+  getCheckoutAmount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -26,7 +26,7 @@ const SubscriptionPage = () => {
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : profile?.subscriptionBillingCycle ?? "yearly") as BillingCycle;
 
   const selectedPlan = useMemo(() => getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1], [selectedPlanId]);
-  const selectedAmount = useMemo(() => getSubscriptionAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
+  const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
   useEffect(() => {
     if (profile?.subscriptionPlanId) {

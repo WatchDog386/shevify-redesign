@@ -3,7 +3,7 @@ import { Mail, ShieldCheck, User } from "lucide-react";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
 import { updateMyProfile } from "@/lib/dashboardApi";
-import { formatUsd, getBillingCycleLabel, getSubscriptionAmount, getSubscriptionPlan, subscriptionPlans } from "@/lib/subscriptionPlans";
+import { formatUsd, getBillingCycleLabel, getCheckoutAmount, getSubscriptionPlan, subscriptionPlans } from "@/lib/subscriptionPlans";
 import { normalizeUserRole } from "@/types/auth";
 
 const roleLabelMap = {
@@ -39,9 +39,11 @@ const ProfilePage = () => {
   }, [email, fullName]);
 
   const subscriptionPlan = getSubscriptionPlan(profile?.subscriptionPlanId) ?? subscriptionPlans[1];
-  const subscriptionAmount = profile?.subscriptionBillingCycle
-    ? getSubscriptionAmount(subscriptionPlan, profile.subscriptionBillingCycle)
-    : null;
+  const subscriptionAmount = profile?.subscriptionAmountCents
+    ? profile.subscriptionAmountCents / 100
+    : profile?.subscriptionBillingCycle
+      ? getCheckoutAmount(subscriptionPlan, profile.subscriptionBillingCycle)
+      : null;
 
   const stats = useMemo(
     () => [

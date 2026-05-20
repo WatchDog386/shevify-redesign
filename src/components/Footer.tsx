@@ -65,12 +65,12 @@ const Footer = () => {
               <a href="#" className="hover:text-white/80 transition-colors">
                 <Instagram size={18} />
               </a>
-              <a href="#" className="hover:text-white/80 transition-colors flex items-center justify-center">
+              <a href="https://www.tiktok.com/@shevify" className="hover:text-white/80 transition-colors flex items-center justify-center" target="_blank" rel="noopener noreferrer">
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.34 2.88 2.88 0 0 1 2.31-4.53 2.66 2.66 0 0 1 1.61.53v-3.5a6.22 6.22 0 0 0-1.61-.21 6.33 6.33 0 0 0-6.32 6.34 6.34 6.34 0 0 0 6.32 6.34 6.36 6.36 0 0 0 6.31-6.34V8.45a8.21 8.21 0 0 0 4.77 1.52v-3.4a4.4 4.4 0 0 1-1.07.12z"/>
                 </svg>
               </a>
-              <a href="#" className="hover:text-white/80 transition-colors">
+              <a href="https://www.linkedin.com/company/110777019/" className="hover:text-white/80 transition-colors" target="_blank" rel="noopener noreferrer">
                 <Linkedin size={18} />
               </a>
             </div>
@@ -127,7 +127,7 @@ const Footer = () => {
       {/* Bottom strip */}
       <div className="w-full relative z-10 border-t border-white/10 pt-5 pb-4 flex flex-col items-center justify-center bg-[#03050b]">
         <p className="text-white text-[13px] font-medium tracking-wide z-10 text-center px-4">
-          Shevify LLC. © 2026 All rights reserved. <a href="https://www.shevify.com/terms-and-conditions-for-shevify-llc/" target="_blank" rel="noreferrer" className="hover:text-orange-500 transition-colors ml-1">Terms of Services</a> | <a href="https://www.shevify.com/privacy-policy/" target="_blank" rel="noreferrer" className="hover:text-orange-500 transition-colors">Privacy Policy</a>
+          Shevify LLC. © 2026 All rights reserved. <Link to="/terms" className="hover:text-orange-500 transition-colors ml-1">Terms of Services</Link> | <Link to="/privacy-policy" className="hover:text-orange-500 transition-colors">Privacy Policy</Link>
         </p>
       </div>
 
