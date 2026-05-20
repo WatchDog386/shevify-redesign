@@ -141,6 +141,25 @@ const ensureActiveProfile = async (profile: UserProfile): Promise<UserProfile> =
   return profile;
 };
 
+const AUTH_BOOTSTRAP_TIMEOUT_MS = 6000;
+
+const withTimeout = async <T,>(promise: Promise<T>, timeoutMs: number, message: string): Promise<T> => {
+  let timeoutId: ReturnType<typeof window.setTimeout> | undefined;
+
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timeoutId = window.setTimeout(() => reject(new Error(message)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeoutId) {
+      window.clearTimeout(timeoutId);
+    }
+  }
+};
+
 const fetchProfile = async (userId: string): Promise<UserProfile | null> => {
   if (!supabase) {
     return null;
@@ -282,7 +301,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
 
-        const { data, error: sessionError } = await supabase.auth.getSession();
+        const { data, error: sessionError } = await withTimeout(
+          supabase.auth.getSession(),
+          AUTH_BOOTSTRAP_TIMEOUT_MS,
+          "Timed out while loading your session.",
+        );
 
         if (!isMounted) {
           return;
@@ -293,10 +316,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           return;
         }
 
-        await hydrateSession(data.session);
+        await withTimeout(
+          hydrateSession(data.session),
+          AUTH_BOOTSTRAP_TIMEOUT_MS,
+          "Timed out while loading your workspace.",
+        );
       } catch (caughtError) {
         const message = caughtError instanceof Error ? caughtError.message : "Unable to initialize auth";
         setError(message);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -317,7 +348,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       void (async () => {
         try {
-          await hydrateSession(nextSession);
+          await withTimeout(
+            hydrateSession(nextSession),
+            AUTH_BOOTSTRAP_TIMEOUT_MS,
+            "Timed out while refreshing your workspace.",
+          );
           setError(null);
         } catch (caughtError) {
           const message = caughtError instanceof Error ? caughtError.message : "Failed to refresh session";

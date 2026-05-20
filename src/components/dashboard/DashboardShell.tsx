@@ -29,6 +29,7 @@ interface DashboardShellProps {
   children: React.ReactNode;
   hideWorkspaceHeader?: boolean;
   removeContentFrame?: boolean;
+  mobileStatsMode?: "hidden" | "compact";
 }
 
 type NavItem = {
@@ -72,7 +73,16 @@ const roleLabel: Record<UserRole, string> = {
   reviewer: "Reviewer",
 };
 
-const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceHeader, removeContentFrame }: DashboardShellProps) => {
+const DashboardShell = ({
+  role,
+  title,
+  subtitle,
+  stats,
+  children,
+  hideWorkspaceHeader,
+  removeContentFrame,
+  mobileStatsMode = "hidden",
+}: DashboardShellProps) => {
   const navigate = useNavigate();
   const { signOut, profile } = useAuth();
   const location = useLocation();
@@ -311,7 +321,25 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
               )}
 
               {(stats?.length ?? 0) > 0 && (
-                <div className="mt-6 hidden gap-4 md:grid lg:grid-cols-4">
+                <>
+                  <div className={`${mobileStatsMode === "compact" ? "mt-4 grid grid-cols-2 gap-2 md:hidden" : "hidden"}`}>
+                    {stats!.map((item) => (
+                      <article
+                        key={`mobile-${item.label}-${item.value}`}
+                        className={`min-w-0 rounded-2xl border px-3 py-3 ${
+                          isDark
+                            ? "border-white/10 bg-[#121a28] shadow-[0_10px_22px_rgba(0,0,0,0.18)]"
+                            : "border-[#d7e3f8] bg-white shadow-[0_10px_22px_rgba(15,23,42,0.08)]"
+                        }`}
+                      >
+                        <div className={`text-[10px] font-semibold uppercase leading-tight tracking-[0.08em] ${isDark ? "text-[#a4b4c5]" : "text-[#64748b]"}`}>{item.label}</div>
+                        <div className={`mt-1 text-[18px] font-semibold leading-none tracking-tight ${isDark ? "text-white" : "text-[#0f172a]"}`}>{item.value}</div>
+                        {item.change && <div className={`mt-1 text-[10px] leading-tight ${isDark ? "text-[#8da0b3]" : "text-[#64748b]"}`}>{item.change}</div>}
+                      </article>
+                    ))}
+                  </div>
+
+                  <div className={`mt-6 hidden gap-4 md:grid lg:grid-cols-4 ${mobileStatsMode === "compact" ? "md:mt-6" : ""}`}>
                   {stats!.map((item) => (
                     <article
                       key={`${item.label}-${item.value}`}
@@ -327,6 +355,7 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
                     </article>
                   ))}
                 </div>
+                </>
               )}
             </section>
           )}

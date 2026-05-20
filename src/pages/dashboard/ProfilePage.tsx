@@ -87,6 +87,7 @@ const ProfilePage = () => {
       title="Profile"
       subtitle="Manage your account details inside the dashboard workspace"
       stats={stats}
+      mobileStatsMode="compact"
     >
       <div className="mx-auto max-w-5xl space-y-5">
         {error && <div className="rounded-xl border border-rose-500/25 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-200">{error}</div>}
