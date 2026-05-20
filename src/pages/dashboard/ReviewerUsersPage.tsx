@@ -246,7 +246,65 @@ const ReviewerUsersPage = () => {
             </div>
           )}
 
-          <div className="overflow-x-auto">
+          <div className="md:hidden space-y-3 p-4">
+            {isLoading && (
+              <div className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-4 text-sm text-white/55">Loading users...</div>
+            )}
+
+            {!isLoading && users.length === 0 && (
+              <div className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-4 text-sm text-white/55">No users found.</div>
+            )}
+
+            {!isLoading &&
+              users.map((user) => {
+                const isSelf = user.id === profile?.id;
+
+                return (
+                  <article key={user.id} className="rounded-xl border border-white/10 bg-[#10151c] p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-white">{user.full_name ?? "Unknown User"}</p>
+                        <p className="mt-1 truncate text-xs text-white/55">{user.email ?? "No email"}</p>
+                      </div>
+                      <span className={`header-support-font inline-flex px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wide ${rolePill[user.role]}`}>
+                        {user.role}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between">
+                      <span
+                        className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          user.is_suspended ? "bg-rose-500/10 text-rose-200 border border-rose-500/20" : "bg-emerald-500/10 text-emerald-200 border border-emerald-500/20"
+                        }`}
+                      >
+                        {user.is_suspended ? "Suspended" : "Active"}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={activeUserId === user.id || isSelf}
+                        onClick={() => void handleSuspendToggle(user)}
+                        className="rounded-xl border border-white/10 bg-[#0f141b] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#111821] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        {user.is_suspended ? "Unsuspend" : "Suspend"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={activeUserId === user.id || isSelf}
+                        onClick={() => void handleDeleteUser(user)}
+                        className="rounded-xl bg-[#ff4b54] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#ff5d65] disabled:cursor-not-allowed disabled:opacity-60"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full min-w-[760px] border-collapse">
               <thead className="bg-[#0f141b]">
                 <tr>

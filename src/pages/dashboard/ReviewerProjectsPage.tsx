@@ -157,7 +157,70 @@ const ReviewerProjectsPage = () => {
           </div>
         )}
 
-        <div className="overflow-x-auto">
+        <div className="md:hidden space-y-3 p-3">
+          {isLoading && (
+            <div className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-4 text-sm text-white/55">Loading projects...</div>
+          )}
+
+          {!isLoading && filteredProjects.length === 0 && (
+            <div className="rounded-xl border border-white/10 bg-[#10151c] px-4 py-4 text-sm text-white/55">No projects match the current filters.</div>
+          )}
+
+          {!isLoading &&
+            filteredProjects.map((project) => (
+              <article key={project.id} className="rounded-xl border border-white/10 bg-[#10151c] p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-white">{project.id}</p>
+                    <p className="mt-1 text-xs text-white/45">{project.title}</p>
+                  </div>
+                  <span
+                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusPillMap[project.status] ?? "bg-white/5 text-white/65 border border-white/10"}`}
+                  >
+                    {project.status.replace(/_/g, " ")}
+                  </span>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-white/70">
+                  <div>
+                    <span className="text-white/45">Client: </span>
+                    <span>{project.client_name}</span>
+                  </div>
+                  <div>
+                    <span className="text-white/45">Editor: </span>
+                    <span>{project.editor_name ?? "Unassigned"}</span>
+                  </div>
+                  <div>
+                    <span className="text-white/45">Uploads: </span>
+                    <span>{project.uploaded_count}</span>
+                  </div>
+                  <div>
+                    <span className="text-white/45">Due: </span>
+                    <span>{formatDate(project.due_at)}</span>
+                  </div>
+                </div>
+
+                <div className="mt-3 flex items-center gap-2">
+                  <span
+                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      project.assignment_state === "assigned" ? "bg-emerald-500/10 text-emerald-200 border border-emerald-500/20" : "bg-rose-500/10 text-rose-200 border border-rose-500/20"
+                    }`}
+                  >
+                    {project.assignment_state}
+                  </span>
+                  <span
+                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      project.is_reviewed ? "bg-blue-500/10 text-blue-200 border border-blue-500/20" : "bg-white/5 text-white/65 border border-white/10"
+                    }`}
+                  >
+                    {project.is_reviewed ? "Reviewed" : "Not reviewed"}
+                  </span>
+                </div>
+              </article>
+            ))}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full min-w-[980px] border-collapse">
             <thead className="bg-[#0f141b]">
               <tr>
