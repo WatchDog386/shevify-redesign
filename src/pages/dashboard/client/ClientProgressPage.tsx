@@ -107,7 +107,7 @@ const ClientProgressPage = () => {
         </div>
       </article>
 
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
         <article className={`${surfaceClassName} p-4`}>
           <div className="mb-2 flex items-center gap-2 text-[#b7ff4a]">
             <Gauge className="h-4 w-4" />

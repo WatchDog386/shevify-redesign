@@ -311,7 +311,7 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
               )}
 
               {(stats?.length ?? 0) > 0 && (
-                <div className="mt-6 grid gap-4 lg:grid-cols-4">
+                <div className="mt-6 hidden gap-4 md:grid lg:grid-cols-4">
                   {stats!.map((item) => (
                     <article
                       key={`${item.label}-${item.value}`}

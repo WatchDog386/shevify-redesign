@@ -569,7 +569,7 @@ const EditorDashboard = () => {
               </span>
             </header>
 
-            <div className="grid gap-3 p-4 sm:grid-cols-3">
+            <div className="hidden gap-3 p-4 md:grid md:grid-cols-3">
               <div className="border border-[#c4cad1] bg-[#eef2f6] p-3">
                 <p className="header-support-font text-[0.65rem] font-bold uppercase tracking-[0.1em] text-[#60798c]">Awaiting Acceptance</p>
                 <p className="header-display-font mt-1 text-[1.25rem] font-extrabold text-[#1f2f3d]">{awaitingAcceptanceCount}</p>

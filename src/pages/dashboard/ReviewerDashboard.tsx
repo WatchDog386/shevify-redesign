@@ -352,7 +352,7 @@ const ReviewerDashboard = () => {
             <div className="mt-6 space-y-6">
               <div className="w-full">
                 {/* Top Stats Cards */}
-                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
                   {topCards.map((card) => {
                     const Icon = card.icon;
                     return (
@@ -524,7 +524,7 @@ const ReviewerDashboard = () => {
               </div>
               
               {/* Mini Stats for Assignment */}
-                <div className="grid grid-cols-1 gap-px border-b border-white/8 bg-white/5 sm:grid-cols-3">
+                <div className="hidden grid-cols-1 gap-px border-b border-white/8 bg-white/5 sm:grid-cols-3 md:grid">
                   <div className="bg-[#10151c] p-4 text-center border-r border-white/8">
                     <p className="text-[10px] font-bold uppercase text-white/45">Needs Assignment</p>
                     <p className="text-xl font-extrabold text-white">{assignmentCandidates.filter(r => !r.editor_id || r.status === 'submitted').length}</p>
@@ -622,7 +622,7 @@ const ReviewerDashboard = () => {
         {(activeSection === "editors" || activeSection === "audit") && (
           <div className="w-full space-y-6">
              {/* Editor Stats */}
-             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+             <div className="hidden gap-4 md:grid md:grid-cols-2 xl:grid-cols-4">
               {editorSummaryCards.map((card) => {
                 const Icon = card.icon;
                 return (

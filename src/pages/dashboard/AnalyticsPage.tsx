@@ -50,7 +50,7 @@ const AnalyticsPage = () => {
         </div>
 
         {/* Top stat cards to match reviewer UI */}
-        <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-6 hidden gap-2 md:grid lg:grid-cols-4">
           {[
             { label: "Active Projects", value: `${metrics?.active_projects ?? 0}`, icon: Activity, tone: "bg-cyan-600 text-white" },
             { label: "Waiting Review", value: `${metrics?.waiting_review ?? 0}`, icon: ClipboardList, tone: "bg-emerald-600 text-white" },

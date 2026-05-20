@@ -58,7 +58,7 @@ const RequestsPage = () => {
               <div className="p-6 text-sm text-white/55">No requests yet. New project requests will appear here.</div>
             )}
             {/* Top stat cards to match reviewer UI */}
-            <div className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-6 hidden gap-2 md:grid lg:grid-cols-4">
               {[
                 { label: "Requests", value: `${rows.length}`, icon: Activity, tone: "bg-cyan-600 text-white" },
                 { label: "High Priority", value: `${rows.filter(r => r.priority === 'high').length}`, icon: ClipboardList, tone: "bg-emerald-600 text-white" },
