@@ -38,13 +38,13 @@ const AnalyticsPage = () => {
 
   return (
     <DashboardShell role="reviewer" title="Analytics" subtitle="Workspace analytics and signals">
-      <div className="w-full p-2 md:p-3 text-white bg-transparent h-[calc(100vh-4rem)] overflow-hidden">
-        <div className="flex items-center justify-between gap-3">
+      <div className="w-full p-2 md:p-3 text-white bg-transparent min-h-[calc(100vh-4rem)] overflow-visible">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Analytics</h2>
             <p className="text-[11px] text-[#7f8a97] mt-0.5">Overview of key workspace metrics</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <button className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]">Refresh</button>
           </div>
         </div>
@@ -83,7 +83,7 @@ const AnalyticsPage = () => {
             {!isLoading && !metrics && !error && <div className="text-sm text-[#7f8a97]">No analytics data yet. Metrics will appear once there is activity.</div>}
 
             {metrics && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 {Object.entries(metrics).map(([key, value]) => (
                   <div key={key} className="rounded-xl border border-white/8 bg-[#0f141b] p-4">
                     <div className="text-sm text-[#98a3b0]">{key.replace(/_/g, " ")}</div>

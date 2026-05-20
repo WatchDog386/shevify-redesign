@@ -82,25 +82,25 @@ const Hero = () => {
       <div className="relative z-10 mx-auto w-full max-w-[820px] px-4 mt-6 md:hidden">
         <div className="mx-auto w-full rounded-3xl p-6 shadow-[0_8px_28px_rgba(2,6,23,0.06)] bg-transparent">
           <div className="flex flex-col items-center text-center gap-3 text-white">
-            <h2 className="hero-primary-font text-4xl font-extrabold leading-snug sm:text-5xl md:text-6xl">
+            <h2 className="hero-primary-font text-3xl font-extrabold leading-snug sm:text-4xl md:text-5xl">
               <span><span className="text-white">Re-</span><span className="text-[#22C55E]">Imaging</span></span> <span><span className="text-white">Shevi</span><span className="text-[#22C55E]">fy</span></span>
             </h2>
             <div
-              className="text-2xl font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
+              className="text-lg font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix} ${heroTypingSuffixes[suffixIndex]}`}
             >
-              <span className="whitespace-nowrap mr-1.5 text-2xl font-extrabold">{heroStaticPrefix}</span>
-              <span className="whitespace-nowrap text-2xl font-semibold">
+              <span className="whitespace-nowrap mr-1.5 text-xl font-extrabold">{heroStaticPrefix}</span>
+              <span className="whitespace-nowrap text-xl font-semibold">
                 {typedSuffix}
                 <span className="ml-1 inline-block animate-pulse">|</span>
               </span>
             </div>
-            <p className="mt-2 max-w-[36ch] text-[1.05rem] sm:text-[1.1rem] font-semibold text-white">
+            <p className="mt-2 max-w-[36ch] text-[0.95rem] font-semibold text-white">
               We turn your raw footage into content that drives results.
             </p>
 
             <div className="mt-4 w-full flex flex-row gap-3 justify-center flex-wrap">
-              <Link to="/signup" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
+              <Link to="/pricing" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">
                 Get Started
               </Link>
               <a href="#services" className="header-display-font inline-flex h-10 items-center justify-center rounded-full bg-[linear-gradient(135deg,#22C55E_0%,#10B981_100%)] px-4 text-sm font-semibold text-white min-w-[120px]">

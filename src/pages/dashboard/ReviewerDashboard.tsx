@@ -317,7 +317,7 @@ const ReviewerDashboard = () => {
       removeContentFrame={activeSection === "queue"}
     >
       {/* Global Background Wrapper */}
-      <div className="w-full px-6 py-6 text-white bg-transparent min-h-[calc(100vh-4rem)] overflow-auto">
+      <div className="w-full px-3 py-5 sm:px-6 sm:py-6 text-white bg-transparent min-h-[calc(100vh-4rem)] overflow-visible">
         
         {error && (
           <div className="mb-4 flex items-center gap-2 rounded-md border-l-4 border-rose-500 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 shadow-sm">
@@ -333,16 +333,16 @@ const ReviewerDashboard = () => {
         {activeSection === "queue" && (
           <div className="w-full space-y-8">
             {/* Header Area */}
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
               <div>
                 <h2 className="text-2xl font-semibold tracking-tight text-white">Overview</h2>
                 <p className="mt-1 text-xs text-[#7f8a97]">Real-time insights into your review pipeline.</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex w-full items-center gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard/reviewer/users")}
-                  className="rounded-xl bg-[#b7ff4a] px-5 py-2.5 text-sm font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]"
+                  className="w-full rounded-xl bg-[#b7ff4a] px-5 py-2.5 text-sm font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67] sm:w-auto"
                 >
                   Invite admin
                 </button>
@@ -370,7 +370,8 @@ const ReviewerDashboard = () => {
 
                 {/* Secondary Nav Tabs (Users, Billing, Analytics, Moderation) */}
                 <div className="mt-8 w-full">
-                  <div className="inline-flex rounded-2xl border border-white/8 bg-[#0f141b] p-1.5 shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
+                  <div className="overflow-x-auto">
+                    <div className="inline-flex min-w-max rounded-2xl border border-white/8 bg-[#0f141b] p-1.5 shadow-[0_8px_18px_rgba(0,0,0,0.2)]">
                     <button
                       onClick={() => navigate("/dashboard/reviewer/users")}
                       className={`inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-medium ${activeMiniTab === "users" ? "bg-[#131923] text-white" : "text-[#98a3b0] hover:text-white"}`}
@@ -395,6 +396,7 @@ const ReviewerDashboard = () => {
                     >
                       Moderation
                     </button>
+                    </div>
                   </div>
                 </div>
 
@@ -522,7 +524,7 @@ const ReviewerDashboard = () => {
               </div>
               
               {/* Mini Stats for Assignment */}
-                <div className="grid grid-cols-3 gap-px border-b border-white/8 bg-white/5">
+                <div className="grid grid-cols-1 gap-px border-b border-white/8 bg-white/5 sm:grid-cols-3">
                   <div className="bg-[#10151c] p-4 text-center border-r border-white/8">
                     <p className="text-[10px] font-bold uppercase text-white/45">Needs Assignment</p>
                     <p className="text-xl font-extrabold text-white">{assignmentCandidates.filter(r => !r.editor_id || r.status === 'submitted').length}</p>
@@ -712,7 +714,7 @@ const ReviewerDashboard = () => {
 
                <div className="rounded-2xl border border-white/8 bg-[#12161d] p-6 shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
                   <SectionHeader title="Ops Indicators" />
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                      {[
                        { l: "Current Queue", v: `${queueItems.length}`, i: Users, c: "text-blue-300 bg-blue-500/10" },
                        { l: "Checks Passed", v: "128", i: CheckCircle2, c: "text-emerald-300 bg-emerald-500/10" },

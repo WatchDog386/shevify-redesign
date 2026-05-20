@@ -4,10 +4,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 
 const navLinks = [
-  { label: "Our Services", href: "/" },
+  { label: "Our Services", href: "/services" },
   { label: "Pricing", href: "/pricing" },
   { label: "FAQ", href: "/faq" },
   { label: "Support", href: "/contact" },
+];
+
+const mobileLegalLinks = [
+  { label: "Terms", href: "/terms" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
 ];
 
 type NavbarProps = {
@@ -148,6 +153,22 @@ const Navbar = ({ overlayOnHero = false }: NavbarProps) => {
                     {link.label}
                   </Link>
                 ))}
+              </div>
+
+              <div className="mt-6 border-t border-gray-200 pt-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-gray-500">Legal</p>
+                <div className="mt-3 flex flex-col gap-3">
+                  {mobileLegalLinks.map((link) => (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      onClick={() => setIsOpen(false)}
+                      className="header-support-font text-[0.95rem] font-semibold text-[#1f2a3b] hover:text-black"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
               </div>
 
               

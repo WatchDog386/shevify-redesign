@@ -1,10 +1,12 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { type UserRole } from "@/types/auth";
 import {
   Search,
   Bell,
+  Menu,
+  X,
   LayoutDashboard,
   MessageSquare,
   ClipboardCheck,
@@ -75,6 +77,7 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
   const { signOut, profile } = useAuth();
   const location = useLocation();
   const isDark = true;
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const displayName = useMemo(() => profile?.full_name ?? profile?.email ?? "User", [profile]);
   const initials = useMemo(() => {
@@ -95,6 +98,10 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
 
   const navItems = navByRole[role];
 
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const isActivePath = (path: string) => {
     const current = location.pathname;
 
@@ -114,11 +121,11 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
   };
 
   const showPageHeader = Boolean(title || subtitle || (stats?.length ?? 0) > 0);
-  const contentPaddingClass = removeContentFrame ? "px-5 sm:px-7" : "px-4 sm:px-5 py-6 sm:py-8";
+  const contentPaddingClass = removeContentFrame ? "px-3 sm:px-7" : "px-3 sm:px-5 py-5 sm:py-8";
 
   return (
     <div className={`min-h-screen flex ${isDark ? "bg-[#090f1c] text-white" : "bg-[#f2f6ff] text-[#0f172a]"}`}>
-      <aside className={`w-64 min-h-screen flex flex-col border-r ${isDark ? "bg-[#0b2342] text-white border-[#1f3f68]" : "bg-[#dfe9ff] text-[#0f172a] border-[#c8d8f4]"}`}>
+      <aside className={`hidden md:flex w-64 min-h-screen flex-col border-r ${isDark ? "bg-[#0b2342] text-white border-[#1f3f68]" : "bg-[#dfe9ff] text-[#0f172a] border-[#c8d8f4]"}`}>
         <div className="px-6 py-6 flex items-center justify-center">
           <button
             type="button"
@@ -174,9 +181,97 @@ const DashboardShell = ({ role, title, subtitle, stats, children, hideWorkspaceH
         </div>
       </aside>
 
-      <main className={`flex-1 overflow-hidden ${isDark ? "bg-[#090f1c]" : "bg-[#f2f6ff]"}`}>
+      <main className={`flex-1 overflow-x-hidden ${isDark ? "bg-[#090f1c]" : "bg-[#f2f6ff]"}`}>
+        <div className={`sticky top-0 z-30 border-b px-3 py-3 md:hidden ${isDark ? "border-white/10 bg-[#090f1c]/95 backdrop-blur" : "border-[#c8d8f4] bg-[#f2f6ff]/95 backdrop-blur"}`}>
+          <div className="flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigate("/dashboard", { replace: false })}
+              className={`text-lg font-bold tracking-tight ${isDark ? "text-white" : "text-[#0f172a]"}`}
+              aria-label="Go to dashboard"
+            >
+              Shevify
+            </button>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold ${
+                  isDark
+                    ? "border-white/15 bg-[#122944] text-white hover:bg-[#163556]"
+                    : "border-[#c8d8f4] bg-white text-[#0f172a] hover:bg-[#f8fbff]"
+                }`}
+                aria-label={isMobileMenuOpen ? "Hide menu" : "Show menu"}
+                aria-expanded={isMobileMenuOpen}
+                aria-controls="dashboard-mobile-menu"
+              >
+                {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                Menu
+              </button>
+              <button className={`grid h-10 w-10 place-items-center rounded-xl border ${isDark ? "border-white/10 bg-[#122944] text-white/80 hover:bg-[#163556]" : "border-[#c8d8f4] bg-white text-[#334155] hover:bg-[#f8fbff]"}`}>
+                <Bell className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          {isMobileMenuOpen && (
+            <div
+              id="dashboard-mobile-menu"
+              className={`mt-3 rounded-2xl border p-3 shadow-[0_12px_24px_rgba(0,0,0,0.2)] ${isDark ? "border-white/10 bg-[#0b2342]" : "border-[#c8d8f4] bg-white"}`}
+            >
+              <div className="mb-3 flex items-center gap-3 px-1">
+                <div className="grid h-9 w-9 place-items-center rounded-full bg-[#b7ff4a] text-[10px] font-semibold text-black">{initials}</div>
+                <div className="min-w-0">
+                  <div className={`truncate text-[13px] font-medium ${isDark ? "text-white" : "text-[#0f172a]"}`}>{displayName}</div>
+                  <div className={`text-[11px] ${isDark ? "text-white/50" : "text-[#64748b]"}`}>{roleLabel[role]}</div>
+                </div>
+              </div>
+
+              <nav className="space-y-2">
+                {navItems.map((item) => {
+                  const active = isActivePath(item.path);
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.path}
+                      type="button"
+                      onClick={() => navigate(item.path)}
+                      className={`w-full flex items-center justify-start gap-3 rounded-xl px-3 py-2.5 text-left text-[14px] font-semibold transition ${
+                        active
+                          ? isDark
+                            ? "bg-white/10 text-white border border-white/15"
+                            : "bg-white text-[#0f172a] border border-[#c8d8f4]"
+                          : isDark
+                            ? "text-white/80 hover:text-white hover:bg-white/5"
+                            : "text-[#334155] hover:text-[#0f172a] hover:bg-[#f8fbff]"
+                      }`}
+                    >
+                      <span className="inline-flex w-6 items-center justify-center">
+                        <Icon className={`h-4 w-4 shrink-0 ${item.iconTone}`} />
+                      </span>
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <button
+                onClick={handleSignOut}
+                className={`mt-3 w-full rounded-xl border px-3 py-2 text-[13px] font-semibold ${
+                  isDark
+                    ? "border-white/10 bg-[#122944] text-white hover:bg-[#163556]"
+                    : "border-[#bfd0ef] bg-white text-[#0f172a] hover:bg-[#f8fbff]"
+                }`}
+              >
+                Sign out
+              </button>
+            </div>
+          )}
+        </div>
+
         {!hideWorkspaceHeader && (
-          <header className="flex items-center justify-between px-4 sm:px-5 py-3">
+          <header className="hidden md:flex items-center justify-between px-4 sm:px-5 py-3">
             <div className="flex items-center gap-3">
               <span className={`rounded-full border px-3 py-1 text-[12px] ${isDark ? "border-white/10 bg-white/5 text-white/65" : "border-[#c8d8f4] bg-white text-[#475569]"}`}>
                 {roleLabel[role]}

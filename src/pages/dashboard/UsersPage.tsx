@@ -81,13 +81,13 @@ const UsersPage = () => {
 
   return (
     <DashboardShell role="reviewer" title="Users" subtitle="Manage application users">
-      <div className="w-full p-2 md:p-3 text-white bg-transparent h-[calc(100vh-4rem)] overflow-hidden">
-        <div className="flex items-center justify-between gap-3">
+      <div className="w-full p-2 md:p-3 text-white bg-transparent min-h-[calc(100vh-4rem)] overflow-visible">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-xl font-semibold tracking-tight text-white">Users</h2>
             <p className="text-[11px] text-[#7f8a97] mt-0.5">Manage application users and access controls.</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <button className="rounded-xl bg-[#b7ff4a] px-4 py-2 text-[13px] font-medium text-black shadow-[0_8px_18px_rgba(183,255,74,0.14)] hover:bg-[#c4ff67]">+ Invite user</button>
           </div>
         </div>
@@ -121,15 +121,17 @@ const UsersPage = () => {
 
         <div className="mt-6">
           <div className="rounded-2xl border border-white/8 bg-[#12161d] text-white overflow-hidden shadow-[0_10px_22px_rgba(0,0,0,0.2)]">
-            <div className="grid grid-cols-6 gap-4 px-6 py-3 text-xs text-white/55 border-b border-white/8 bg-[#0f141b]">
-              <div className="col-span-2">Member</div>
-              <div>Role</div>
-              <div>Plan</div>
-              <div>Status</div>
-              <div className="text-right">Joined</div>
-            </div>
+            <div className="overflow-x-auto">
+              <div className="min-w-[760px]">
+                <div className="grid grid-cols-6 gap-4 px-6 py-3 text-xs text-white/55 border-b border-white/8 bg-[#0f141b]">
+                  <div className="col-span-2">Member</div>
+                  <div>Role</div>
+                  <div>Plan</div>
+                  <div>Status</div>
+                  <div className="text-right">Joined</div>
+                </div>
 
-            <div>
+                <div>
               {isLoading && <div className="px-6 py-4 text-white/55">Loading users...</div>}
               {error && <div className="px-6 py-4 text-rose-300">{error}</div>}
               {filtered.map((u) => (
@@ -182,6 +184,8 @@ const UsersPage = () => {
                   </div>
                 </div>
               ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>

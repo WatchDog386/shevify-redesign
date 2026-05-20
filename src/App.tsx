@@ -152,6 +152,8 @@ const AnimatedRoutes = () => {
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/service" element={<Navigate to="/services" replace />} />
+        <Route path="/our-services" element={<Navigate to="/services" replace />} />
         <Route path="/how-it-works" element={<HowItWorksPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/portfolio" element={<VideoShowcasePage />} />
@@ -162,6 +164,10 @@ const AnimatedRoutes = () => {
         <Route path="/signup" element={<SignUpPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route path="/terms" element={<TermsOfServicePage />} />
+        <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+        <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
+        <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
         <Route
           path="/dashboard/client"
           element={
