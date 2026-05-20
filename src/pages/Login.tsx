@@ -154,18 +154,6 @@ const LoginPage = () => {
                 {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : mode === "signin" ? "Sign In" : "Sign Up"}
               </button>
 
-              {/* Mobile sticky submit */}
-              <div className="md:hidden fixed left-4 right-4 bottom-4 z-50">
-                <button
-                  type="button"
-                  onClick={() => formRef?.current?.requestSubmit()}
-                  disabled={isSubmitting || mode === "signup"}
-                  className="w-full inline-flex items-center justify-center rounded-full bg-[#18c930] px-6 py-3 text-[1rem] font-bold text-white shadow-[0_10px_24px_rgba(24,201,48,0.28)] disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : mode === "signin" ? "Sign In" : "Sign Up"}
-                </button>
-              </div>
-
               {mode === "signin" && (
                 <div className="pt-2 text-center">
                   <p className="text-[0.85rem] sm:text-[0.95rem] text-white/70">

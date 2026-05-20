@@ -244,18 +244,6 @@ const SignUpPage = () => {
                 {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
               </button>
 
-              {/* Mobile sticky submit button */}
-              <div className="md:hidden fixed left-4 right-4 bottom-4 z-50">
-                <button
-                  type="button"
-                  onClick={() => formRef?.current?.requestSubmit()}
-                  disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center rounded-full bg-[linear-gradient(135deg,#7E3AF2_0%,#6D28D9_100%)] px-6 py-3 text-[1rem] font-bold text-white shadow-[0_10px_24px_rgba(126,58,242,0.28)] disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create Account"}
-                </button>
-              </div>
-
               {formError && (
                 <div className="mx-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/10 bg-[#1b1d22] px-5 py-3 text-white/80">
                   <div className="flex items-center gap-2">
