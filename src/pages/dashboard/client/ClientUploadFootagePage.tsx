@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { UploadCloud, Video } from "lucide-react";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { createPayment, createRequestUpload, createVideoRequest, getRequestUploads, type RequestUploadRecord } from "@/lib/dashboardApi";
+import { createRequestUpload, createVideoRequest, getRequestUploads, type RequestUploadRecord } from "@/lib/dashboardApi";
 import { useClientDashboardData } from "./useClientDashboardData";
 
 const ClientUploadFootagePage = () => {
@@ -20,8 +20,6 @@ const ClientUploadFootagePage = () => {
   const [fileUrl, setFileUrl] = useState("");
   const [fileType, setFileType] = useState("");
   const [fileSizeMb, setFileSizeMb] = useState("");
-  const [paymentAmount, setPaymentAmount] = useState("");
-  const [paymentProvider, setPaymentProvider] = useState("Manual");
   const [activeRequestId, setActiveRequestId] = useState<string>("");
   const [recentUploads, setRecentUploads] = useState<RequestUploadRecord[]>([]);
   const [isLoadingUploads, setIsLoadingUploads] = useState(false);
@@ -67,7 +65,6 @@ const ClientUploadFootagePage = () => {
     setFileUrl("");
     setFileType("");
     setFileSizeMb("");
-    setPaymentAmount("");
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -92,6 +89,9 @@ const ClientUploadFootagePage = () => {
 
       const requestId = requestResponse.request.id;
 
+      // Footage submissions live in video_requests; uploaded file metadata is stored in request_uploads.
+      // The reviewer queue reads the request row directly, so this submission immediately becomes reviewable.
+
       if (fileName.trim()) {
         await createRequestUpload(session.access_token, requestId, {
           file_name: fileName.trim(),
@@ -102,19 +102,9 @@ const ClientUploadFootagePage = () => {
         });
       }
 
-      if (paymentAmount.trim()) {
-        await createPayment(session.access_token, {
-          request_id: requestId,
-          amount_cents: Math.round(Number(paymentAmount) * 100),
-          currency: "USD",
-          provider: paymentProvider,
-          note: "Payment created from upload workspace",
-        });
-      }
-
       await refresh();
       setActiveRequestId(requestId);
-      setFormMessage("Request submitted successfully. Upload and payment records were saved.");
+      setFormMessage("Request submitted successfully. It is now available in the reviewer queue.");
       resetForm();
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : "Could not submit request";
@@ -145,6 +135,7 @@ const ClientUploadFootagePage = () => {
       <section className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <form className={`${surfaceClassName} p-5`} onSubmit={handleSubmit}>
           <h3 className="text-[16px] font-semibold text-white">Upload New Footage</h3>
+          <p className="mt-1 text-sm text-[#7f8a97]">Submitting this form creates a footage request in the database and sends it to the reviewer queue. No payment or pricing is needed here because the client already has a subscription.</p>
 
           <div className="mt-4 grid gap-3">
             <label className={labelClassName} htmlFor="projectName">
@@ -214,35 +205,6 @@ const ClientUploadFootagePage = () => {
                   <option value="normal">Normal</option>
                   <option value="high">High</option>
                 </select>
-              </div>
-
-              <div>
-                <label className={labelClassName} htmlFor="paymentAmount">
-                  Payment amount (USD)
-                </label>
-                <input
-                  id="paymentAmount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={paymentAmount}
-                  onChange={(event) => setPaymentAmount(event.target.value)}
-                  placeholder="Optional"
-                  className={`${inputClassName} mt-1 w-full`}
-                />
-              </div>
-
-              <div className="sm:col-span-2">
-                <label className={labelClassName} htmlFor="paymentProvider">
-                  Payment provider
-                </label>
-                <input
-                  id="paymentProvider"
-                  type="text"
-                  value={paymentProvider}
-                  onChange={(event) => setPaymentProvider(event.target.value)}
-                  className={`${inputClassName} mt-1 w-full`}
-                />
               </div>
             </div>
 

@@ -328,10 +328,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (isMounted) {
           setIsLoading(false);
         }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
       }
     };
 
