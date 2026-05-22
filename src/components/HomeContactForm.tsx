@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 
-const supportEmail = "support@shevify.com";
+const supportEmail = "shevifyteam@gmail.com";
 
 const HomeContactForm = () => {
   const [form, setForm] = useState({
@@ -13,7 +13,7 @@ const HomeContactForm = () => {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const subject = "New pricing inquiry from Shevify website";
+    const subject = `New inquiry from ${form.name.trim() || "Shevify website"}`;
     const bodyLines = [
       `Name: ${form.name.trim() || "N/A"}`,
       `Email: ${form.email.trim() || "N/A"}`,
