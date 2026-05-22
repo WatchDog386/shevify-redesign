@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -18,49 +18,15 @@ export const heroSubtitleClassName =
   "hero-secondary-font mt-2 max-w-[20ch] text-[0.97rem] font-semibold tracking-[-0.01em] text-white sm:max-w-[24ch] sm:text-[1.02rem] md:max-w-[90%] lg:max-w-[90%]";
 
 const Hero = () => {
-  const [typedSuffix, setTypedSuffix] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
+  // Simple rotating suffix (crossfade) — shows each full phrase for 4s
   const [suffixIndex, setSuffixIndex] = useState(0);
 
   useEffect(() => {
-    const currentSuffix = heroTypingSuffixes[suffixIndex];
-    const atEnd = typedSuffix === currentSuffix;
-    const atStart = typedSuffix.length === 0;
-
-    const typeSpeed = 86;
-    const deleteSpeed = 58;
-    // Keep the typed phrase visible for 3 seconds before deleting
-    const endPause = 3000;
-    const startPause = 420;
-
-    const speed = isDeleting ? deleteSpeed : typeSpeed;
-    const pause = atEnd && !isDeleting
-      ? endPause
-      : atStart && isDeleting
-        ? startPause
-        : speed;
-
-    const timeoutId = window.setTimeout(() => {
-      if (!isDeleting) {
-        // Typing forward
-        setTypedSuffix(currentSuffix.slice(0, typedSuffix.length + 1));
-        if (typedSuffix.length + 1 >= currentSuffix.length) {
-          setIsDeleting(true);
-        }
-        return;
-      }
-
-      // Deleting backward
-      setTypedSuffix(currentSuffix.slice(0, Math.max(typedSuffix.length - 1, 0)));
-      if (typedSuffix.length <= 0) {
-        setIsDeleting(false);
-        // Move to next suffix (loop back to start)
-        setSuffixIndex((prev) => (prev + 1) % heroTypingSuffixes.length);
-      }
-    }, pause);
-
-    return () => window.clearTimeout(timeoutId);
-  }, [typedSuffix, isDeleting, suffixIndex]);
+    const id = window.setInterval(() => {
+      setSuffixIndex((prev) => (prev + 1) % heroTypingSuffixes.length);
+    }, 4000);
+    return () => window.clearInterval(id);
+  }, []);
 
   return (
     <section id="home-hero" className="relative min-h-[287px] overflow-hidden bg-[#dfe1e3] pt-6 pb-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[437px] md:pt-[56px] md:pb-9 lg:min-h-[737px]">
@@ -89,9 +55,20 @@ const Hero = () => {
               className="text-lg font-bold text-white min-h-[1.5rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix} ${heroTypingSuffixes[suffixIndex]}`}
             >
-              <span className="whitespace-nowrap mr-1.5 text-xl font-extrabold">{heroStaticPrefix}</span>
+              <span className="whitespace-nowrap mr-2 text-xl font-extrabold">{heroStaticPrefix}</span>
               <span className="whitespace-nowrap text-xl font-semibold">
-                {typedSuffix}
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={suffixIndex}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.35 }}
+                    className="inline-block"
+                  >
+                    {heroTypingSuffixes[suffixIndex]}
+                  </motion.span>
+                </AnimatePresence>
                 <span className="ml-1 inline-block animate-pulse">|</span>
               </span>
             </div>
@@ -149,7 +126,18 @@ const Hero = () => {
             >
                 <span className="whitespace-nowrap mr-2 text-[1.15rem] font-extrabold">{heroStaticPrefix}</span>
                 <span className="whitespace-nowrap text-[1.15rem] font-semibold">
-                  {typedSuffix}
+                  <AnimatePresence mode="wait">
+                    <motion.span
+                      key={suffixIndex}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.35 }}
+                      className="inline-block"
+                    >
+                      {heroTypingSuffixes[suffixIndex]}
+                    </motion.span>
+                  </AnimatePresence>
                   <span className="ml-1 inline-block animate-pulse">|</span>
                 </span>
             </span>

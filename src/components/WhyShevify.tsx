@@ -49,7 +49,7 @@ const highlights = [
 ];
 
 const WhyShevify = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   return (
     <section id="why" className="relative overflow-hidden bg-[#dfe1e3] py-4 font-sans md:py-6">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -58,7 +58,7 @@ const WhyShevify = () => {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:gap-12">
           <div className="max-w-[760px]">
             <motion.h2
               initial={{ opacity: 0, y: 18 }}
@@ -77,7 +77,7 @@ const WhyShevify = () => {
               viewport={{ once: true }}
               className="mt-3 max-w-[58ch] text-[14px] font-normal leading-relaxed text-[#222] md:text-[16px]"
             >
-                Local expertise, consistent clinical standards, and community-first service — all under one trusted Kenyan brand.
+              Editing is the most time-consuming part of the process. By handing the "grunt work" to SHEVIFY, you free up dozens of hours each month to focus on what you love: brainstorming, filming, and connecting with your audience.
             </motion.p>
 
             <div className="mt-6 grid max-w-3xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -128,26 +128,16 @@ const WhyShevify = () => {
             </div>
           </div>
 
-          <div className="relative w-full max-w-[600px] lg:absolute lg:right-[5cm] lg:top-8 lg:w-[560px] lg:mr-0 lg:translate-y-0 xl:max-w-[640px] xl:translate-y-6 2xl:translate-y-8">
-            <div className="absolute inset-6 rounded-[2rem] bg-white/45 blur-2xl lg:hidden" aria-hidden="true" />
-            <motion.div
+          <div className="mt-2 flex w-full justify-center lg:mt-14 lg:justify-end">
+            <motion.img
+              src="/back.png"
+              alt="Shevify Creator"
+              className="block h-[280px] w-full max-w-[360px] object-contain object-center md:h-[360px] md:max-w-[420px] lg:h-[430px] lg:max-w-[460px]"
               initial={{ opacity: 0, scale: 0.98 }}
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
               viewport={{ once: true }}
-              className="relative overflow-hidden rounded-[2rem] border border-black/10 bg-white/60 p-4 shadow-[0_24px_70px_rgba(17,24,39,0.12)] backdrop-blur-sm lg:bg-transparent lg:border-0 lg:shadow-none lg:rounded-none lg:p-0 lg:overflow-visible"
-            >
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(249,115,22,0.18)_0%,transparent_36%),radial-gradient(circle_at_80%_30%,rgba(17,24,39,0.08)_0%,transparent_40%)] lg:hidden" aria-hidden="true" />
-              <motion.img
-                src="/back.png"
-                alt="Shevify Creator"
-                className="relative z-10 h-[320px] w-full object-contain object-center md:h-[440px] lg:static lg:h-[520px] lg:w-[560px] lg:translate-x-6 lg:-translate-y-6"
-                initial={{ opacity: 0, scale: 0.98 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
-                viewport={{ once: true }}
-              />
-            </motion.div>
+            />
           </div>
         </div>
 
