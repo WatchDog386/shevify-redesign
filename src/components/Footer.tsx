@@ -30,8 +30,8 @@ const Footer = () => {
                 <path d="M4 8h16M4 16h16"></path>
                 <path d="M9 12l1.5 1.5L15 9"></path>
               </svg>
-              <a href="mailto:support@shevify.com" className="text-sm font-semibold tracking-wide text-white/92 transition-colors hover:text-white sm:text-xs">
-                support@shevify.com
+              <a href="mailto:shevifyteam@gmail.com" className="text-sm font-semibold tracking-wide text-white/92 transition-colors hover:text-white sm:text-xs">
+                shevifyteam@gmail.com
               </a>
             </div>
             <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none">

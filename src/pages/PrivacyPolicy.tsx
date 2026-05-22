@@ -153,7 +153,7 @@ const PrivacyPolicyPage = () => {
               <h2 className="text-lg font-semibold text-white">9. Contact Us</h2>
               <p className="mt-2">If you have questions about this Privacy Policy or wish to exercise your data rights, please contact us at:</p>
               <p className="mt-2">Website: www.shevify.com</p>
-              <p className="mt-1">Email: support@shevify.com</p>
+              <p className="mt-1">Email: shevifyteam@gmail.com</p>
             </section>
           </div>
         </div>
