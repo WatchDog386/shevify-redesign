@@ -11,6 +11,46 @@ const Footer = () => {
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.03)_0%,rgba(255,255,255,0)_22%,rgba(255,255,255,0)_100%)]" aria-hidden="true" />
 
       <div className="mx-auto flex w-full max-w-[1200px] flex-col px-4 pb-4 pt-8 sm:px-6 sm:pt-10 lg:px-6">
+        
+        {/* Top Section - Header */}
+        <div className="flex flex-col items-center justify-between gap-6 pb-6 text-center md:flex-row md:items-center md:gap-8 md:text-left">
+          {/* Logo */}
+          <Link to="/" className="inline-flex shrink-0 items-center gap-3">
+            <span className="trusted-display-font text-2xl font-extrabold leading-none tracking-tight text-white lowercase sm:text-[2rem]">
+              shevify
+            </span>
+          </Link>
+
+          {/* Contact Info */}
+          <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-4 md:w-auto md:gap-16">
+            <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none">
+              <svg className="shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <path d="M12 18h.01"></path>
+                <path d="M4 8h16M4 16h16"></path>
+                <path d="M9 12l1.5 1.5L15 9"></path>
+              </svg>
+              <a href="mailto:suport@shevify.com" className="text-sm font-semibold tracking-wide text-white/92 transition-colors hover:text-white sm:text-xs">
+                suport@shevify.com
+              </a>
+            </div>
+            <div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.18)] backdrop-blur-sm sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none">
+              <svg className="shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+                <path d="M8 22h8"></path>
+                <path d="M6 18h12"></path>
+              </svg>
+              <span className="text-sm font-semibold tracking-wide text-white/92 sm:text-xs">
+                we operate remotely.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Separator */}
+        <div className="mb-6 h-px w-full bg-white/15 sm:mb-8"></div>
+
         {/* Columns Grid */}
         <div className="grid grid-cols-1 gap-4 pb-8 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8 lg:pb-10">
           
@@ -18,7 +58,7 @@ const Footer = () => {
           <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_14px_45px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
             <h4 className="mb-4 text-[17px] font-bold tracking-wide sm:mb-6 sm:text-xl">About</h4>
             <div className="flex items-start gap-3 sm:gap-1">
-              <span className="hidden text-[52px] font-black leading-[46px] mt-0.5 tracking-tighter sm:inline-block">S</span>
+              <span className="inline-block text-[38px] font-black leading-[34px] mt-0.5 tracking-tighter sm:text-[52px] sm:leading-[46px]">S</span>
               <p className="mt-0 text-[13px] font-medium leading-[1.7] text-white/90 sm:mt-1.5 sm:text-[13px] sm:text-white/95">
                 hevify is a video editing studio that transforms your raw footage into polished, professional videos.
               </p>
@@ -62,7 +102,7 @@ const Footer = () => {
           <div className="rounded-3xl border border-white/10 bg-white/5 p-5 shadow-[0_14px_45px_rgba(0,0,0,0.2)] backdrop-blur-sm sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
             <h4 className="mb-4 text-[17px] font-bold tracking-wide sm:mb-6 sm:text-xl">Our Mission</h4>
             <div className="flex items-start gap-3 sm:gap-1">
-              <span className="hidden text-[52px] font-black leading-[46px] mt-0.5 tracking-tighter sm:inline-block">S</span>
+              <span className="inline-block text-[38px] font-black leading-[34px] mt-0.5 tracking-tighter sm:text-[52px] sm:leading-[46px]">S</span>
               <p className="mt-0 text-[13px] font-medium leading-[1.7] text-white/90 sm:mt-1.5 sm:text-[13px] sm:text-white/95">
                 hevify. Transforming raw footage into engaging videos that connect brands and creators with audiences.
               </p>
