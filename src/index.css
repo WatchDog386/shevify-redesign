@@ -436,7 +436,10 @@
   .marquee-track {
     display: flex;
     width: max-content;
-    animation: marquee 30s linear infinite;
+  }
+
+  .trusted-marquee-track {
+    animation: trusted-marquee 30s linear infinite;
   }
 
   .gradient-text {
@@ -688,6 +691,11 @@
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-100%); }
+}
+
+@keyframes trusted-marquee {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes typewriter-blink {
