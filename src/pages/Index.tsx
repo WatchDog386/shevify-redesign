@@ -6,6 +6,7 @@ import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
 import Pricing from "@/components/Pricing";
+import TrustedCreators from "@/components/TrustedCreators";
 import FAQ from "@/components/FAQ";
 import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
@@ -50,6 +51,11 @@ const Index = () => {
         </Reveal>
 
       </main>
+
+      {/* Trusted creators - Above FAQ */}
+      <Reveal delay={0.08}>
+        <TrustedCreators />
+      </Reveal>
 
       {/* FAQs - Above Footer */}
       <Reveal delay={0.08}>
