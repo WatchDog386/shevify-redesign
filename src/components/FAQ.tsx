@@ -55,7 +55,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
             
             <div className="space-y-4 md:space-y-6 max-w-[420px]">
                <p className="text-xs md:text-sm font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5]">
-                 Postpidia is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
+                 Shevify is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
                </p>
                <p className="text-xs md:text-sm font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5]">
                  We make the production process simple: you film and share your assets, and we take care of the rest.

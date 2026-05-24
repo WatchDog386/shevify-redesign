@@ -1,6 +1,6 @@
 import { FormEvent, useState } from "react";
 
-const supportEmail = "shevifyteam@gmail.com";
+const supportEmail = "support@shevify.com";
 
 const HomeContactForm = () => {
   const [form, setForm] = useState({
