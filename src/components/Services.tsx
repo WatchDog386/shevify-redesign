@@ -202,9 +202,6 @@ const Services = () => {
               >
                 Shevify delivers results
               </motion.h3>
-              <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-[#4a5568] dark:text-[#b9c2d3] md:text-base lg:text-[1.02rem]">
-                Each card now explains the outcome more clearly, with richer color, depth, and a more realistic preview feel.
-              </p>
             </div>
 
             {/* Cards Grid */}

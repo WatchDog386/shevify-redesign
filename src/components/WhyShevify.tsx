@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Clock, ShieldCheck, Zap } from "lucide-react";
 
@@ -50,6 +50,16 @@ const highlights = [
 
 const WhyShevify = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [isDesktop, setIsDesktop] = useState<boolean>(
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : false,
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
   return (
     <section id="why" className="relative overflow-hidden bg-[#dfe1e3] py-4 font-sans md:py-6">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -79,10 +89,14 @@ const WhyShevify = () => {
                   transition={{ duration: 0.5, delay: 0.16 + index * 0.06 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -2 }}
-                  onClick={() => setOpenIndex(openIndex === index ? null : index)}
-                  role="button"
-                  tabIndex={0}
+                  onClick={() => {
+                    if (!isDesktop) return;
+                    setOpenIndex(openIndex === index ? null : index);
+                  }}
+                  role={isDesktop ? "button" : undefined}
+                  tabIndex={isDesktop ? 0 : undefined}
                   onKeyDown={(e) => {
+                    if (!isDesktop) return;
                     if (e.key === "Enter" || e.key === " ") setOpenIndex(openIndex === index ? null : index);
                   }}
                   className="group rounded-2xl border border-black/10 bg-white/70 px-4 py-4 shadow-[0_12px_30px_rgba(17,24,39,0.06)] backdrop-blur-sm transition-all duration-300 hover:border-[#f97316]/30 hover:shadow-[0_18px_45px_rgba(249,115,22,0.12)] lg:cursor-pointer"
