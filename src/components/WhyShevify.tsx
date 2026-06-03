@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { motion } from "framer-motion";
 import { Clock, ShieldCheck, Zap } from "lucide-react";
 
 const reasons = [
@@ -49,17 +49,6 @@ const highlights = [
 ];
 
 const WhyShevify = () => {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-  const [isDesktop, setIsDesktop] = useState<boolean>(
-    typeof window !== "undefined" ? window.innerWidth >= 1024 : false,
-  );
-
-  useEffect(() => {
-    const handleResize = () => setIsDesktop(window.innerWidth >= 1024);
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
   return (
     <section id="why" className="relative overflow-hidden bg-[#dfe1e3] py-4 font-sans md:py-6">
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -80,7 +69,7 @@ const WhyShevify = () => {
               Why Grow With <span className="text-[#6d28d9]">Shevify?</span>
             </motion.h2>
 
-            <div className="mt-6 grid max-w-3xl gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-6 grid max-w-3xl gap-3 sm:grid-cols-2 lg:grid-cols-2">
               {highlights.map((item, index) => (
                 <motion.div
                   key={item.title}
@@ -89,42 +78,21 @@ const WhyShevify = () => {
                   transition={{ duration: 0.5, delay: 0.16 + index * 0.06 }}
                   viewport={{ once: true }}
                   whileHover={{ y: -2 }}
-                  onClick={() => {
-                    if (!isDesktop) return;
-                    setOpenIndex(openIndex === index ? null : index);
-                  }}
-                  role={isDesktop ? "button" : undefined}
-                  tabIndex={isDesktop ? 0 : undefined}
-                  onKeyDown={(e) => {
-                    if (!isDesktop) return;
-                    if (e.key === "Enter" || e.key === " ") setOpenIndex(openIndex === index ? null : index);
-                  }}
-                  className="group rounded-2xl border border-black/10 bg-white/70 px-4 py-4 shadow-[0_12px_30px_rgba(17,24,39,0.06)] backdrop-blur-sm transition-all duration-300 hover:border-[#f97316]/30 hover:shadow-[0_18px_45px_rgba(249,115,22,0.12)] lg:cursor-pointer"
+                  className="group rounded-2xl border border-black/10 bg-white/70 px-4 py-4 lg:px-5 lg:py-3 shadow-[0_12px_30px_rgba(17,24,39,0.06)] backdrop-blur-sm transition-all duration-300 hover:border-[#f97316]/30 hover:shadow-[0_18px_45px_rgba(249,115,22,0.12)]"
                 >
                   <div className="flex items-start gap-3">
                     <span className="mt-1 h-2.5 w-2.5 rounded-full bg-[#f97316] transition-transform duration-300 group-hover:scale-125" />
                     <div className="space-y-1 w-full">
                       <div className="flex items-center justify-between">
                         <h3 className="text-[14px] font-semibold leading-snug text-[#111111] md:text-[15px]">{item.title}</h3>
-                        <span className="text-sm text-[#6b7280] hidden lg:inline">{openIndex === index ? "−" : "+"}</span>
                       </div>
                       {/* Mobile: always show description */}
                       <p className="text-[13px] font-normal leading-relaxed text-[#222] md:text-[14px] lg:hidden">{item.description}</p>
 
-                      {/* Desktop: collapsible description */}
-                      <AnimatePresence>
-                        {openIndex === index && (
-                          <motion.p
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="mt-2 text-[13px] font-normal leading-relaxed text-[#222] md:text-[14px] hidden lg:block"
-                          >
-                            {item.description}
-                          </motion.p>
-                        )}
-                      </AnimatePresence>
+                      {/* Desktop: always show description */}
+                      <p className="mt-2 hidden text-[13px] font-normal leading-relaxed text-[#222] md:text-[14px] lg:block">
+                        {item.description}
+                      </p>
                     </div>
                   </div>
                 </motion.div>
@@ -136,7 +104,7 @@ const WhyShevify = () => {
             <motion.img
               src="/back.png"
               alt="Shevify Creator"
-              className="relative z-20 block h-[280px] w-full max-w-[360px] object-contain object-center md:h-[360px] md:max-w-[420px] lg:h-[430px] lg:max-w-[460px] lg:translate-y-6"
+              className="relative z-20 block h-[280px] w-full max-w-[360px] object-contain object-center md:h-[360px] md:max-w-[420px] lg:h-[520px] lg:max-w-[540px] lg:translate-y-32"
               initial={{ opacity: 0, scale: 0.98 }}
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
