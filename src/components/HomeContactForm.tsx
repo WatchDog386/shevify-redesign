@@ -71,7 +71,7 @@ const HomeContactForm = () => {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className={labelClass}>
-                Name
+                Email Address
                 <input
                   type="email"
                   placeholder="hello@reallygreatsite.com"
