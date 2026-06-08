@@ -3,6 +3,8 @@ import { z } from "zod";
 import { supabaseAdmin } from "../lib/supabase.js";
 import { authenticate } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
+import { requireActiveSubscription } from "../middleware/requireActiveSubscription.js";
+import { hasActiveSubscriptionAccess } from "../shared/types.js";
 
 const requestRoutes = Router();
 
@@ -73,7 +75,7 @@ const uploadSchema = z.object({
   processing_status: z.enum(["uploaded", "processing", "ready", "failed"]).default("uploaded"),
 });
 
-requestRoutes.get("/client", authenticate, requireRole("client"), async (req, res) => {
+requestRoutes.get("/client", authenticate, requireRole("client"), requireActiveSubscription, async (req, res) => {
   const userId = req.user!.id;
 
   const { data: requests, error } = await supabaseAdmin
@@ -319,7 +321,7 @@ requestRoutes.get("/editor/assignments", authenticate, requireRole("editor"), as
   });
 });
 
-requestRoutes.post("/", authenticate, requireRole("client"), async (req, res) => {
+requestRoutes.post("/", authenticate, requireRole("client"), requireActiveSubscription, async (req, res) => {
   const parsed = createRequestSchema.safeParse(req.body);
 
   if (!parsed.success) {
@@ -531,6 +533,14 @@ requestRoutes.post("/:requestId/comments", authenticate, async (req, res) => {
     return;
   }
 
+  if (req.profile?.role === "client" && !hasActiveSubscriptionAccess(req.profile)) {
+    res.status(403).json({
+      message: "An active subscription is required to comment. Please complete your subscription checkout.",
+      code: "subscription_required",
+    });
+    return;
+  }
+
   const { data, error } = await supabaseAdmin
     .from("review_comments")
     .insert({
@@ -611,6 +621,14 @@ requestRoutes.post("/:requestId/messages", authenticate, async (req, res) => {
     return;
   }
 
+  if (req.profile?.role === "client" && !hasActiveSubscriptionAccess(req.profile)) {
+    res.status(403).json({
+      message: "An active subscription is required to send messages. Please complete your subscription checkout.",
+      code: "subscription_required",
+    });
+    return;
+  }
+
   const { data, error } = await supabaseAdmin
     .from("request_messages")
     .insert({
@@ -665,6 +683,14 @@ requestRoutes.post("/:requestId/feedback", authenticate, async (req, res) => {
 
   if (!requestMembership || !isRequestMember(requestMembership, req.user!.id)) {
     res.status(403).json({ message: "Not allowed to submit feedback for this request" });
+    return;
+  }
+
+  if (req.profile?.role === "client" && !hasActiveSubscriptionAccess(req.profile)) {
+    res.status(403).json({
+      message: "An active subscription is required to submit feedback. Please complete your subscription checkout.",
+      code: "subscription_required",
+    });
     return;
   }
 
@@ -734,6 +760,14 @@ requestRoutes.post("/:requestId/uploads", authenticate, async (req, res) => {
 
   if (!requestMembership || !isRequestMember(requestMembership, req.user!.id)) {
     res.status(403).json({ message: "Not allowed to add uploads for this request" });
+    return;
+  }
+
+  if (req.profile?.role === "client" && !hasActiveSubscriptionAccess(req.profile)) {
+    res.status(403).json({
+      message: "An active subscription is required to upload footage. Please complete your subscription checkout.",
+      code: "subscription_required",
+    });
     return;
   }
 

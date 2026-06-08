@@ -2,11 +2,11 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
-import { getDashboardPath } from "@/types/auth";
+import { getDashboardPath, isClientAwaitingSubscription } from "@/types/auth";
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, profile } = useAuth();
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
@@ -45,6 +45,16 @@ const LoginPage = () => {
 
       setFeedbackTone("success");
       setFormMessage("Sign in successful. Redirecting...");
+
+      // Allow the AuthContext to finish applying the freshly-loaded
+      // profile, then evaluate subscription state. Clients without an
+      // active subscription must complete checkout before they can use
+      // the dashboard.
+      if (role === "client" && isClientAwaitingSubscription(profile)) {
+        navigate("/dashboard/client/subscription?reason=subscription_required", { replace: true });
+        return;
+      }
+
       navigate(getDashboardPath(role), { replace: true });
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to sign in. Please try again.";

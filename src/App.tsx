@@ -179,7 +179,7 @@ const AnimatedRoutes = () => {
         <Route
           path="/dashboard/client/subscription"
           element={
-            <ProtectedRoute role="client">
+            <ProtectedRoute role="client" requireSubscription={false}>
               <SubscriptionPage />
             </ProtectedRoute>
           }

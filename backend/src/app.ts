@@ -8,6 +8,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import healthRoutes from "./routes/health.js";
 import paymentRoutes from "./routes/payments.js";
 import requestRoutes from "./routes/requests.js";
+import subscriptionRoutes from "./routes/subscriptions.js";
 import userRoutes from "./routes/users.js";
 
 export const app = express();
@@ -70,6 +71,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/users", userRoutes);
 
 app.use("/api", (_req, res) => {

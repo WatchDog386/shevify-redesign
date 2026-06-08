@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
@@ -17,10 +17,13 @@ import {
 const SubscriptionPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { profile, session, refreshProfile } = useAuth();
+  const { profile, session, refreshProfile, activateSubscription, hasActiveSubscription } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const reason = searchParams.get("reason");
+  const isForcedCheckout = reason === "subscription_required";
 
   const selectedPlanId = searchParams.get("plan") ?? profile?.subscriptionPlanId ?? "silver";
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : profile?.subscriptionBillingCycle ?? "yearly") as BillingCycle;
@@ -29,10 +32,19 @@ const SubscriptionPage = () => {
   const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
   useEffect(() => {
-    if (profile?.subscriptionPlanId) {
+    if (profile?.subscriptionPlanId && !isForcedCheckout) {
       setMessage(`Loaded your ${profile.subscriptionPlanId} plan from your account profile.`);
     }
-  }, [profile?.subscriptionPlanId]);
+    if (isForcedCheckout) {
+      setMessage("Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace.");
+    }
+  }, [profile?.subscriptionPlanId, isForcedCheckout]);
+
+  useEffect(() => {
+    if (hasActiveSubscription) {
+      navigate("/dashboard/client", { replace: true });
+    }
+  }, [hasActiveSubscription, navigate]);
 
   const handleCheckout = async () => {
     if (isProcessing) {
@@ -90,7 +102,6 @@ const SubscriptionPage = () => {
         onSuccess: async (paymentReference) => {
           console.log("Payment successful:", paymentReference);
 
-          // Store payment record in Supabase (frontend only, no backend needed)
           if (supabase) {
             const { error: paymentError } = await supabase
               .from("payments")
@@ -105,33 +116,29 @@ const SubscriptionPage = () => {
                 paid_at: new Date().toISOString(),
               });
 
-            if (paymentError) {
+            if (paymentError && paymentError.code !== "23503") {
               console.error("Payment record error:", paymentError);
-              // Don't fail - subscription was paid, just log it
             }
-
-            // Update user subscription status
-            const { error: updateError } = await supabase.auth.updateUser({
-              data: {
-                subscription_plan_id: selectedPlan.id,
-                subscription_billing_cycle: selectedBillingCycle,
-                subscription_amount_cents: amountInCents,
-                subscription_currency: currency,
-                subscription_status: "active",
-                subscription_reference: paymentReference,
-                subscription_started_at: new Date().toISOString(),
-              },
-            });
-
-            if (updateError) {
-              console.error("Subscription update error:", updateError);
-              throw updateError;
-            }
-
-            await refreshProfile();
           }
 
-          setMessage(`Payment completed for ${selectedPlan.name}. Your subscription is now active.`);
+          try {
+            await activateSubscription({
+              planId: selectedPlan.id,
+              billingCycle: selectedBillingCycle,
+              amountCents: amountInCents,
+              currency,
+              provider: "paystack",
+              providerReference: paymentReference,
+              note: `${selectedPlan.name} subscription (${selectedBillingCycle})`,
+            });
+          } catch (activationError) {
+            console.error("Subscription activation error:", activationError);
+            throw activationError;
+          }
+
+          await refreshProfile();
+
+          setMessage(`Payment completed for ${selectedPlan.name}. Your subscription is now active. Your dashboard is unlocked.`);
           navigate("/dashboard/client", { replace: true });
         },
         onClose: () => {
@@ -152,8 +159,12 @@ const SubscriptionPage = () => {
     <DashboardShell role="client" title="Subscription" subtitle="Review your package and complete payment with Paystack">
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
-          <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">Complete your subscription checkout</h2>
-          <p className="mt-2 text-sm text-white/68 sm:text-[15px]">Your package is selected already. Confirm amount and continue to Paystack.</p>
+          <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
+            {isForcedCheckout ? "Activate your subscription" : "Complete your subscription checkout"}
+          </h2>
+          <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
+            Your package is selected already. Confirm amount and continue to Paystack.
+          </p>
 
           {message && (
             <div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100">
@@ -182,6 +193,13 @@ const SubscriptionPage = () => {
               <p className="mt-2 text-sm text-white/58">Account: {profile?.full_name ?? session?.user?.email ?? "Pending"}</p>
             </div>
           </div>
+
+          {hasActiveSubscription ? (
+            <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-100">
+              <CheckCircle2 className="h-4 w-4" />
+              Your subscription is active. Redirecting to the dashboard...
+            </div>
+          ) : null}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button

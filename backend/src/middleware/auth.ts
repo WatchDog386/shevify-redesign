@@ -1,6 +1,11 @@
 import type { RequestHandler } from "express";
 import { supabaseAdmin, supabaseAuthClient } from "../lib/supabase.js";
-import { normalizeRole, type UserProfile } from "../shared/types.js";
+import {
+  normalizeBillingCycle,
+  normalizeRole,
+  normalizeSubscriptionStatus,
+  type UserProfile,
+} from "../shared/types.js";
 
 const unauthorized = (message: string) => ({ status: 401 as const, message });
 
@@ -15,6 +20,61 @@ const isMissingSuspendedColumnError = (error: unknown): boolean => {
 
   return code === "42703" || code === "PGRST204" || message.includes("is_suspended");
 };
+
+const isMissingSubscriptionColumnError = (error: unknown): boolean => {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+
+  const candidate = error as { code?: unknown; message?: unknown; details?: unknown };
+  const code = typeof candidate.code === "string" ? candidate.code : "";
+  const message = `${typeof candidate.message === "string" ? candidate.message : ""} ${typeof candidate.details === "string" ? candidate.details : ""}`.toLowerCase();
+
+  return (
+    code === "42703" ||
+    code === "PGRST204" ||
+    message.includes("subscription_plan_id") ||
+    message.includes("subscription_status") ||
+    message.includes("subscription_billing_cycle") ||
+    message.includes("subscription_started_at") ||
+    message.includes("subscription_expires_at")
+  );
+};
+
+type ProfileRow = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: string;
+  is_suspended?: unknown;
+  subscription_plan_id?: string | null;
+  subscription_billing_cycle?: string | null;
+  subscription_amount_cents?: number | null;
+  subscription_currency?: string | null;
+  subscription_reference?: string | null;
+  subscription_status?: string | null;
+  subscription_started_at?: string | null;
+  subscription_expires_at?: string | null;
+  subscription_canceled_at?: string | null;
+};
+
+const toProfileModel = (profileRow: ProfileRow): UserProfile => ({
+  id: profileRow.id,
+  email: profileRow.email,
+  full_name: profileRow.full_name,
+  role: normalizeRole(profileRow.role),
+  is_suspended: Boolean(profileRow.is_suspended),
+  subscription_plan_id: profileRow.subscription_plan_id ?? null,
+  subscription_billing_cycle: normalizeBillingCycle(profileRow.subscription_billing_cycle),
+  subscription_amount_cents:
+    typeof profileRow.subscription_amount_cents === "number" ? profileRow.subscription_amount_cents : null,
+  subscription_currency: profileRow.subscription_currency ?? null,
+  subscription_reference: profileRow.subscription_reference ?? null,
+  subscription_status: normalizeSubscriptionStatus(profileRow.subscription_status),
+  subscription_started_at: profileRow.subscription_started_at ?? null,
+  subscription_expires_at: profileRow.subscription_expires_at ?? null,
+  subscription_canceled_at: profileRow.subscription_canceled_at ?? null,
+});
 
 export const authenticate: RequestHandler = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -35,41 +95,37 @@ export const authenticate: RequestHandler = async (req, res, next) => {
   }
 
   const user = data.user;
-  const profileResult = await supabaseAdmin
+
+  // Try to load the full profile with subscription fields. If the
+  // subscription columns don't exist yet (older deployments) we retry
+  // without them so the rest of the app still works.
+  let profileResult = await supabaseAdmin
     .from("profiles")
-    .select("*")
+    .select(
+      "id, email, full_name, role, is_suspended, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at",
+    )
     .eq("id", user.id)
     .maybeSingle();
 
-  let profileRow: {
-    id: string;
-    email: string | null;
-    full_name: string | null;
-    role: string;
-    is_suspended?: unknown;
-  } | null = profileResult.data as {
-    id: string;
-    email: string | null;
-    full_name: string | null;
-    role: string;
-    is_suspended?: unknown;
-  } | null;
+  if (profileResult.error && isMissingSubscriptionColumnError(profileResult.error)) {
+    profileResult = await supabaseAdmin
+      .from("profiles")
+      .select("id, email, full_name, role, is_suspended")
+      .eq("id", user.id)
+      .maybeSingle();
+  }
+
+  let profileRow: ProfileRow | null = (profileResult.data as ProfileRow | null) ?? null;
   let profileError = profileResult.error;
 
   if (profileError && isMissingSuspendedColumnError(profileError)) {
     const fallbackProfileResult = await supabaseAdmin
       .from("profiles")
-      .select("*")
+      .select("id, email, full_name, role")
       .eq("id", user.id)
       .maybeSingle();
 
-    profileRow = fallbackProfileResult.data as {
-      id: string;
-      email: string | null;
-      full_name: string | null;
-      role: string;
-      is_suspended?: unknown;
-    } | null;
+    profileRow = (fallbackProfileResult.data as ProfileRow | null) ?? null;
     profileError = fallbackProfileResult.error;
   }
 
@@ -82,17 +138,7 @@ export const authenticate: RequestHandler = async (req, res, next) => {
     }
   }
 
-  let profile: UserProfile | null = null;
-
-  if (profileRow) {
-    profile = {
-      id: profileRow.id,
-      email: profileRow.email,
-      full_name: profileRow.full_name,
-      role: normalizeRole(profileRow.role),
-      is_suspended: Boolean((profileRow as { is_suspended?: unknown }).is_suspended),
-    };
-  }
+  let profile: UserProfile | null = profileRow ? toProfileModel(profileRow) : null;
 
   if (!profile) {
     const fallbackRole = normalizeRole(user.user_metadata?.role);
@@ -103,38 +149,48 @@ export const authenticate: RequestHandler = async (req, res, next) => {
           ? user.user_metadata.name
           : null;
 
-    const insertWithSuspension = await supabaseAdmin
+    const insertPayload = {
+      id: user.id,
+      email: user.email ?? null,
+      full_name: fallbackName,
+      role: fallbackRole,
+      is_suspended: false,
+      subscription_status: "inactive",
+    };
+
+    let insertWithAll = await supabaseAdmin
       .from("profiles")
-      .upsert(
-        {
-          id: user.id,
-          email: user.email ?? null,
-          full_name: fallbackName,
-          role: fallbackRole,
-          is_suspended: false,
-        },
-        { onConflict: "id" },
+      .upsert(insertPayload, { onConflict: "id" })
+      .select(
+        "id, email, full_name, role, is_suspended, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at",
       )
-      .select("*")
       .single();
 
-    let insertedProfile: {
-      id: string;
-      email: string | null;
-      full_name: string | null;
-      role: string;
-      is_suspended?: unknown;
-    } | null = insertWithSuspension.data as {
-      id: string;
-      email: string | null;
-      full_name: string | null;
-      role: string;
-      is_suspended?: unknown;
-    } | null;
-    let profileInsertError = insertWithSuspension.error;
+    let insertedProfile: ProfileRow | null = (insertWithAll.data as ProfileRow | null) ?? null;
+    let profileInsertError = insertWithAll.error;
+
+    if (profileInsertError && isMissingSubscriptionColumnError(profileInsertError)) {
+      const fallbackInsert = await supabaseAdmin
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            email: user.email ?? null,
+            full_name: fallbackName,
+            role: fallbackRole,
+            is_suspended: false,
+          },
+          { onConflict: "id" },
+        )
+        .select("id, email, full_name, role, is_suspended")
+        .single();
+
+      insertedProfile = (fallbackInsert.data as ProfileRow | null) ?? null;
+      profileInsertError = fallbackInsert.error;
+    }
 
     if (profileInsertError && isMissingSuspendedColumnError(profileInsertError)) {
-      const fallbackInsert = await supabaseAdmin
+      const minimalInsert = await supabaseAdmin
         .from("profiles")
         .upsert(
           {
@@ -145,17 +201,11 @@ export const authenticate: RequestHandler = async (req, res, next) => {
           },
           { onConflict: "id" },
         )
-        .select("*")
+        .select("id, email, full_name, role")
         .single();
 
-      insertedProfile = fallbackInsert.data as {
-        id: string;
-        email: string | null;
-        full_name: string | null;
-        role: string;
-        is_suspended?: unknown;
-      } | null;
-      profileInsertError = fallbackInsert.error;
+      insertedProfile = (minimalInsert.data as ProfileRow | null) ?? null;
+      profileInsertError = minimalInsert.error;
     }
 
     if (profileInsertError || !insertedProfile) {
@@ -163,13 +213,7 @@ export const authenticate: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    profile = {
-      id: insertedProfile.id,
-      email: insertedProfile.email,
-      full_name: insertedProfile.full_name,
-      role: normalizeRole(insertedProfile.role),
-      is_suspended: Boolean((insertedProfile as { is_suspended?: unknown }).is_suspended),
-    };
+    profile = toProfileModel(insertedProfile);
   }
 
   if (profile.is_suspended) {
