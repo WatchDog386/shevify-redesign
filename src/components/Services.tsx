@@ -233,25 +233,6 @@ const Services = () => {
                             <Icon size={56} strokeWidth={1.8} className="text-white md:size-14" />
                           </div>
 
-                          {isMobile ? (
-                            <button
-                              type="button"
-                              onClick={() => setIsMobileDescriptionOpen((open) => !open)}
-                              className="mt-6 inline-flex w-full max-w-[360px] items-center justify-between gap-3 rounded-[18px] bg-white/16 px-5 py-4 text-left transition-colors hover:bg-white/22"
-                            >
-                              <h4 className="text-[1.05rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-white">
-                                {item.brand}
-                              </h4>
-                              <motion.span
-                                animate={{ rotate: isMobileDescriptionOpen ? 180 : 0 }}
-                                transition={{ duration: 0.2 }}
-                                className="shrink-0 text-white"
-                              >
-                                <ChevronDown size={20} />
-                              </motion.span>
-                            </button>
-                          ) : (
-                            <>
                               <h4 className="mt-6 text-[1.05rem] font-extrabold leading-[1.08] tracking-[-0.02em] text-white md:text-[1.18rem] lg:text-[1.28rem]">
                                 {item.brand}
                               </h4>
@@ -259,22 +240,6 @@ const Services = () => {
                               <div className="mt-4 max-w-[360px] rounded-[22px] bg-white/16 px-5 py-4 text-[0.95rem] leading-[1.65] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                                 {item.result}
                               </div>
-                            </>
-                          )}
-
-                          <AnimatePresence initial={false}>
-                            {isMobile && isMobileDescriptionOpen ? (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0, y: -6 }}
-                                animate={{ height: "auto", opacity: 1, y: 0 }}
-                                exit={{ height: 0, opacity: 0, y: -6 }}
-                                transition={{ duration: 0.25, ease: "easeOut" }}
-                                className="mt-3 w-full max-w-[360px] overflow-hidden rounded-[22px] bg-white/16 px-5 py-4 text-[0.95rem] leading-[1.65] text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
-                              >
-                                {item.result}
-                              </motion.div>
-                            ) : null}
-                          </AnimatePresence>
                         </div>
                       </motion.article>
                     );
@@ -286,8 +251,8 @@ const Services = () => {
         </div>
 
         {/* Schedule Demo Section */}
-        <div className="relative z-10 px-3 md:px-5 lg:px-8 py-6 transition-colors">
-          {/* full-bleed background image (no overlay) */}
+        <div className="relative overflow-hidden px-3 md:px-5 lg:px-8 py-16 transition-colors">
+          {/* full-bleed background image */}
           <img
             src="/background.png"
             alt=""
@@ -295,9 +260,10 @@ const Services = () => {
             className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
             style={{ imageRendering: "-webkit-optimize-contrast" }}
           />
-          {/* intentionally no overlay so background shows clearly */}
+          {/* semi-transparent white overlay so all content is clearly readable */}
+          <div className="absolute inset-0 z-[1] bg-white/80" aria-hidden="true" />
 
-          <div className="mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2">
+          <div className="relative z-10 mx-auto grid w-full max-w-[1760px] grid-cols-1 lg:grid-cols-2">
             {/* Left Image */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -344,7 +310,7 @@ const Services = () => {
                   href="https://calendly.com/"
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex h-10 items-center justify-center rounded-full bg-[#0ea5e9] px-7 font-sans text-sm md:text-base font-bold text-[#11131a] shadow-[0_12px_30px_rgba(14,165,233,0.32)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5"
+                  className="inline-flex h-14 items-center justify-center rounded-full bg-[#0ea5e9] px-10 font-sans text-base font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)] md:h-16 md:px-12 md:text-lg"
                 >
                   Schedule A Demo
                 </a>

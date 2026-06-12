@@ -30,7 +30,7 @@ const demoSteps = [
 const ScheduleDemoSection = () => {
 	return (
 		<section className="relative overflow-hidden bg-[url('/background.png')] bg-cover bg-center bg-no-repeat pb-8 font-sans md:pb-12">
-			<div className="relative z-20 mx-auto max-w-[1180px] px-4 md:px-6">
+			<div className="relative z-10 mx-auto mt-12 max-w-[1180px] rounded-3xl bg-white/85 px-4 py-12 md:px-6">
 				<motion.div
 					initial={{ opacity: 0, y: 22 }}
 					whileInView={{ opacity: 1, y: 0 }}
@@ -61,22 +61,13 @@ const ScheduleDemoSection = () => {
 							href="https://calendly.com/"
 							target="_blank"
 							rel="noreferrer"
-							className="trusted-display-font inline-flex h-[48px] items-center justify-center rounded-full bg-[#18b4de] px-10 text-[1.125rem] font-bold text-[#111111] shadow-[0_10px_24px_rgba(24,180,222,0.25)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#12a8d0]"
+							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#0ea5e9] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0284c7] hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)]"
 						>
 							Schedule A Demo
 						</a>
 					</div>
 				</motion.div>
 			</div>
-
-				{/* Decorative background accent (matches WhyShevify) */}
-				<img
-					src="/back.png"
-					alt=""
-					aria-hidden="true"
-					className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-[115%] w-[95%] object-contain object-center opacity-90"
-					style={{ transform: "translateX(-30%)" }}
-				/>
 		</section>
 	);
 };
