@@ -27,7 +27,7 @@ const planButtonStyles: Record<SubscriptionPlanId, { active: string; inactive: s
 
 const Pricing = () => {
   const [selectedPlanId, setSelectedPlanId] = useState<SubscriptionPlanId>("silver");
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>("yearly");
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [isFeatureListExpanded, setIsFeatureListExpanded] = useState(false);
 
   const { toast } = useToast();
@@ -157,7 +157,7 @@ const Pricing = () => {
                   {formatUsd(displayedPrice)}
                 </p>
                 <p className="mt-3 text-[12px] font-semibold text-white/95 md:text-[15px] lg:text-[18px]">
-                  {billingCycle === "yearly" ? "per year (paid annually)" : "per month"}
+                  {billingCycle === "yearly" ? "per year (paid monthly)" : "per month"}
                 </p>
 
                 <button
