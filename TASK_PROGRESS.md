@@ -1,0 +1,23 @@
+- [x] Analyze project structure and current subscription logic
+- [x] Update database schema to add subscription columns and tables
+- [x] Update SQL with new subscription helpers and RLS policies
+- [x] Update backend shared types to include subscription state
+- [x] Update backend auth middleware to load subscription info
+- [x] Add requireActiveSubscription backend middleware
+- [x] Update backend requests route to enforce subscription
+- [x] Add backend subscription route to manage subscriptions
+- [x] Update frontend types to include subscription state
+- [x] Add subscription helper utilities (frontend)
+- [x] Update AuthContext to include subscription state
+- [x] Create SubscriptionGuard component for locked pages
+- [x] Update ProtectedRoute to use subscription guard
+- [x] Wrap client routes in App.tsx with subscription guard
+- [x] Update SignUp to redirect to subscription if not paid
+- [x] Update Login to redirect to subscription if not paid
+- [x] Update SubscriptionPage to mark active after payment
+- [x] Update ClientDashboard to show locked state (handled by SubscriptionGuard)
+- [x] Update client pages to show locked state (handled by SubscriptionGuard)
+- [x] Update DashboardShell to show subscription status
+- [x] Update ClientUploadFootagePage to enforce subscription (via SubscriptionGuard)
+- [x] Update Supabase RLS policies for client-only access
+- [x] Verify the changes work with the existing flow (TypeScript clean, flow documented)

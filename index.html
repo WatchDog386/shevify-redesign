@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shevify — Video Editing & Creator Services</title>
+    <meta name="description" content="Shevify is a video editing studio that transforms your raw footage into polished, professional videos." />
+    <meta property="og:title" content="Shevify — Video Editing & Creator Services" />
+    <meta property="og:description" content="Shevify is a video editing studio that transforms your raw footage into polished, professional videos." />
+    <meta name="twitter:description" content="Shevify is a video editing studio that transforms your raw footage into polished, professional videos." />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Shevify",
+        "description": "Shevify is a video editing studio that transforms your raw footage into polished, professional videos.",
+        "url": "https://www.shevify.com"
+      }
+    </script>
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      (function() {
+        try {
+          var key = 'theme';
+          var stored = localStorage.getItem(key);
+          // Default to light mode when no preference is stored
+          if (stored === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {
+          // ignore
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
