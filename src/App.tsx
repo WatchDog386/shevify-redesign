@@ -37,6 +37,7 @@ import EditorOverviewPage from "./pages/dashboard/editor/EditorOverviewPage";
 import EditorAssignmentsPage from "./pages/dashboard/editor/EditorAssignmentsPage";
 import EditorMessagesPage from "./pages/dashboard/editor/EditorMessagesPage";
 import EditorFeedbackPage from "./pages/dashboard/editor/EditorFeedbackPage";
+import ScheduleDemoPage from "./pages/ScheduleDemo";
 import NotFound from "./pages/NotFound";
 
 import YoutubeAdModal from "./components/YoutubeAdModal";
@@ -158,6 +159,7 @@ const AnimatedRoutes = () => {
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/portfolio" element={<VideoShowcasePage />} />
         <Route path="/success-stories" element={<WhyPage />} />
+        <Route path="/schedule-demo" element={<ScheduleDemoPage />} />
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/contact" element={<ContactPage />} />
         <Route path="/login" element={<LoginPage />} />

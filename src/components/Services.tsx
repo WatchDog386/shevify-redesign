@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, VideoIcon, YoutubeIcon, Podcast, Share2Icon, SendIcon, UsersIcon, BoxIcon, HomeIcon } from "lucide-react";
@@ -306,14 +307,12 @@ const Services = () => {
               </div>
 
               <div className="mt-8 flex justify-center md:mt-9">
-                <a
-                  href="https://calendly.com/"
-                  target="_blank"
-                  rel="noreferrer"
+                <Link
+                  to="/schedule-demo"
                   className="inline-flex h-14 items-center justify-center rounded-full bg-[#0ea5e9] px-10 font-sans text-base font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)] md:h-16 md:px-12 md:text-lg"
                 >
                   Schedule A Demo
-                </a>
+                </Link>
               </div>
             </motion.div>
           </div>

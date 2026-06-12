@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 
 const demoSteps = [
@@ -57,14 +58,12 @@ const ScheduleDemoSection = () => {
 					</div>
 
 					   <div className="mt-6 flex justify-center">
-						<a
-							href="https://calendly.com/"
-							target="_blank"
-							rel="noreferrer"
+						<Link
+							to="/schedule-demo"
 							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#0ea5e9] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0284c7] hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)]"
 						>
 							Schedule A Demo
-						</a>
+						</Link>
 					</div>
 				</motion.div>
 			</div>
