@@ -313,15 +313,7 @@ const VideoShowcasePreview = () => {
                   stiffness: 260,
                   damping: 22,
                 }}
-                className="col-span-6 sm:col-span-4 md:col-span-3 lg:col-span-2 group flex flex-col gap-2 cursor-pointer will-change-transform"
-                role="button"
-                tabIndex={0}
-                onClick={() => window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank")}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank");
-                  }
-                }}
+                className="col-span-6 sm:col-span-4 md:col-span-3 lg:col-span-2 group flex flex-col gap-2 will-change-transform"
               >
                 <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 transition-transform duration-300 group-hover:scale-[1.015]">
                   {!failedVideos.has(video.videoId) ? (
@@ -350,15 +342,11 @@ const VideoShowcasePreview = () => {
                       className="absolute inset-0 h-full w-full object-cover"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/80">
-                      <button
-                        type="button"
-                        onClick={() => window.open(`https://www.youtube.com/watch?v=${video.videoId}`, "_blank")}
-                        className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-semibold text-black"
-                      >
-                        Open on YouTube
-                      </button>
-                    </div>
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/80">
+                        <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 font-semibold text-black">
+                          Unavailable
+                        </span>
+                      </div>
                   )}
 
                   <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
