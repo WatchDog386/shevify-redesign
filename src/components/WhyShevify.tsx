@@ -132,7 +132,7 @@ const WhyShevify = () => {
             <motion.img
               src="/back.png"
               alt="Shevify Creator"
-              className="relative z-20 block h-[280px] w-full max-w-[360px] object-contain object-center md:h-[360px] md:max-w-[420px] lg:h-[520px] lg:max-w-[540px] lg:translate-y-12"
+              className="relative z-20 block h-[280px] w-full max-w-[360px] object-contain object-center md:h-[360px] md:max-w-[420px] lg:h-[520px] lg:max-w-[540px] lg:translate-y-64"
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.2, 0.8, 0.2, 1] }}
