@@ -56,18 +56,8 @@ const Pricing = () => {
   return (
     <section
       id="pricing"
-      className="relative overflow-hidden pt-6 pb-0 md:pt-10 md:pb-0 lg:pt-14 lg:pb-0 font-sans text-white transition-colors"
+      className="relative overflow-hidden bg-white pt-6 pb-0 md:pt-10 md:pb-0 lg:pt-14 lg:pb-0 font-sans transition-colors"
     >
-      {/* full-bleed background image (restored layering) */}
-      <img
-        src="/contact.png"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
-        style={{ imageRendering: "-webkit-optimize-contrast" }}
-      />
-      {/* white wash overlay to match Schedule Demo treatment */}
-      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.78)_0%,rgba(255,255,255,0.62)_35%,rgba(255,255,255,0.82)_100%)]" />
       <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
 
         <div className="relative mx-auto w-full max-w-[1120px]">

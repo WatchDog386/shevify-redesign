@@ -1,51 +1,52 @@
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import OpeningSplash from "@/components/OpeningSplash";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
 import Index from "./pages/Index";
-import ServicesPage from "./pages/Services";
-import HowItWorksPage from "./pages/HowItWorks";
-import PricingPage from "./pages/Pricing";
-import FAQPage from "./pages/FAQ";
-import ContactPage from "./pages/Contact";
-import WhyPage from "./pages/Why";
-import VideoShowcasePage from "./pages/VideoShowcase";
-import LoginPage from "./pages/Login";
-import SignUpPage from "./pages/SignUp";
-import PrivacyPolicyPage from "./pages/PrivacyPolicy";
-import TermsOfServicePage from "./pages/TermsOfService";
-import ClientDashboard from "./pages/dashboard/ClientDashboard";
-import UsersPage from "./pages/dashboard/UsersPage";
-import BillingPage from "./pages/dashboard/BillingPage";
-import SubscriptionPage from "./pages/dashboard/client/SubscriptionPage";
-import RequestsPage from "./pages/dashboard/RequestsPage";
-import AnalyticsPage from "./pages/dashboard/AnalyticsPage";
-import ClientMessagesPage from "./pages/dashboard/client/ClientMessagesPage";
-import ClientFeedbackPage from "./pages/dashboard/client/ClientFeedbackPage";
-import ClientUploadFootagePage from "./pages/dashboard/client/ClientUploadFootagePage";
-import ClientProgressPage from "./pages/dashboard/client/ClientProgressPage";
-import ProfilePage from "./pages/dashboard/ProfilePage";
-import ReviewerDashboard from "./pages/dashboard/ReviewerDashboard";
-import ReviewerUsersPage from "./pages/dashboard/ReviewerUsersPage";
-import ReviewerProjectsPage from "./pages/dashboard/ReviewerProjectsPage";
-import EditorOverviewPage from "./pages/dashboard/editor/EditorOverviewPage";
-import EditorAssignmentsPage from "./pages/dashboard/editor/EditorAssignmentsPage";
-import EditorMessagesPage from "./pages/dashboard/editor/EditorMessagesPage";
-import EditorFeedbackPage from "./pages/dashboard/editor/EditorFeedbackPage";
-import ScheduleDemoPage from "./pages/ScheduleDemo";
-import NotFound from "./pages/NotFound";
+
+const ServicesPage = lazy(() => import("./pages/Services"));
+const HowItWorksPage = lazy(() => import("./pages/HowItWorks"));
+const PricingPage = lazy(() => import("./pages/Pricing"));
+const FAQPage = lazy(() => import("./pages/FAQ"));
+const ContactPage = lazy(() => import("./pages/Contact"));
+const WhyPage = lazy(() => import("./pages/Why"));
+const VideoShowcasePage = lazy(() => import("./pages/VideoShowcase"));
+const LoginPage = lazy(() => import("./pages/Login"));
+const SignUpPage = lazy(() => import("./pages/SignUp"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicy"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfService"));
+const ScheduleDemoPage = lazy(() => import("./pages/ScheduleDemo"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ClientDashboard = lazy(() => import("./pages/dashboard/ClientDashboard"));
+const UsersPage = lazy(() => import("./pages/dashboard/UsersPage"));
+const BillingPage = lazy(() => import("./pages/dashboard/BillingPage"));
+const SubscriptionPage = lazy(() => import("./pages/dashboard/client/SubscriptionPage"));
+const RequestsPage = lazy(() => import("./pages/dashboard/RequestsPage"));
+const AnalyticsPage = lazy(() => import("./pages/dashboard/AnalyticsPage"));
+const ClientMessagesPage = lazy(() => import("./pages/dashboard/client/ClientMessagesPage"));
+const ClientFeedbackPage = lazy(() => import("./pages/dashboard/client/ClientFeedbackPage"));
+const ClientUploadFootagePage = lazy(() => import("./pages/dashboard/client/ClientUploadFootagePage"));
+const ClientProgressPage = lazy(() => import("./pages/dashboard/client/ClientProgressPage"));
+const ProfilePage = lazy(() => import("./pages/dashboard/ProfilePage"));
+const ReviewerDashboard = lazy(() => import("./pages/dashboard/ReviewerDashboard"));
+const ReviewerUsersPage = lazy(() => import("./pages/dashboard/ReviewerUsersPage"));
+const ReviewerProjectsPage = lazy(() => import("./pages/dashboard/ReviewerProjectsPage"));
+const EditorOverviewPage = lazy(() => import("./pages/dashboard/editor/EditorOverviewPage"));
+const EditorAssignmentsPage = lazy(() => import("./pages/dashboard/editor/EditorAssignmentsPage"));
+const EditorMessagesPage = lazy(() => import("./pages/dashboard/editor/EditorMessagesPage"));
+const EditorFeedbackPage = lazy(() => import("./pages/dashboard/editor/EditorFeedbackPage"));
 
 import YoutubeAdModal from "./components/YoutubeAdModal";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 
 const queryClient = new QueryClient();
-const appPreloadDurationMs = 1900;
+const appPreloadDurationMs = 900;
 
 const EditorDashboardRedirect = () => {
   const location = useLocation();
@@ -145,286 +146,279 @@ const DashboardRedirect = () => {
 
 const AnimatedRoutes = () => {
   const location = useLocation();
-  // Removed YoutubeAdModal from global render; will be handled in Index.tsx
 
   return (
-    <>
-      <AnimatePresence mode="wait" initial={false}>
+    <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
         <Route path="/" element={<Index />} />
-        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services" element={<Suspense fallback={null}><ServicesPage /></Suspense>} />
         <Route path="/service" element={<Navigate to="/services" replace />} />
         <Route path="/our-services" element={<Navigate to="/services" replace />} />
-        <Route path="/how-it-works" element={<HowItWorksPage />} />
-        <Route path="/pricing" element={<PricingPage />} />
-        <Route path="/portfolio" element={<VideoShowcasePage />} />
-        <Route path="/success-stories" element={<WhyPage />} />
-        <Route path="/schedule-demo" element={<ScheduleDemoPage />} />
-        <Route path="/faq" element={<FAQPage />} />
-        <Route path="/contact" element={<ContactPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignUpPage />} />
-        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
-        <Route path="/terms" element={<TermsOfServicePage />} />
-        <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
-        <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
-        <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
-        <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
-        <Route
-          path="/dashboard/client"
-          element={
-            <ProtectedRoute role="client">
-              <ClientDashboardRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/subscription"
-          element={
-            <ProtectedRoute role="client" requireSubscription={false}>
-              <SubscriptionPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/subscription" element={<Navigate to="/dashboard/client/subscription" replace />} />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <DashboardRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/users"
-          element={
-            <ProtectedRoute role="reviewer">
-              <UsersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/billing"
-          element={
-            <ProtectedRoute role="reviewer">
-              <BillingPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/requests"
-          element={
-            <ProtectedRoute role="reviewer">
-              <RequestsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/analytics"
-          element={
-            <ProtectedRoute role="reviewer">
-              <AnalyticsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/overview"
-          element={
-            <ProtectedRoute role="client">
-              <Navigate to="/dashboard/client" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/messages"
-          element={
-            <ProtectedRoute role="client">
-              <ClientMessagesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/feedback"
-          element={
-            <ProtectedRoute role="client">
-              <ClientFeedbackPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/upload"
-          element={
-            <ProtectedRoute role="client">
-              <ClientUploadFootagePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/reports"
-          element={
-            <ProtectedRoute role="client">
-              <ClientProgressPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/progress"
-          element={
-            <ProtectedRoute role="client">
-              <Navigate to="/dashboard/client/reports" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/client/profile"
-          element={
-            <ProtectedRoute role="client">
-              <Navigate to="/dashboard/account" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/account"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        
-        <Route
-          path="/dashboard/reviewer"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerDashboardRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/queue"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/assign"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/editors"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/users"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerUsersPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/audit"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/reviewer/projects"
-          element={
-            <ProtectedRoute role="reviewer">
-              <ReviewerProjectsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor"
-          element={
-            <ProtectedRoute role="editor">
-              <EditorDashboardRedirect />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/overview"
-          element={
-            <ProtectedRoute role="editor">
-              <EditorOverviewPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/assignments"
-          element={
-            <ProtectedRoute role="editor">
-              <EditorAssignmentsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/messages"
-          element={
-            <ProtectedRoute role="editor">
-              <EditorMessagesPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/communication"
-          element={
-            <ProtectedRoute role="editor">
-              <Navigate to="/dashboard/editor/messages" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/timeline"
-          element={
-            <ProtectedRoute role="editor">
-              <Navigate to="/dashboard/editor/overview" replace />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard/editor/feedback"
-          element={
-            <ProtectedRoute role="editor">
-              <EditorFeedbackPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </AnimatePresence>
-    </>
+        <Route path="/how-it-works" element={<Suspense fallback={null}><HowItWorksPage /></Suspense>} />
+        <Route path="/pricing" element={<Suspense fallback={null}><PricingPage /></Suspense>} />
+        <Route path="/portfolio" element={<Suspense fallback={null}><VideoShowcasePage /></Suspense>} />
+        <Route path="/success-stories" element={<Suspense fallback={null}><WhyPage /></Suspense>} />
+        <Route path="/schedule-demo" element={<Suspense fallback={null}><ScheduleDemoPage /></Suspense>} />
+        <Route path="/faq" element={<Suspense fallback={null}><FAQPage /></Suspense>} />
+        <Route path="/contact" element={<Suspense fallback={null}><ContactPage /></Suspense>} />
+        <Route path="/login" element={<Suspense fallback={null}><LoginPage /></Suspense>} />
+        <Route path="/signup" element={<Suspense fallback={null}><SignUpPage /></Suspense>} />
+        <Route path="/privacy-policy" element={<Suspense fallback={null}><PrivacyPolicyPage /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={null}><TermsOfServicePage /></Suspense>} />
+          <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
+          <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
+          <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
+          <Route path="/terms-and-conditions" element={<Navigate to="/terms" replace />} />
+          <Route
+            path="/dashboard/client"
+            element={
+              <ProtectedRoute role="client">
+                <ClientDashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/subscription"
+            element={
+              <ProtectedRoute role="client" requireSubscription={false}>
+                <Suspense fallback={null}><SubscriptionPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/subscription" element={<Navigate to="/dashboard/client/subscription" replace />} />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/users"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><UsersPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/billing"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><BillingPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/requests"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><RequestsPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/analytics"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><AnalyticsPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/overview"
+            element={
+              <ProtectedRoute role="client">
+                <Navigate to="/dashboard/client" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/messages"
+            element={
+              <ProtectedRoute role="client">
+                <Suspense fallback={null}><ClientMessagesPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/feedback"
+            element={
+              <ProtectedRoute role="client">
+                <Suspense fallback={null}><ClientFeedbackPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/upload"
+            element={
+              <ProtectedRoute role="client">
+                <Suspense fallback={null}><ClientUploadFootagePage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/reports"
+            element={
+              <ProtectedRoute role="client">
+                <Suspense fallback={null}><ClientProgressPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/progress"
+            element={
+              <ProtectedRoute role="client">
+                <Navigate to="/dashboard/client/reports" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/client/profile"
+            element={
+              <ProtectedRoute role="client">
+                <Navigate to="/dashboard/account" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/account"
+            element={
+              <ProtectedRoute>
+                <Suspense fallback={null}><ProfilePage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer"
+            element={
+              <ProtectedRoute role="reviewer">
+                <ReviewerDashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/queue"
+            element={
+              <ProtectedRoute role="reviewer">
+                <ReviewerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/assign"
+            element={
+              <ProtectedRoute role="reviewer">
+                <ReviewerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/editors"
+            element={
+              <ProtectedRoute role="reviewer">
+                <ReviewerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/users"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><ReviewerUsersPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/audit"
+            element={
+              <ProtectedRoute role="reviewer">
+                <ReviewerDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/reviewer/projects"
+            element={
+              <ProtectedRoute role="reviewer">
+                <Suspense fallback={null}><ReviewerProjectsPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor"
+            element={
+              <ProtectedRoute role="editor">
+                <EditorDashboardRedirect />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/overview"
+            element={
+              <ProtectedRoute role="editor">
+                <Suspense fallback={null}><EditorOverviewPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/assignments"
+            element={
+              <ProtectedRoute role="editor">
+                <Suspense fallback={null}><EditorAssignmentsPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/messages"
+            element={
+              <ProtectedRoute role="editor">
+                <Suspense fallback={null}><EditorMessagesPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/communication"
+            element={
+              <ProtectedRoute role="editor">
+                <Navigate to="/dashboard/editor/messages" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/timeline"
+            element={
+              <ProtectedRoute role="editor">
+                <Navigate to="/dashboard/editor/overview" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/editor/feedback"
+            element={
+              <ProtectedRoute role="editor">
+                <Suspense fallback={null}><EditorFeedbackPage /></Suspense>
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} />
+        </Routes>
+      </AnimatePresence>
   );
 };
 
 const App = () => {
   const shouldReduceMotion = useReducedMotion();
   const [showPreloader, setShowPreloader] = useState(!shouldReduceMotion);
-  const [canRenderRoutes, setCanRenderRoutes] = useState(shouldReduceMotion);
 
   useEffect(() => {
     if (shouldReduceMotion) {
       setShowPreloader(false);
-      setCanRenderRoutes(true);
       return;
     }
 
     setShowPreloader(true);
-    setCanRenderRoutes(false);
 
     const timeoutId = window.setTimeout(() => {
       setShowPreloader(false);
@@ -441,11 +435,11 @@ const App = () => {
           <Sonner />
           <BrowserRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
             <AuthProvider>
-              <AnimatePresence mode="wait" onExitComplete={() => setCanRenderRoutes(true)}>
+              <AnimatedRoutes />
+
+              <AnimatePresence mode="wait">
                 {showPreloader && <OpeningSplash key="app-opening-splash" />}
               </AnimatePresence>
-
-              {canRenderRoutes && <AnimatedRoutes />}
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>

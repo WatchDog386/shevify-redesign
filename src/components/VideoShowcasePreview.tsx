@@ -1,9 +1,6 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
-  ArrowRight,
   CheckCircle2,
-  Zap,
-  TrendingDown,
   Users,
   MoreVertical,
 } from "lucide-react";
@@ -56,57 +53,6 @@ const previewChips = [
   },
 ];
 
-const socialLinks = [
-  {
-    id: "yt",
-    name: "YouTube",
-    handle: "@Shevify-llc",
-    url: "https://www.youtube.com/@Shevify-llc",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-6 w-6"
-        fill="#FF0000"
-        aria-hidden="true"
-      >
-        <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
-      </svg>
-    ),
-  },
-  {
-    id: "tt",
-    name: "TikTok",
-    handle: "@shevify",
-    url: "https://www.tiktok.com/@shevify",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-6 w-6"
-        fill="#000000"
-        aria-hidden="true"
-      >
-        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.12-3.44-3.17-3.67-5.46-.22-2.12.55-4.3 2.05-5.78 1.5-1.46 3.61-2.19 5.67-1.99v4.03c-1.3-.12-2.73.23-3.6 1.18-.84.95-1.08 2.37-.59 3.52.48 1.12 1.65 1.83 2.87 1.87 1.25.04 2.53-.52 3.16-1.64.44-.79.62-1.74.62-2.65V.02h3.01z" />
-      </svg>
-    ),
-  },
-  {
-    id: "li",
-    name: "LinkedIn",
-    handle: "Shevify LLC",
-    url: "https://www.linkedin.com/company/110777019/",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        className="h-6 w-6"
-        fill="#0A66C2"
-        aria-hidden="true"
-      >
-        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
-      </svg>
-    ),
-  },
-];
-
 const metrics = [
   {
     value: "7,543+",
@@ -148,6 +94,16 @@ const metrics = [
     valueColor: "text-[#111827]",
     labelColor: "text-[#312e81]",
   },
+];
+
+const shevifyGoods = [
+  { id: "sweat", image: "/sweat.png" },
+  { id: "cup", image: "/cup.png" },
+  { id: "cup2", image: "/cup2.png" },
+  { id: "cap", image: "/cap.png" },
+  { id: "cap1", image: "/cap1.png" },
+  { id: "shirt", image: "/shirt.png" },
+  { id: "shirt1", image: "/shirt1.png" }
 ];
 
 const containerVariants = {
@@ -381,7 +337,7 @@ const VideoShowcasePreview = () => {
       </section>
 
       {/* BOTTOM SECTION - METRICS & SOCIALS */}
-      <section className="relative w-full overflow-hidden bg-gradient-to-r from-[#4ca5a1] to-[#2a8380] font-sans py-6 transition-colors md:py-12 lg:py-16">
+      <section className="relative w-full overflow-hidden bg-white font-sans py-6 transition-colors md:py-12 lg:py-16">
         <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-blue-400/10 blur-[100px] pointer-events-none dark:bg-blue-600/10" />
         <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-400/10 blur-[100px] pointer-events-none dark:bg-purple-600/10" />
 
@@ -420,63 +376,71 @@ const VideoShowcasePreview = () => {
             ))}
           </motion.div>
 
+          {/* SHEVIFY GOODS CAROUSEL */}
           <motion.div
             variants={bottomVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="w-full sm:hidden"
+            className="w-full mt-6 md:mt-10"
           >
-            <div className="mx-auto flex w-fit items-center gap-3 rounded-full border border-black/10 bg-white px-3 py-2 shadow-[0_10px_28px_rgba(2,6,23,0.12)] dark:border-white/15 dark:bg-white/10 dark:shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center transition-transform duration-300 hover:scale-110"
-                >
-                  {social.icon}
-                </a>
-              ))}
-            </div>
-          </motion.div>
+            <div className="flex flex-col gap-4">
+              <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+                <div>
+                  <h3 className="text-lg md:text-2xl font-bold text-gray-900">
+                    About Shevify Goods
+                  </h3>
+                  <p className="text-sm text-gray-500 mt-1">
+                    Premium US caps & shirts — made for creators.
+                  </p>
+                </div>
+              </div>
 
-          <motion.div
-            variants={bottomVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="hidden sm:flex w-full justify-center"
-          >
-            <div className="mx-auto flex w-full max-w-[1080px] items-center justify-between gap-3 rounded-full border border-black/10 bg-white px-4 py-4 shadow-[0_10px_28px_rgba(2,6,23,0.12)] backdrop-blur-md md:px-6 md:py-5">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex flex-1 items-center justify-center transition-transform duration-300 hover:scale-[1.02]"
-                >
-                  <div className="flex items-center gap-3 rounded-full px-4 py-2.5">
-                    <div className="transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3">
-                      {social.icon}
-                    </div>
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-base md:text-lg font-bold text-[#0f0f0f] leading-tight">
-                        {social.name}
-                      </span>
-                      <span className="text-sm text-gray-500 font-medium">
-                        {social.handle}
-                      </span>
-                    </div>
-                  </div>
-                </a>
-              ))}
+              <Carousel items={shevifyGoods} />
             </div>
           </motion.div>
         </div>
       </section>
+    </div>
+  );
+};
+
+const Carousel = ({ items }: { items: typeof shevifyGoods }) => {
+  const marqueeGroups = [0, 1];
+
+  return (
+    <div className="relative overflow-hidden py-3 md:py-4">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent md:w-24" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent md:w-24" />
+
+      <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
+        {marqueeGroups.map((groupIndex) => (
+          <div key={groupIndex} className="flex shrink-0 items-stretch gap-6 pr-6 md:gap-8 md:pr-8">
+            {items.map((item, index) => (
+              <div
+                key={`${groupIndex}-${item.id}-${index}`}
+                className={`flex-shrink-0 ${
+                  item.id === "shirt" || item.id === "shirt1"
+                    ? "w-56 sm:w-72"
+                    : "w-48 sm:w-56"
+                }`}
+              >
+                <div className="w-full flex items-center justify-center">
+                  <img
+                    src={item.image}
+                    alt={item.name || ""}
+                    className={`w-full object-contain ${
+                      item.id === "shirt" || item.id === "shirt1"
+                        ? "h-52 sm:h-60"
+                        : "h-44 sm:h-52"
+                    }`}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

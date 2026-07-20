@@ -25,7 +25,7 @@ const trustLogos = [
 
 const HeroServicesBridge = () => {
   return (
-  <section className="relative overflow-hidden bg-[#dfe1e3] py-2 font-sans md:py-3">
+  <section className="relative overflow-hidden bg-white py-2 font-sans md:py-3">
     <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
     <div className="relative z-10 mx-auto max-w-[1600px] px-8">

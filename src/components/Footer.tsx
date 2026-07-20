@@ -64,7 +64,12 @@ const Footer = () => {
               </p>
             </div>
             <div className="mt-5 flex items-center gap-4 text-white/90">
-              <a href="#" className="transition-colors hover:text-white">
+              <a href="https://www.youtube.com/@Shevify-llc" className="transition-colors hover:text-white" target="_blank" rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="#FF0000" aria-hidden="true">
+                  <path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z" />
+                </svg>
+              </a>
+              <a href="https://www.instagram.com/shevify/" className="transition-colors hover:text-white" target="_blank" rel="noopener noreferrer">
                 <Instagram size={18} />
               </a>
               <a href="https://www.tiktok.com/@shevify" className="flex items-center justify-center transition-colors hover:text-white" target="_blank" rel="noopener noreferrer">
