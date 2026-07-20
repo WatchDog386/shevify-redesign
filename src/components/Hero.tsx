@@ -29,7 +29,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section id="home-hero" className="relative min-h-[287px] overflow-hidden bg-[#dfe1e3] pb-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[437px] md:pb-9 lg:min-h-[737px]">
+    <section id="home-hero" className="relative min-h-[287px] overflow-hidden bg-[#dfe1e3] pt-14 pb-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[437px] md:pb-9 lg:min-h-[737px]">
       <img
         src="/video.png"
         alt=""
