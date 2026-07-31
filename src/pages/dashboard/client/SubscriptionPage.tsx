@@ -6,9 +6,15 @@ import { useAuth } from "@/context/AuthContext";
 import { supabase } from "@/lib/supabase";
 import { openPaystackCheckout } from "@/lib/paystack";
 import {
+  CUSTOM_ACCESS_DURATION_DAYS,
+  CUSTOM_PLAN_ID,
+  CUSTOM_PRICE_PER_VIDEO,
+  customPlan,
   formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
+  getCustomAmount,
+  getCustomVideoCount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -25,11 +31,23 @@ const SubscriptionPage = () => {
   const reason = searchParams.get("reason");
   const isForcedCheckout = reason === "subscription_required";
 
+  const isCustomMode = searchParams.get("mode") === "custom" || profile?.subscriptionPlanId === CUSTOM_PLAN_ID;
+  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), 1);
+  const customAmount = getCustomAmount(customVideoCount);
+
   const selectedPlanId = searchParams.get("plan") ?? profile?.subscriptionPlanId ?? "silver";
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : profile?.subscriptionBillingCycle ?? "yearly") as BillingCycle;
 
-  const selectedPlan = useMemo(() => getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1], [selectedPlanId]);
-  const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
+  const selectedPlan = useMemo(() => {
+    if (isCustomMode) {
+      return customPlan;
+    }
+    return getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1];
+  }, [isCustomMode, selectedPlanId]);
+  const effectiveBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
+  const selectedAmount = useMemo(() => {
+    return isCustomMode ? customAmount : getCheckoutAmount(selectedPlan, selectedBillingCycle);
+  }, [customAmount, isCustomMode, selectedBillingCycle, selectedPlan]);
 
   useEffect(() => {
     if (profile?.subscriptionPlanId && !isForcedCheckout) {
@@ -52,7 +70,11 @@ const SubscriptionPage = () => {
     }
 
     if (!session?.user?.email) {
-      navigate(`/signup?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`);
+      navigate(
+        isCustomMode
+          ? `/signup?mode=custom&videos=${customVideoCount}`
+          : `/signup?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`,
+      );
       return;
     }
 
@@ -70,7 +92,12 @@ const SubscriptionPage = () => {
     try {
       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
       const amountInCents = Math.round(selectedAmount * 100);
-      const reference = `shevify_${selectedPlan.id}_${selectedBillingCycle}_${Date.now()}`;
+      const reference = isCustomMode
+        ? `shevify_custom_${customVideoCount}_${Date.now()}`
+        : `shevify_${selectedPlan.id}_${selectedBillingCycle}_${Date.now()}`;
+      const checkoutNote = isCustomMode
+        ? `Custom payment: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+        : `${selectedPlan.name} subscription (${selectedBillingCycle})`;
 
       if (amountInCents <= 0) {
         throw new Error("Invalid amount. Please check your plan selection.");
@@ -94,9 +121,10 @@ const SubscriptionPage = () => {
         metadata: {
           plan_id: selectedPlan.id,
           plan_name: selectedPlan.name,
-          billing_cycle: selectedBillingCycle,
+          billing_cycle: effectiveBillingCycle,
           amount: selectedAmount,
           currency,
+          video_count: isCustomMode ? customVideoCount : undefined,
           customer_name: profile?.full_name ?? session.user.email,
         },
         onSuccess: async (paymentReference) => {
@@ -112,7 +140,7 @@ const SubscriptionPage = () => {
                 status: "paid",
                 provider: "paystack",
                 provider_reference: paymentReference,
-                note: `${selectedPlan.name} subscription (${selectedBillingCycle})`,
+                note: checkoutNote,
                 paid_at: new Date().toISOString(),
               });
 
@@ -124,12 +152,12 @@ const SubscriptionPage = () => {
           try {
             await activateSubscription({
               planId: selectedPlan.id,
-              billingCycle: selectedBillingCycle,
+              billingCycle: effectiveBillingCycle,
               amountCents: amountInCents,
               currency,
               provider: "paystack",
               providerReference: paymentReference,
-              note: `${selectedPlan.name} subscription (${selectedBillingCycle})`,
+              note: checkoutNote,
             });
           } catch (activationError) {
             console.error("Subscription activation error:", activationError);
@@ -138,7 +166,7 @@ const SubscriptionPage = () => {
 
           await refreshProfile();
 
-          setMessage(`Payment completed for ${selectedPlan.name}. Your subscription is now active. Your dashboard is unlocked.`);
+          setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
           navigate("/dashboard/client", { replace: true });
         },
         onClose: () => {
@@ -160,10 +188,12 @@ const SubscriptionPage = () => {
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
-            {isForcedCheckout ? "Activate your subscription" : "Complete your subscription checkout"}
+            {isForcedCheckout ? "Activate your account" : isCustomMode ? "Complete your custom payment" : "Complete your subscription checkout"}
           </h2>
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
-            Your package is selected already. Confirm amount and continue to Paystack.
+            {isCustomMode
+              ? "Pay per video edited. Confirm the amount and continue to Paystack."
+              : "Your package is selected already. Confirm amount and continue to Paystack."}
           </p>
 
           {message && (
@@ -180,16 +210,26 @@ const SubscriptionPage = () => {
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
-              <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Selected plan</p>
+              <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Selected package</p>
               <p className="mt-1 text-2xl font-semibold text-white">{selectedPlan.name}</p>
-              <p className="mt-1 text-sm text-white/70">{getBillingCycleLabel(selectedBillingCycle)} billing</p>
-              <p className="mt-2 text-sm text-white/58">{selectedPlan.summary}</p>
+              <p className="mt-1 text-sm text-white/70">
+                {isCustomMode
+                  ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each`
+                  : `${getBillingCycleLabel(effectiveBillingCycle)} billing`}
+              </p>
+              <p className="mt-2 text-sm text-white/58">
+                {isCustomMode ? selectedPlan.summary : selectedPlan.summary}
+              </p>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Amount due</p>
               <p className="mt-1 text-3xl font-bold tracking-tight text-white">{formatUsd(selectedAmount)}</p>
-              <p className="mt-1 text-sm text-white/58">Billed {selectedBillingCycle === "yearly" ? "once per year" : "monthly"}</p>
+              <p className="mt-1 text-sm text-white/58">
+                {isCustomMode
+                  ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`
+                  : `Billed ${effectiveBillingCycle === "yearly" ? "once per year" : "monthly"}`}
+              </p>
               <p className="mt-2 text-sm text-white/58">Account: {profile?.full_name ?? session?.user?.email ?? "Pending"}</p>
             </div>
           </div>

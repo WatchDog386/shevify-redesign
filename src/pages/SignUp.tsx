@@ -3,9 +3,14 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
+  CUSTOM_PLAN_ID,
+  CUSTOM_PRICE_PER_VIDEO,
+  customPlan,
   formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
+  getCustomAmount,
+  getCustomVideoCount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -30,6 +35,13 @@ const SignUpPage = () => {
   const selectedPlan = useMemo(() => getSubscriptionPlan(searchParams.get("plan")) ?? subscriptionPlans[1], [searchParams]);
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : "yearly") as BillingCycle;
   const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
+
+  const isCustomMode = searchParams.get("mode") === "custom";
+  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), 1);
+  const customAmount = getCustomAmount(customVideoCount);
+  const checkoutPlan = isCustomMode ? customPlan : selectedPlan;
+  const checkoutBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
+  const checkoutAmount = isCustomMode ? customAmount : selectedAmount;
 
   useEffect(() => {
     setShowPassword(false);
@@ -78,9 +90,9 @@ const SignUpPage = () => {
         password,
         fullName: fullName.trim(),
         role: "client",
-        subscriptionPlanId: selectedPlan.id,
-        subscriptionBillingCycle: selectedBillingCycle,
-        subscriptionAmountCents: selectedAmount * 100,
+        subscriptionPlanId: isCustomMode ? CUSTOM_PLAN_ID : selectedPlan.id,
+        subscriptionBillingCycle: isCustomMode ? "monthly" : selectedBillingCycle,
+        subscriptionAmountCents: isCustomMode ? customAmount * 100 : selectedAmount * 100,
         subscriptionCurrency: "USD",
       });
 
@@ -91,7 +103,12 @@ const SignUpPage = () => {
           : "Account created. Opening your subscription checkout...",
       );
 
-      navigate(`/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`, { replace: true });
+      navigate(
+        isCustomMode
+          ? `/subscription?mode=custom&videos=${customVideoCount}`
+          : `/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`,
+        { replace: true },
+      );
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : "Unable to create your account.";
       setFeedbackTone("error");
@@ -127,13 +144,27 @@ const SignUpPage = () => {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <p className="text-[0.78rem] uppercase tracking-[0.12em] text-white/45">Selected package</p>
-                    <h2 className="mt-1 text-[1.05rem] font-bold text-white sm:text-[1.2rem]">{selectedPlan.name} {getBillingCycleLabel(selectedBillingCycle)}</h2>
-                    <p className="mt-1 text-[0.88rem] text-white/70">{selectedPlan.summary}</p>
+                    <h2 className="mt-1 text-[1.05rem] font-bold text-white sm:text-[1.2rem]">
+                      {isCustomMode
+                        ? `${checkoutPlan.name} • ${customVideoCount} video${customVideoCount > 1 ? "s" : ""}`
+                        : `${checkoutPlan.name} ${getBillingCycleLabel(checkoutBillingCycle)}`}
+                    </h2>
+                    <p className="mt-1 text-[0.88rem] text-white/70">
+                      {isCustomMode
+                        ? `${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video edited — no subscription commitment.`
+                        : checkoutPlan.summary}
+                    </p>
                   </div>
                   <div className="text-left sm:text-right">
                     <p className="text-[0.78rem] uppercase tracking-[0.12em] text-white/45">Checkout amount</p>
-                    <p className="mt-1 text-[1.5rem] font-black text-[#b7ff4a]">{formatUsd(selectedAmount)}</p>
-                    <p className="text-[0.82rem] text-white/55">{selectedBillingCycle === "yearly" ? "Billed annually" : "Billed monthly"}</p>
+                    <p className="mt-1 text-[1.5rem] font-black text-[#b7ff4a]">{formatUsd(checkoutAmount)}</p>
+                    <p className="text-[0.82rem] text-white/55">
+                      {isCustomMode
+                        ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each`
+                        : checkoutBillingCycle === "yearly"
+                          ? "Billed annually"
+                          : "Billed monthly"}
+                    </p>
                   </div>
                 </div>
               </div>

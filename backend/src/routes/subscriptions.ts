@@ -8,7 +8,7 @@ import { normalizeBillingCycle, type SubscriptionStatus } from "../shared/types.
 const subscriptionRoutes = Router();
 
 const activateSchema = z.object({
-  plan_id: z.enum(["bronze", "silver", "gold"]),
+  plan_id: z.enum(["bronze", "silver", "gold", "custom"]),
   billing_cycle: z.enum(["monthly", "yearly"]),
   amount_cents: z.number().int().positive(),
   currency: z.string().min(3).max(8).default("USD"),

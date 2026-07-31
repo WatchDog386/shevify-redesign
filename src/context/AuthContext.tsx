@@ -138,7 +138,7 @@ const getAvatarUrl = (user: User): string | undefined => {
 };
 
 const getSubscriptionPlanId = (value: unknown): SubscriptionPlanId | null => {
-  return value === "bronze" || value === "silver" || value === "gold" ? value : null;
+  return value === "bronze" || value === "silver" || value === "gold" || value === "custom" ? value : null;
 };
 
 const getSubscriptionBillingCycle = (value: unknown): BillingCycle | null => {
