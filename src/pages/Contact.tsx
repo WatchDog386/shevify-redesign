@@ -7,8 +7,8 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const ContactPage = () => {
   return (
-    <div className="shevify-sans min-h-screen bg-[#eef2f5] text-[#1f2d3d] transition-colors anydesk-dark-background dark:bg-[#05070c] dark:text-[#dbe4f2]">
-      <Navbar overlayOnHero />
+    <div className="shevify-sans min-h-screen bg-white text-[#1f2d3d] transition-colors anydesk-dark-background dark:bg-[#05070c] dark:text-[#dbe4f2]">
+      <Navbar />
       <main className="relative pb-2 pt-0">
         <div className="relative z-10">
           <SupportHero />

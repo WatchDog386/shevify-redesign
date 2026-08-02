@@ -26,9 +26,9 @@ const HomeContactForm = () => {
     window.location.href = mailtoUrl;
   };
 
-  const labelClass = "text-[13px] font-semibold text-[#f4f4f2] header-support-font";
+  const labelClass = "text-[13px] font-semibold text-[#23223a] header-support-font";
   const inputClass =
-    "h-11 w-full rounded-lg border border-[#2f2f2f] bg-[#222227] px-4 text-[13px] font-medium text-[#f4f5f6] placeholder:text-[#8f8f8f] outline-none transition-colors focus:border-[#c9a24a]";
+    "h-11 w-full rounded-lg border border-[#d1d5db] bg-[#f7f9fc] px-4 text-[13px] font-medium text-[#23223a] placeholder:text-[#9aa4b2] outline-none transition-colors focus:border-[#001747]";
 
   return (
     <section className="relative overflow-hidden px-4 pt-16 pb-16 sm:px-6 sm:pt-16 sm:pb-16 md:pt-20 md:pb-20 lg:px-10 lg:pt-24 lg:pb-24 xl:px-12 xl:pb-28">
@@ -39,7 +39,7 @@ const HomeContactForm = () => {
         className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
         style={{ imageRendering: "-webkit-optimize-contrast" }}
       />
-      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.34)_35%,rgba(0,0,0,0.7)_100%)]" />
+      <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,23,71,0.88)_0%,rgba(0,23,71,0.7)_35%,rgba(0,23,71,0.92)_100%)]" />
 
       <div className="relative z-20 mx-auto grid w-full max-w-[1420px] grid-cols-1 gap-8 md:gap-10 lg:grid-cols-[1fr_1.16fr] lg:gap-14 lg:items-center">
         <div className="max-w-[520px] pl-1 md:pl-3 lg:pl-6">
@@ -53,7 +53,7 @@ const HomeContactForm = () => {
 
         <form
           onSubmit={handleSubmit}
-          className="w-full rounded-2xl border border-[#0b0b0b] bg-[rgba(6,6,6,0.9)] p-6 shadow-[0_30px_60px_rgba(3,3,3,0.6)] backdrop-blur-sm md:p-8"
+          className="w-full rounded-2xl border border-[#d1d5db] bg-white p-6 shadow-[0_30px_60px_rgba(0,23,71,0.25)] md:p-8"
         >
           <div className="grid grid-cols-1 gap-3">
             <label className={labelClass}>
@@ -103,7 +103,7 @@ const HomeContactForm = () => {
                 placeholder="Hi..."
                 value={form.message}
                 onChange={(event) => setForm({ ...form, message: event.target.value })}
-                className={`mt-2 min-h-[110px] w-full resize-none rounded-lg border border-[#2f2f2f] bg-[#222227] px-4 py-3 text-[13px] font-medium text-[#f4f5f6] placeholder:text-[#8f8f8f] outline-none transition-colors focus:border-[#c9a24a]`}
+                className={`mt-2 min-h-[110px] w-full resize-none rounded-lg border border-[#d1d5db] bg-[#f7f9fc] px-4 py-3 text-[13px] font-medium text-[#23223a] placeholder:text-[#9aa4b2] outline-none transition-colors focus:border-[#001747]`}
                 aria-label="Message"
                 required
               />
@@ -112,7 +112,7 @@ const HomeContactForm = () => {
             <div className="pt-2">
               <button
                 type="submit"
-                className="ml-auto inline-flex h-10 min-w-[116px] items-center justify-center rounded-md bg-[#b88936] px-5 text-[12px] font-bold uppercase tracking-[0.02em] text-white transition-colors hover:bg-[#a3772c] shadow-[0_8px_28px_rgba(184,137,54,0.18)]"
+                className="ml-auto inline-flex h-10 min-w-[116px] items-center justify-center rounded-md bg-[#1fc341] px-5 text-[12px] font-bold uppercase tracking-[0.02em] text-white transition-colors hover:bg-[#1aa83a] shadow-[0_8px_28px_rgba(31,195,65,0.22)]"
               >
                 Submit <span className="ml-1.5 text-[11px]">▶</span>
               </button>

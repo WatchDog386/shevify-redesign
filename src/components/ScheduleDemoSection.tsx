@@ -30,8 +30,9 @@ const demoSteps = [
 
 const ScheduleDemoSection = () => {
 	return (
-		<section className="relative overflow-hidden bg-[url('/background.png')] bg-cover bg-center bg-no-repeat pb-8 font-sans md:pb-12">
-			<div className="relative z-10 mx-auto mt-12 max-w-[1180px] rounded-3xl bg-white/85 px-4 py-12 md:px-6">
+		<section className="relative overflow-hidden bg-[#001747] pb-8 font-sans md:pb-12">
+			<div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(31,195,65,0.16)_0%,transparent_45%)]" />
+			<div className="relative z-10 mx-auto mt-12 max-w-[1180px] rounded-3xl bg-white px-4 py-12 md:px-6">
 				<motion.div
 					initial={{ opacity: 0, y: 22 }}
 					whileInView={{ opacity: 1, y: 0 }}
@@ -60,7 +61,7 @@ const ScheduleDemoSection = () => {
 					   <div className="mt-6 flex justify-center">
 						<Link
 							to="/schedule-demo"
-							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#0ea5e9] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0284c7] hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)]"
+							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#1fc341] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(31,195,65,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1aa83a] hover:shadow-[0_15px_25px_rgba(31,195,65,0.4)]"
 						>
 							Schedule A Demo
 						</Link>

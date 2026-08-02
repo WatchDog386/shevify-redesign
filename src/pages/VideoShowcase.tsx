@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 
 const VideoShowcasePage = () => {
   return (
-    <div className="min-h-screen bg-black dark:bg-[#05070c] transition-colors">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] transition-colors">
       <Navbar />
       <main>
         <div className="container mx-auto px-4 py-20">

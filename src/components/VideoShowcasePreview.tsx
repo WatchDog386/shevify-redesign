@@ -197,21 +197,9 @@ const VideoShowcasePreview = () => {
     <div className="flex flex-col">
       {/* TOP SECTION */}
       <section
-        className="relative overflow-hidden py-2 md:py-4 lg:py-8 font-sans"
+        className="relative overflow-hidden bg-white py-2 md:py-4 lg:py-8 font-sans transition-colors"
         id="portfolio-preview"
       >
-        {/* BACKGROUND IMAGE (black) */}
-        <img
-          src="/black.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-cover object-center"
-          style={{ imageRendering: "-webkit-optimize-contrast" }}
-        />
-
-        {/* dark overlay to match contact/home form treatment */}
-        <div className="absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(0,0,0,0.58)_0%,rgba(0,0,0,0.34)_35%,rgba(0,0,0,0.7)_100%)]" />
-
         <div className="relative z-20 mx-auto w-full max-w-[1460px] px-4 sm:px-6">
           {/* HEADER */}
           <motion.div
@@ -222,11 +210,11 @@ const VideoShowcasePreview = () => {
             className="mb-6 md:mb-8 lg:mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
           >
             <div className="max-w-[760px]">
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#11131a] flex items-center gap-2">
                 Shorts
               </h2>
 
-              <p className="mt-2 text-sm text-white/90">
+              <p className="mt-2 text-sm text-[#4b5563]">
                 Explore a curated slice of real campaigns.
               </p>
 
@@ -311,11 +299,11 @@ const VideoShowcasePreview = () => {
                 </div>
 
                 <div className="flex items-start justify-between px-1">
-                  <h3 className="text-[15px] font-medium leading-tight text-white line-clamp-2">
+                  <h3 className="text-[15px] font-medium leading-tight text-[#11131a] line-clamp-2">
                     {video.title}
                   </h3>
 
-                  <button className="text-white opacity-0 group-hover:opacity-100 transition-opacity p-1 -mr-1 -mt-1 hover:bg-white/10 rounded-full">
+                  <button className="text-[#11131a] opacity-0 group-hover:opacity-100 transition-opacity p-1 -mr-1 -mt-1 hover:bg-black/10 rounded-full">
                     <MoreVertical size={18} strokeWidth={2} />
                   </button>
                 </div>

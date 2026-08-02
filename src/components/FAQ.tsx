@@ -34,7 +34,7 @@ const faqs = [
 
 const FAQ = ({ sectionClassName }: FAQProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-[#dfe1e3] py-8 font-sans transition-colors dark:bg-black md:py-12";
+  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-white py-8 font-sans transition-colors dark:bg-black md:py-12";
 
   return (
     <section id="faq" className={backgroundClassName}>

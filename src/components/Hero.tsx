@@ -29,7 +29,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section id="home-hero" className="relative min-h-[287px] overflow-hidden bg-[#dfe1e3] pt-14 pb-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[437px] md:pb-9 lg:min-h-[737px]">
+    <section id="home-hero" className="relative min-h-[220px] overflow-hidden bg-[#dfe1e3] py-8 text-[#11131a] transition-colors flex flex-col justify-center md:min-h-[320px] lg:min-h-[420px]">
       <img
         src="/video.png"
         alt=""
@@ -119,15 +119,15 @@ const Hero = () => {
             transition={{ delay: 0.2, duration: 0.6, ease: "easeOut" }}
             className="leading-[1.06] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.55)]"
           >
-            <span className="hero-primary-font block max-w-[16ch] text-[2.5rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[3rem] md:mb-2 md:max-w-none md:text-[3.5rem] lg:mb-3 lg:text-[4rem]">
+            <span className="hero-primary-font block max-w-[16ch] text-[1.8rem] font-extrabold leading-[1.02] tracking-[-0.03em] sm:text-[2rem] md:mb-2 md:max-w-none md:text-[2.4rem] lg:mb-3 lg:text-[2.8rem]">
               <span><span className="text-[#0b0b0b]">Re-</span><span className="text-[#22C55E]">Imaging</span></span> <span><span className="text-[#0b0b0b]">Shevi</span><span className="text-[#22C55E]">fy</span></span>
             </span>
             <span
-              className="hero-secondary-font block text-[1rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[1.06rem] md:max-w-none md:text-[1.28rem] lg:text-[1.5rem] flex flex-wrap items-center justify-center"
+              className="hero-secondary-font block text-[0.9rem] font-medium leading-[1.18] tracking-[-0.01em] text-white sm:text-[0.95rem] md:max-w-none md:text-[1.05rem] lg:text-[1.2rem] flex flex-wrap items-center justify-center"
               aria-label={`${heroStaticPrefix} ${heroTypingSuffixes[suffixIndex]}`}
             >
-                <span className="whitespace-nowrap mr-2 text-[1.15rem] font-extrabold">{heroStaticPrefix}</span>
-                <span className="whitespace-nowrap text-[1.15rem] font-semibold">
+                <span className="whitespace-nowrap mr-2 text-[0.95rem] font-extrabold">{heroStaticPrefix}</span>
+                <span className="whitespace-nowrap text-[0.95rem] font-semibold">
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={suffixIndex}

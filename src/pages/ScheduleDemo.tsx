@@ -6,7 +6,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const ScheduleDemoPage = () => {
   return (
-    <div className="min-h-screen bg-[#eef2f5] transition-colors dark:bg-[#05070c]">
+    <div className="min-h-screen bg-white transition-colors dark:bg-[#05070c]">
       <Navbar />
       <main className="pt-20">
         <Reveal>

@@ -50,13 +50,13 @@ const ScheduleDemoForm = () => {
 
   const labelClass = "text-sm font-semibold text-[#11131a]";
   const inputClass =
-    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#0ea5e9] focus:ring-1 focus:ring-[#0ea5e9]/30";
+    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30";
   const selectClass =
-    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] outline-none transition-colors focus:border-[#0ea5e9] focus:ring-1 focus:ring-[#0ea5e9]/30";
+    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30";
 
   return (
-    <section className="relative overflow-hidden bg-[url('/background.png')] bg-cover bg-center bg-no-repeat">
-      <div className="absolute inset-0 bg-white/85" />
+    <section className="relative overflow-hidden bg-[#001747]">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(31,195,65,0.16)_0%,transparent_45%)]" />
       <div className="relative z-10 mx-auto max-w-[640px] px-4 py-16 md:py-24">
         <div className="rounded-2xl border border-[#d1d5db] bg-white p-6 shadow-lg md:p-10">
           <h2 className="trusted-display-font text-center text-2xl font-extrabold leading-[1.1] tracking-tight text-[#11131a] md:text-3xl">
@@ -141,14 +141,14 @@ const ScheduleDemoForm = () => {
                 placeholder="Tell us about your project or any questions..."
                 value={form.message}
                 onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className={`mt-1.5 min-h-[100px] w-full resize-none rounded-lg border border-[#d1d5db] bg-white px-4 py-3 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#0ea5e9] focus:ring-1 focus:ring-[#0ea5e9]/30`}
+                className={`mt-1.5 min-h-[100px] w-full resize-none rounded-lg border border-[#d1d5db] bg-white px-4 py-3 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30`}
               />
             </label>
 
             <div className="flex justify-center pt-2">
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-[#0ea5e9] px-10 text-base font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)]"
+                className="inline-flex h-12 items-center justify-center rounded-full bg-[#1fc341] px-10 text-base font-bold text-white shadow-[0_10px_20px_rgba(31,195,65,0.3)] transition-all duration-200 hover:bg-[#1aa83a] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(31,195,65,0.4)]"
               >
                 Submit Demo Request
               </button>

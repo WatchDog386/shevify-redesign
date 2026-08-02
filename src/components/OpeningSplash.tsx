@@ -7,7 +7,7 @@ const OpeningSplash = () => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5, ease: "easeOut" }}
       className="fixed inset-0 z-[100] flex items-center justify-center bg-[#d9d9d9]"
-      style={{ fontFamily: "Poppins, Inter, Segoe UI, Arial, sans-serif" }}
+      style={{ fontFamily: "Raleway, Roboto, Inter, Segoe UI, Arial, sans-serif" }}
     >
       <motion.img
         initial={{ scale: 0.7, opacity: 0 }}

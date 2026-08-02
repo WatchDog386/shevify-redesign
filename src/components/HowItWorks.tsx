@@ -101,7 +101,7 @@ const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="trusted-display-font relative overflow-hidden bg-[#dfe1e3] py-10 md:py-14 lg:py-16 transition-colors dark:bg-black"
+      className="trusted-display-font relative overflow-hidden bg-white py-10 md:py-14 lg:py-16 transition-colors dark:bg-black"
     >
       {/* Hero-style dark overlay for dark mode */}
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">

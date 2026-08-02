@@ -53,7 +53,7 @@ const highlights = [
 
 const WhyShevify = () => {
   return (
-    <section id="why" className="relative overflow-hidden bg-[#dfe1e3] py-12 font-sans md:py-20">
+    <section id="why" className="relative overflow-hidden bg-white py-12 font-sans md:py-20">
       {/* Background Blobs */}
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute left-[-8%] top-[12%] h-64 w-64 rounded-full bg-white/35 blur-3xl" />

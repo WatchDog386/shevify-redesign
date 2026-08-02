@@ -17,22 +17,10 @@ const CtaBanner = () => {
   };
 
   return (
-    <section className="relative hidden min-h-[200px] items-center justify-center overflow-hidden px-3 py-5 sm:px-6 md:flex md:min-h-[250px] md:px-4 md:py-7 lg:px-8">
-      <img
-        src="/cta.png"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center"
-        loading="lazy"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(223,225,227,0.1)_0%,rgba(223,225,227,0.06)_100%)] dark:bg-[linear-gradient(180deg,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0.32)_100%)]"
-      />
-
+    <section className="relative hidden min-h-[200px] items-center justify-center overflow-hidden bg-white px-3 py-5 sm:px-6 md:flex md:min-h-[250px] md:px-4 md:py-7 lg:px-8">
       <div className="relative z-10 mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-5 md:gap-8 md:flex-row md:items-stretch">
         <div className="flex h-full w-full max-w-xl flex-1 translate-y-5 md:translate-y-7 flex-col justify-center space-y-4 md:space-y-6 text-left md:min-h-[180px] md:translate-y-10">
-          <h2 className="text-lg sm:text-xl md:text-3xl font-light tracking-tight text-white lg:text-4xl">
+          <h2 className="text-lg sm:text-xl md:text-3xl font-light tracking-tight text-[#11131a] lg:text-4xl">
             Sign up and be part of Shevify membership team
           </h2>
 
@@ -44,7 +32,7 @@ const CtaBanner = () => {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="Enter your email address*"
                 required
-                className="h-10 md:h-12 flex-1 rounded border border-white/10 bg-[#1a1c1e] px-3 md:px-4 text-sm md:text-base text-white transition-colors placeholder:text-gray-500 focus:border-[#ef4444] focus:outline-none"
+                className="h-10 md:h-12 flex-1 rounded border border-gray-300 bg-white px-3 md:px-4 text-sm md:text-base text-[#11131a] transition-colors placeholder:text-gray-400 focus:border-[#ef4444] focus:outline-none"
               />
               <button
                 type="submit"

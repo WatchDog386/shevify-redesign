@@ -183,7 +183,7 @@ const Services = () => {
   }, []);
 
   return (
-    <section id="services" className="relative overflow-hidden bg-[#dfe1e3] pt-3 pb-14 font-sans transition-colors dark:bg-black md:pt-5 md:pb-20">
+    <section id="services" className="relative overflow-hidden bg-white pt-3 pb-14 font-sans transition-colors dark:bg-black md:pt-5 md:pb-20">
       {/* Dark mode overlay */}
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
         <div className="hidden dark:block absolute inset-0 bg-black/45" />
@@ -309,7 +309,7 @@ const Services = () => {
               <div className="mt-8 flex justify-center md:mt-9">
                 <Link
                   to="/schedule-demo"
-                  className="inline-flex h-14 items-center justify-center rounded-full bg-[#0ea5e9] px-10 font-sans text-base font-bold text-white shadow-[0_10px_20px_rgba(14,165,233,0.3)] transition-all duration-200 hover:bg-[#0284c7] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(14,165,233,0.4)] md:h-16 md:px-12 md:text-lg"
+                  className="inline-flex h-14 items-center justify-center rounded-full bg-[#1fc341] px-10 font-sans text-base font-bold text-white shadow-[0_10px_20px_rgba(31,195,65,0.3)] transition-all duration-200 hover:bg-[#1aa83a] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(31,195,65,0.4)] md:h-16 md:px-12 md:text-lg"
                 >
                   Schedule A Demo
                 </Link>

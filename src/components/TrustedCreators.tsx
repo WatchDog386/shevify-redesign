@@ -51,7 +51,7 @@ const TrustedCreators = () => {
   return (
     <section
       id="trusted-creators"
-      className="relative overflow-hidden bg-[#dfe1e3] py-4 font-sans transition-colors dark:bg-black md:py-6"
+      className="relative overflow-hidden bg-white py-4 font-sans transition-colors dark:bg-black md:py-6"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="hidden dark:block absolute inset-0 bg-black/45" />
@@ -77,8 +77,8 @@ const TrustedCreators = () => {
         </motion.div>
 
         <div className="relative overflow-hidden py-3 md:py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#dfe1e3] via-[#dfe1e3]/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#dfe1e3] via-[#dfe1e3]/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
 
           <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
             {marqueeGroups.map((groupIndex) => (

@@ -6,7 +6,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const PricingPage = () => {
   return (
-    <div className="min-h-screen bg-[#dfe1e3] dark:bg-[#05070c] transition-colors">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] transition-colors">
       <Navbar />
       <main className="relative w-full overflow-x-clip pb-2 pt-36 md:pt-40 lg:pt-44">
         <Reveal className="relative z-10">

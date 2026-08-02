@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const ServicesPage = () => {
   return (
-    <div className="min-h-screen bg-black dark:bg-[#05070c] transition-colors">
+    <div className="min-h-screen bg-white dark:bg-[#05070c] transition-colors">
       <Navbar />
       <main className="px-4 pb-2 pt-32 sm:px-6 lg:px-8">
         <Reveal>
