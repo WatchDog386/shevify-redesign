@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import { openPaystackCheckout } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
+  CUSTOM_MIN_VIDEO_COUNT,
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
@@ -32,7 +33,7 @@ const SubscriptionPage = () => {
   const isForcedCheckout = reason === "subscription_required";
 
   const isCustomMode = searchParams.get("mode") === "custom" || profile?.subscriptionPlanId === CUSTOM_PLAN_ID;
-  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), 1);
+  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
   const customAmount = getCustomAmount(customVideoCount);
 
   const selectedPlanId = searchParams.get("plan") ?? profile?.subscriptionPlanId ?? "silver";
@@ -192,7 +193,7 @@ const SubscriptionPage = () => {
           </h2>
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
-              ? "Pay per video edited. Confirm the amount and continue to Paystack."
+              ? `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
               : "Your package is selected already. Confirm amount and continue to Paystack."}
           </p>
 

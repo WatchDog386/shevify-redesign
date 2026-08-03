@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import {
+  CUSTOM_MIN_VIDEO_COUNT,
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
@@ -37,7 +38,7 @@ const SignUpPage = () => {
   const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
   const isCustomMode = searchParams.get("mode") === "custom";
-  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), 1);
+  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
   const customAmount = getCustomAmount(customVideoCount);
   const checkoutPlan = isCustomMode ? customPlan : selectedPlan;
   const checkoutBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
@@ -151,7 +152,7 @@ const SignUpPage = () => {
                     </h2>
                     <p className="mt-1 text-[0.88rem] text-white/70">
                       {isCustomMode
-                        ? `${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video edited — no subscription commitment.`
+                        ? `${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited — no subscription commitment.`
                         : checkoutPlan.summary}
                     </p>
                   </div>

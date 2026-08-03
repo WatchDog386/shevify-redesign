@@ -207,7 +207,7 @@ const Services = () => {
 
             {/* Cards Grid */}
             <div className="w-full max-w-[1540px]">
-              <AnimatePresence mode="wait" custom={direction}>
+              <AnimatePresence mode="wait" custom={direction} initial={false}>
                 <motion.div
                   key={activePage}
                   custom={direction}
@@ -222,7 +222,7 @@ const Services = () => {
                     const Icon = item.icon;
                     return (
                       <motion.article
-                        key={`${item.id}-${activePage}`}
+                        key={item.id}
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.3, ease: "easeOut", delay: index * 0.06 }}

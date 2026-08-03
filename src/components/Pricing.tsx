@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/context/AuthContext";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
+  CUSTOM_MIN_VIDEO_COUNT,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
   formatUsd,
@@ -44,7 +45,7 @@ const Pricing = () => {
   const [selectedPlanId, setSelectedPlanId] = useState<SubscriptionPlanId>("silver");
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [isFeatureListExpanded, setIsFeatureListExpanded] = useState(false);
-  const [customVideoCount, setCustomVideoCount] = useState(1);
+  const [customVideoCount, setCustomVideoCount] = useState(CUSTOM_MIN_VIDEO_COUNT);
   const [isCustomSubmitting, setIsCustomSubmitting] = useState(false);
 
   const { toast } = useToast();
@@ -74,13 +75,13 @@ const Pricing = () => {
   const customAmount = getCustomAmount(customVideoCount);
 
   const handleCustomVideoCountChange = (value: string) => {
-    const count = getCustomVideoCount(value);
+    const count = getCustomVideoCount(value, CUSTOM_MIN_VIDEO_COUNT);
     setCustomVideoCount(count);
   };
 
   const handleCustomPay = () => {
     if (isCustomSubmitting) return;
-    const count = getCustomVideoCount(String(customVideoCount), 1);
+    const count = getCustomVideoCount(String(customVideoCount), CUSTOM_MIN_VIDEO_COUNT);
     setIsCustomSubmitting(true);
 
     if (session) {
@@ -215,10 +216,10 @@ const Pricing = () => {
                   </span>
                 </div>
                 <p className="mt-3 text-[14px] font-semibold leading-[1.3] text-[#f5f7fa] md:text-[17px] lg:text-[20px]">
-                  Need just a few videos edited? Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video with no subscription commitment.
+                  Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription commitment. Orders start at {CUSTOM_MIN_VIDEO_COUNT} short videos.
                 </p>
                 <p className="mt-4 text-[20px] font-extrabold leading-tight text-[#b7ff4a] md:text-[28px] lg:text-[34px]">
-                  {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video edited
+                  {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited
                 </p>
 
                 <ul className="mt-5 space-y-2.5 md:space-y-3.5">
@@ -240,13 +241,13 @@ const Pricing = () => {
                 </p>
 
                 <label htmlFor="customVideoCount" className="mt-5 block text-[12px] font-bold uppercase tracking-[0.08em] text-white/70 md:mt-6 md:text-[13px]">
-                  Number of videos
+                  Number of short videos (min. {CUSTOM_MIN_VIDEO_COUNT})
                 </label>
                 <div className="mt-2 flex max-w-[220px] items-stretch overflow-hidden rounded-[10px] border border-white/20 bg-[#10151c]">
                   <button
                     type="button"
-                    onClick={() => setCustomVideoCount(Math.max(1, customVideoCount - 1))}
-                    disabled={customVideoCount <= 1}
+                    onClick={() => setCustomVideoCount(Math.max(CUSTOM_MIN_VIDEO_COUNT, customVideoCount - 1))}
+                    disabled={customVideoCount <= CUSTOM_MIN_VIDEO_COUNT}
                     aria-label="Decrease videos"
                     className="flex w-12 items-center justify-center text-[22px] font-bold text-white transition-colors hover:bg-white/10 disabled:opacity-40"
                   >
@@ -255,7 +256,7 @@ const Pricing = () => {
                   <input
                     id="customVideoCount"
                     type="number"
-                    min={1}
+                    min={CUSTOM_MIN_VIDEO_COUNT}
                     value={customVideoCount}
                     onChange={(event) => handleCustomVideoCountChange(event.target.value)}
                     className="w-full min-w-0 border-x border-white/20 bg-transparent py-2.5 text-center text-[18px] font-extrabold text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -269,6 +270,9 @@ const Pricing = () => {
                     +
                   </button>
                 </div>
+                <p className="mt-2 text-[11px] font-semibold text-white/55">
+                  Minimum order is {CUSTOM_MIN_VIDEO_COUNT} videos — you can only add more, never fewer.
+                </p>
 
                 <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-white/5 px-4 py-3">
                   <span className="text-[13px] font-semibold text-white/75 md:text-[14px]">

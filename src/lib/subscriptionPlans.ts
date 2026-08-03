@@ -4,22 +4,24 @@ export type SubscriptionPlanId = "bronze" | "silver" | "gold" | "custom";
 
 export const CUSTOM_PLAN_ID = "custom" as const;
 export const CUSTOM_PRICE_PER_VIDEO = 5;
+export const CUSTOM_MIN_VIDEO_COUNT = 50;
 export const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
 export const customPlan: SubscriptionPlan = {
   id: CUSTOM_PLAN_ID,
   name: "Custom",
-  summary: "Pay-as-you-go package — $5 per video edited. No subscription commitment.",
+  summary: "Pay-as-you-go for short form videos — $5 per video, minimum 50 short videos per order.",
   teamLine: "Custom package",
   monthlyPrice: CUSTOM_PRICE_PER_VIDEO,
   yearlyPrice: CUSTOM_PRICE_PER_VIDEO,
   features: [
-    "$5 per video edited — pay only for what you need",
+    "Short form videos edited at $5 per video",
+    "Minimum of 50 short videos per order",
     "No subscription commitment or hidden fees",
-    "Core editing included: cuts, transitions, captions and music",
+    "Core short form editing: cuts, transitions, captions and music",
     "Simple color correction and audio cleanup",
     "1 round of revision per video",
-    "48-hour turnaround time",
+    "24-hour turnaround time",
     "24/7 VIP Support",
   ],
 };
@@ -127,9 +129,9 @@ export const getSubscriptionPlan = (planId: string | null | undefined): Subscrip
   return subscriptionPlans.find((plan) => plan.id === planId);
 };
 
-export const getCustomVideoCount = (value: string | null | undefined, fallback = 1): number => {
+export const getCustomVideoCount = (value: string | null | undefined, fallback = CUSTOM_MIN_VIDEO_COUNT): number => {
   const parsed = Number.parseInt(value ?? "", 10);
-  return Number.isNaN(parsed) || parsed < 1 ? fallback : parsed;
+  return Number.isNaN(parsed) || parsed < CUSTOM_MIN_VIDEO_COUNT ? fallback : parsed;
 };
 
 export const getCustomAmount = (videoCount: number): number => {
