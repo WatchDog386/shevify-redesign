@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Plus } from "lucide-react";
 
 const testimonials = [
   {
@@ -51,34 +52,42 @@ const TrustedCreators = () => {
   return (
     <section
       id="trusted-creators"
-      className="relative overflow-hidden bg-white py-4 font-sans transition-colors dark:bg-black md:py-6"
+      className="relative overflow-hidden hero-dark-bg py-16 font-sans text-white md:py-24"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="hidden dark:block absolute inset-0 bg-black/45" />
+        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
+        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 py-2 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
-          className="mx-auto mb-6 max-w-[760px] text-center md:mb-8"
+          className="mx-auto mb-10 max-w-[760px] text-center md:mb-14"
         >
-          <p className="text-xs font-bold uppercase tracking-[0.32em] text-[#3b3663] dark:text-[#9eabcc]">
-            Trusted by Creators
-          </p>
-          <h2 className="mt-2 text-[2rem] font-semibold leading-[1.08] tracking-[-0.02em] text-[#101015] dark:text-[#eff3ff] md:text-[2.8rem]">
-            Creators who move with <span className="text-[#6d28d9]">Shevify</span>
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#ff8a80]"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Trusted by Creators</span>
+          </motion.div>
+          <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Creators who move with <span className="text-[#e53935]">Shevify</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-[680px] text-[0.98rem] font-medium leading-[1.6] text-[#303341] dark:text-[#b5bfd5] md:text-[1.08rem]">
+          <p className="mx-auto mt-3 max-w-[680px] text-sm font-medium text-gray-400 sm:text-base">
             Real creators, real feedback, and a smooth workflow that keeps content moving.
           </p>
         </motion.div>
 
         <div className="relative overflow-hidden py-3 md:py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent dark:from-black dark:via-black/85 md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent md:w-24" />
 
           <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
             {marqueeGroups.map((groupIndex) => (
@@ -88,7 +97,7 @@ const TrustedCreators = () => {
                     key={`${groupIndex}-${item.name}-${index}`}
                     className="flex w-[250px] shrink-0 flex-col items-center py-4 text-center md:w-[300px]"
                   >
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white bg-[#f3f4f6] p-1 shadow-[0_8px_18px_rgba(17,24,39,0.12)] dark:border-[#0f141c] md:h-24 md:w-24">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#e53935]/40 bg-[#1a1a1a] p-1 shadow-[0_8px_18px_rgba(0,0,0,0.4)] md:h-24 md:w-24">
                       <img
                         src={item.image}
                         alt={item.name}
@@ -97,8 +106,11 @@ const TrustedCreators = () => {
                       />
                     </div>
 
-                    <p className="text-[0.9rem] font-medium leading-[1.55] text-[#303341] dark:text-[#d6dcef] md:text-[0.98rem]">
+                    <p className="mt-3 text-[0.9rem] font-medium leading-[1.55] text-gray-300 md:text-[0.98rem]">
                       "{item.quote}"
+                    </p>
+                    <p className="mt-2 text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#e53935]">
+                      {item.name} · {item.role}
                     </p>
                   </article>
                 ))}

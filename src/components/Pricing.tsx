@@ -1,306 +1,389 @@
-import React, { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import HomeContactForm from "@/components/HomeContactForm";
-import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/context/AuthContext";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
+import { ChevronLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-  CUSTOM_ACCESS_DURATION_DAYS,
-  CUSTOM_MIN_VIDEO_COUNT,
-  CUSTOM_PRICE_PER_VIDEO,
-  customPlan,
-  formatUsd,
-  getCustomAmount,
-  getCustomVideoCount,
-  getSubscriptionAmount,
-  getSubscriptionPlan,
-  subscriptionPlans,
-  type BillingCycle,
-  type SubscriptionPlanId,
-} from "@/lib/subscriptionPlans";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { formatUsd, subscriptionPlans } from "@/lib/subscriptionPlans";
 
-type StandardPlanId = Exclude<SubscriptionPlanId, "custom">;
-
-const planButtonStyles: Record<StandardPlanId, { active: string; inactive: string }> = {
-  bronze: {
-    active:
-      "bg-[linear-gradient(100deg,#17040b_0%,#5f1a2b_52%,#9e3751_100%)] text-[#fefefe] border-[#6c2437] shadow-[0_11px_24px_rgba(99,30,48,0.48)]",
-    inactive:
-      "bg-[linear-gradient(180deg,#110308_0%,#742237_100%)] text-[#f6e8ec] border-[#5a1b2b] hover:brightness-110",
+const plans = [
+  {
+    id: "bronze",
+    name: "Bronze",
+    desc: "Starter package for creators launching consistent content.",
+    monthly: 649,
+    yearly: 549,
+    popular: false,
+    features: [
+      "Up to 12 short form or 4 long form videos edited per month",
+      "Text overlays and transitions",
+      "Royalty-free background music",
+      "Simple color correction-exposure/contrast",
+      "1 round of revision per video",
+      "48-hour turnaround time",
+      "Aspect ratio optimization",
+      "Standard end screen placement",
+      "Storage of final files for 30 days",
+      "Basic noise reduction for audio",
+      "24/7 VIP Support",
+    ],
   },
-  silver: {
-    active:
-      "bg-[linear-gradient(100deg,#02040f_0%,#070b82_54%,#1b1ce6_100%)] text-[#fefefe] border-[#1a1bb5] shadow-[0_11px_24px_rgba(28,36,192,0.5)]",
-    inactive:
-      "bg-[linear-gradient(180deg,#030510_0%,#1014b5_100%)] text-[#eef2ff] border-[#131786] hover:brightness-110",
+  {
+    id: "silver",
+    name: "Silver",
+    desc: "Growth package for brands scaling content output.",
+    monthly: 949,
+    yearly: 749,
+    popular: true,
+    features: [
+      "Up to 18 Short form or 6 long form videos edited per month",
+      "Advanced jump cut editing for high retention",
+      "Customized motion graphics and lower third",
+      "Curated sound design",
+      "Advanced color grading for specific mood",
+      "Multi-camera syncing up to 2 angles",
+      "Dynamic burned-in captions",
+      "Integrated stock footage",
+      "3 rounds of revisions per video",
+      "24-hour turnaround time",
+      "Dedicated project manager via Slack or Discord",
+      "Custom thumbnail design per video",
+      "Green screen/chroma key removal",
+      "24/7 VIP Support",
+      "Storage of project files for 90 days",
+    ],
   },
-  gold: {
-    active:
-      "bg-[linear-gradient(100deg,#03160f_0%,#008447_56%,#07da6f_100%)] text-[#fefefe] border-[#029652] shadow-[0_11px_24px_rgba(4,140,77,0.46)]",
-    inactive:
-      "bg-[linear-gradient(180deg,#03140e_0%,#049a53_100%)] text-[#eafff3] border-[#036d3b] hover:brightness-110",
+  {
+    id: "gold",
+    name: "Gold",
+    desc: "Premium package for high-volume production teams.",
+    monthly: 1649,
+    yearly: 1449,
+    popular: false,
+    features: [
+      "Up to 30 Short form or 10 long form videos edited /Month",
+      "Premium 4K and pro-Res export.",
+      "Complex 2/3D motion graphics and animations",
+      "Full audio mastering and professional mixing",
+      "Professional grade color mixing",
+      "Social media repurposing",
+      "Premium stock footage and music access",
+      "Revision until satisfied",
+      "Dedicated video editor",
+      "1-on-1 monthly strategy call with a Creative director",
+      "A/B testing thumbnails - 2 designs per video",
+      "Custom intro/outro animations unique to the brand",
+      "Direct uploads to socials",
+      "Advanced VFX <object removal, sky replacement>",
+      "White-labelling options",
+      "Perpetual cloud storage of assets",
+      "24/7 Support",
+    ],
   },
-};
+];
 
 const Pricing = () => {
-  const [selectedPlanId, setSelectedPlanId] = useState<SubscriptionPlanId>("silver");
-  const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
-  const [isFeatureListExpanded, setIsFeatureListExpanded] = useState(false);
-  const [customVideoCount, setCustomVideoCount] = useState(CUSTOM_MIN_VIDEO_COUNT);
-  const [isCustomSubmitting, setIsCustomSubmitting] = useState(false);
+  const [yearly, setYearly] = useState(false);
+  const [activeIndex, setActiveIndex] = useState<number>(-1);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({ name: "", email: "", phone: "", company: "", budget: "", message: "" });
+  const [sending, setSending] = useState(false);
 
   const { toast } = useToast();
   const navigate = useNavigate();
-  const { session } = useAuth();
 
-  const selectedPlan = useMemo(() => {
-    return getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1];
-  }, [selectedPlanId]);
-
-  const visibleFeatures = isFeatureListExpanded ? selectedPlan.features : selectedPlan.features.slice(0, 4);
-  const displayedPrice = getSubscriptionAmount(selectedPlan, billingCycle);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const handleSubscribe = () => {
-    if (isSubmitting) return;
-    setIsSubmitting(true);
-    toast({ title: "Redirecting", description: `Please create your account to continue with the ${selectedPlan.name} plan.` });
-    navigate(`/signup?plan=${selectedPlan.id}&billing=${billingCycle}`);
+  const handleSubscribe = (planId: string, price: number, billing: "monthly" | "yearly") => {
+    toast({ title: "Redirecting", description: "Please create your account to continue with your selected plan." });
+    navigate(`/signup?plan=${planId}&billing=${billing}`);
   };
 
-  const handlePlanChange = (planId: SubscriptionPlanId) => {
-    setSelectedPlanId(planId);
-    setIsFeatureListExpanded(false);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    const subject = encodeURIComponent(`Enterprise Inquiry from ${formData.name}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.name}\nEmail: ${formData.email}\nPhone: ${formData.phone}\nCompany: ${formData.company}\nBudget: ${formData.budget || "Not specified"}\n\nMessage:\n${formData.message}`
+    );
+    window.location.href = `mailto:support@shevify.com?subject=${subject}&body=${body}`;
+    setTimeout(() => {
+      setSending(false);
+      setDialogOpen(false);
+      setFormData({ name: "", email: "", phone: "", company: "", budget: "", message: "" });
+    }, 500);
   };
 
-  const customAmount = getCustomAmount(customVideoCount);
-
-  const handleCustomVideoCountChange = (value: string) => {
-    const count = getCustomVideoCount(value, CUSTOM_MIN_VIDEO_COUNT);
-    setCustomVideoCount(count);
-  };
-
-  const handleCustomPay = () => {
-    if (isCustomSubmitting) return;
-    const count = getCustomVideoCount(String(customVideoCount), CUSTOM_MIN_VIDEO_COUNT);
-    setIsCustomSubmitting(true);
-
-    if (session) {
-      toast({ title: "Redirecting", description: `Opening your ${count} video custom checkout.` });
-      navigate(`/subscription?mode=custom&videos=${count}`);
-      return;
-    }
-
-    toast({ title: "Redirecting", description: `Please create your account to pay for ${count} edited video${count > 1 ? "s" : ""}.` });
-    navigate(`/signup?mode=custom&videos=${count}`);
-  };
+  const savings = (monthly: number, yearly: number) => Math.round((1 - yearly / monthly) * 100);
 
   return (
-    <section
-      id="pricing"
-      className="relative overflow-hidden bg-white pt-6 pb-0 md:pt-10 md:pb-0 lg:pt-14 lg:pb-0 font-sans transition-colors"
-    >
-      <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
+    <div className="min-h-screen bg-[#111111] font-sans">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <Link to="/" className="inline-flex items-center gap-2 text-gray-400 hover:text-white text-sm mb-8 transition-colors">
+          <ChevronLeft className="w-4 h-4" /> Back to Home
+        </Link>
 
-        <div className="relative mx-auto w-full max-w-[1120px]">
-          <div className="mb-4 md:mb-5 flex justify-center">
-            <div className="inline-flex overflow-visible border border-black/15 bg-white shadow-[0_8px_20px_rgba(0,0,0,0.2)] transition-colors dark:border-[#2a3449] dark:bg-[#11192a]">
-              <button
-                type="button"
-                onClick={() => setBillingCycle("monthly")}
-                className={`relative flex h-10 md:h-[54px] min-w-[120px] md:min-w-[148px] flex-col items-center justify-center px-4 md:px-6 text-[10px] md:text-[13px] font-extrabold uppercase tracking-[0.04em] transition-all ${
-                  billingCycle === "monthly"
-                    ? "bg-[#18c930] text-white"
-                    : "bg-[#f3f3f3] text-[#2f3440] hover:bg-[#ebebeb] dark:bg-[#1a2334] dark:text-[#d5def2] dark:hover:bg-[#222e45]"
-                }`}
-              >
-                <span className="mb-1 inline-flex h-3 w-3 items-center justify-center rounded-sm bg-white/90 text-[9px] font-black text-[#0f172a]">$</span>
-                Monthly
-                {billingCycle === "monthly" ? (
-                  <span className="absolute bottom-[-12px] left-1/2 h-0 w-0 -translate-x-1/2 border-l-[11px] border-r-[11px] border-t-[12px] border-l-transparent border-r-transparent border-t-[#18c930]" />
-                ) : null}
-              </button>
-              <button
-                type="button"
-                onClick={() => setBillingCycle("yearly")}
-                className={`relative flex h-10 md:h-[54px] min-w-[120px] md:min-w-[148px] flex-col items-center justify-center px-4 md:px-6 text-[10px] md:text-[13px] font-extrabold uppercase tracking-[0.04em] transition-all ${
-                  billingCycle === "yearly"
-                    ? "bg-[#18c930] text-white"
-                    : "bg-[#f3f3f3] text-[#2f3440] hover:bg-[#ebebeb] dark:bg-[#1a2334] dark:text-[#d5def2] dark:hover:bg-[#222e45]"
-                }`}
-              >
-                <span className="mb-1 inline-flex h-3 w-3 items-center justify-center rounded-sm bg-white/90 text-[9px] font-black text-[#0f172a]">$</span>
-                Yearly
-                {billingCycle === "yearly" ? (
-                  <span className="absolute bottom-[-12px] left-1/2 h-0 w-0 -translate-x-1/2 border-l-[11px] border-r-[11px] border-t-[12px] border-l-transparent border-r-transparent border-t-[#18c930]" />
-                ) : null}
-              </button>
-            </div>
-          </div>
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-[44px] font-light text-white mb-4">
+            Simple, Transparent Pricing
+          </h1>
+          <p className="text-[15px] text-gray-300 mb-6">
+            Choose the plan that fits your project needs
+          </p>
 
-          <div className="mb-[-1px] grid grid-cols-1 gap-1 md:gap-2 px-1 sm:grid-cols-3">
-            {subscriptionPlans.map((plan) => {
-              const isActive = plan.id === selectedPlan.id;
-              const styleSet = planButtonStyles[plan.id];
-              return (
-                <button
-                  key={plan.id}
-                  type="button"
-                  onClick={() => handlePlanChange(plan.id)}
-                  className={`moveco-lift-hover h-10 md:h-[56px] rounded-t-[4px] border border-black/45 text-base md:text-[20px] font-extrabold leading-none transition-all ${
-                    isActive ? styleSet.active : styleSet.inactive
-                  }`}
-                >
-                  {plan.name}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="moveco-lift-hover rounded-[6px] border border-black/50 bg-[linear-gradient(90deg,#24262c_0%,#2a2c31_55%,#24262c_100%)] px-4 md:px-7 md:py-9 lg:px-14 lg:py-14 py-5 shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
-            <div className="grid grid-cols-1 gap-6 md:gap-9 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-              <div>
-                <h3 className="text-[32px] font-light leading-[0.98] tracking-[-0.02em] text-white md:text-[46px] lg:text-[58px]">{selectedPlan.name}</h3>
-                <p className="mt-3 text-[14px] font-semibold leading-[1.3] text-[#f5f7fa] md:text-[17px] lg:text-[20px]">{selectedPlan.summary}</p>
-                <p className="mt-4 text-[20px] font-extrabold leading-tight text-[#ff4a44] md:text-[28px] lg:text-[34px]">{selectedPlan.teamLine}</p>
-
-                <ul className="mt-5 space-y-2.5 md:space-y-3.5">
-                  {visibleFeatures.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[13px] leading-[1.45] text-white/95 md:text-[15px] lg:text-[17px]">
-                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#ff4a44]" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {selectedPlan.features.length > 4 ? (
-                  <button
-                    type="button"
-                    onClick={() => setIsFeatureListExpanded((expanded) => !expanded)}
-                    className="mt-5 inline-flex items-center text-[12px] font-bold text-white underline decoration-white/70 underline-offset-4 transition-colors hover:text-[#ff4a44] md:text-[13px]"
-                  >
-                    {isFeatureListExpanded ? "Show less" : "Show more"}
-                  </button>
-                ) : null}
-              </div>
-
-              <div className="header-support-font lg:border-l lg:border-white/14 lg:pl-11">
-                <p className="trusted-display-font mt-2 text-[40px] font-semibold leading-[0.95] tracking-[-0.018em] text-[#ececec] md:text-[64px] lg:text-[74px]">
-                  {formatUsd(displayedPrice)}
-                </p>
-                <p className="mt-3 text-[12px] font-semibold text-white/95 md:text-[15px] lg:text-[18px]">
-                  {billingCycle === "yearly" ? "per year (paid monthly)" : "per month"}
-                </p>
-
-                <button
-                  onClick={handleSubscribe}
-                  disabled={isSubmitting}
-                  className="moveco-lift-hover header-display-font mt-5 md:mt-7 inline-flex h-11 md:h-14 min-w-[180px] md:min-w-[210px] items-center justify-center rounded-[10px] bg-[#ff463d] px-6 md:px-10 text-[1rem] md:text-[1.3rem] font-extrabold text-white shadow-[0_10px_22px_rgba(255,70,61,0.32)] transition-all hover:-translate-y-0.5 hover:bg-[#ed3b31] disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? "Redirecting..." : "Get Started"}
-                </button>
-
-                <p className="mt-4 md:mt-7 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px] lg:text-[13px]">
-                  Additional taxes (VAT) may apply. {billingCycle === "yearly" ? "Yearly plans are billed once per year." : "Monthly plans are billed once per month."}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="moveco-lift-hover mt-5 rounded-[6px] border border-black/50 bg-[linear-gradient(90deg,#1d1026_0%,#2a1834_55%,#1d1026_100%)] px-4 md:mt-6 md:px-7 md:py-9 lg:px-14 lg:py-12 py-5 shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
-            <div className="grid grid-cols-1 gap-6 md:gap-9 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
-              <div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-[32px] font-light leading-[0.98] tracking-[-0.02em] text-white md:text-[46px] lg:text-[58px]">Custom</h3>
-                  <span className="rounded-full border border-[#7E3AF2]/50 bg-[#7E3AF2]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#b69afb] md:text-[12px]">
-                    Pay as you go
-                  </span>
-                </div>
-                <p className="mt-3 text-[14px] font-semibold leading-[1.3] text-[#f5f7fa] md:text-[17px] lg:text-[20px]">
-                  Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription commitment. Orders start at {CUSTOM_MIN_VIDEO_COUNT} short videos.
-                </p>
-                <p className="mt-4 text-[20px] font-extrabold leading-tight text-[#b7ff4a] md:text-[28px] lg:text-[34px]">
-                  {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited
-                </p>
-
-                <ul className="mt-5 space-y-2.5 md:space-y-3.5">
-                  {customPlan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[13px] leading-[1.45] text-white/95 md:text-[15px] lg:text-[17px]">
-                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#7E3AF2]" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="header-support-font lg:border-l lg:border-white/14 lg:pl-11">
-                <p className="trusted-display-font mt-2 text-[40px] font-semibold leading-[0.95] tracking-[-0.018em] text-[#ececec] md:text-[56px] lg:text-[64px]">
-                  {formatUsd(customAmount)}
-                </p>
-                <p className="mt-3 text-[12px] font-semibold text-white/95 md:text-[15px] lg:text-[18px]">
-                  total for {customVideoCount} video{customVideoCount > 1 ? "s" : ""}
-                </p>
-
-                <label htmlFor="customVideoCount" className="mt-5 block text-[12px] font-bold uppercase tracking-[0.08em] text-white/70 md:mt-6 md:text-[13px]">
-                  Number of short videos (min. {CUSTOM_MIN_VIDEO_COUNT})
-                </label>
-                <div className="mt-2 flex max-w-[220px] items-stretch overflow-hidden rounded-[10px] border border-white/20 bg-[#10151c]">
-                  <button
-                    type="button"
-                    onClick={() => setCustomVideoCount(Math.max(CUSTOM_MIN_VIDEO_COUNT, customVideoCount - 1))}
-                    disabled={customVideoCount <= CUSTOM_MIN_VIDEO_COUNT}
-                    aria-label="Decrease videos"
-                    className="flex w-12 items-center justify-center text-[22px] font-bold text-white transition-colors hover:bg-white/10 disabled:opacity-40"
-                  >
-                    −
-                  </button>
-                  <input
-                    id="customVideoCount"
-                    type="number"
-                    min={CUSTOM_MIN_VIDEO_COUNT}
-                    value={customVideoCount}
-                    onChange={(event) => handleCustomVideoCountChange(event.target.value)}
-                    className="w-full min-w-0 border-x border-white/20 bg-transparent py-2.5 text-center text-[18px] font-extrabold text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setCustomVideoCount(customVideoCount + 1)}
-                    aria-label="Increase videos"
-                    className="flex w-12 items-center justify-center text-[22px] font-bold text-white transition-colors hover:bg-white/10"
-                  >
-                    +
-                  </button>
-                </div>
-                <p className="mt-2 text-[11px] font-semibold text-white/55">
-                  Minimum order is {CUSTOM_MIN_VIDEO_COUNT} videos — you can only add more, never fewer.
-                </p>
-
-                <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-white/5 px-4 py-3">
-                  <span className="text-[13px] font-semibold text-white/75 md:text-[14px]">
-                    {customVideoCount} video{customVideoCount > 1 ? "s" : ""} × {formatUsd(CUSTOM_PRICE_PER_VIDEO)}
-                  </span>
-                  <span className="text-[20px] font-extrabold text-[#b7ff4a] md:text-[24px]">{formatUsd(customAmount)}</span>
-                </div>
-
-                <button
-                  onClick={handleCustomPay}
-                  disabled={isCustomSubmitting}
-                  className="moveco-lift-hover header-display-font mt-5 md:mt-7 inline-flex h-11 md:h-14 min-w-[180px] md:min-w-[210px] items-center justify-center rounded-[10px] bg-[#7E3AF2] px-6 md:px-10 text-[1rem] md:text-[1.3rem] font-extrabold text-white shadow-[0_10px_22px_rgba(126,58,242,0.32)] transition-all hover:-translate-y-0.5 hover:bg-[#6D28D9] disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  {isCustomSubmitting ? "Redirecting..." : `Pay ${formatUsd(customAmount)} Now`}
-                </button>
-
-                <p className="mt-4 md:mt-7 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px] lg:text-[13px]">
-                  Additional taxes (VAT) may apply. One payment unlocks your dashboard for {CUSTOM_ACCESS_DURATION_DAYS} days of editing.
-                </p>
-              </div>
-            </div>
+          <div className="inline-flex items-center gap-3 bg-[#27272a] rounded-xl px-4 py-2">
+            <button
+              onClick={() => setYearly(false)}
+              className={`text-sm font-bold px-4 py-1.5 rounded-lg transition-all duration-200 ${
+                !yearly
+                  ? "bg-[#f0514e] text-white shadow-md shadow-[#f0514e]/30"
+                  : "text-gray-300 hover:text-white"
+              }`}
+            >
+              Monthly
+            </button>
+            <button
+              onClick={() => setYearly(true)}
+              className={`text-sm font-bold px-4 py-1.5 rounded-lg transition-all duration-200 ${
+                yearly
+                  ? "bg-[#f0514e] text-white shadow-md shadow-[#f0514e]/30"
+                  : "text-gray-300 hover:text-white"
+              }`}
+            >
+              Yearly
+            </button>
+            <span className="bg-[#f0514e]/20 text-[#f0514e] text-[10px] font-bold px-2 py-0.5 rounded-md leading-none">
+              Save up to {Math.max(...plans.map((p) => savings(p.monthly, p.yearly)))}%
+            </span>
           </div>
         </div>
+
+        <div className="mb-8 bg-[#1a1a1a] border border-[#f0514e]/20 rounded-xl p-5 md:p-6 text-center max-w-2xl mx-auto">
+          <p className="text-white text-sm md:text-base font-light leading-relaxed">
+            <span className="text-[#f0514e] font-semibold text-lg md:text-xl">$5</span> per short video{" "}
+            <span className="font-medium">on our pay-as-you-go Custom package</span>.
+            <span className="text-gray-400 block sm:inline sm:ml-1"> No subscription commitment.</span>
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+          {plans.map((plan, i) => {
+            const price = yearly ? plan.yearly : plan.monthly;
+            const save = savings(plan.monthly, plan.yearly);
+
+            return (
+              <motion.div
+                key={plan.name}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.1 }}
+                className={`bg-[#27272a] shadow-2xl rounded-2xl flex flex-col border ${
+                  activeIndex === i
+                    ? "shadow-xl scale-[1.02] border-[#f0514e]/40"
+                    : "cursor-pointer hover:border-[#444] border-[#333]"
+                }`}
+                onClick={() => setActiveIndex(activeIndex === i ? -1 : i)}
+              >
+                <div className="p-6 flex flex-col h-full">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-lg font-bold text-white">{plan.name}</h3>
+                      {plan.popular && (
+                        <span className="bg-[#f0514e] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg leading-none">
+                          Most Popular
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-[44px] text-[#f97316] font-light leading-none">${price}</span>
+                      <span className="text-base text-gray-300">/mo</span>
+                    </div>
+                    {yearly && (
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[12px] text-gray-400 line-through">${plan.monthly}/mo</span>
+                        <span className="bg-[#f0514e] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none">Save {save}%</span>
+                      </div>
+                    )}
+                    <p className="text-[12px] text-gray-400 mt-0.5">
+                      {yearly ? "billed annually" : "billed monthly"}
+                    </p>
+                  </div>
+
+                  <p className="text-[12px] text-gray-400 mb-3 leading-relaxed">{plan.desc}</p>
+
+                  <ul className="space-y-2 mb-5 flex-1">
+                    {plan.features.slice(0, activeIndex === i ? plan.features.length : 4).map((feature, j) => (
+                      <li key={j} className="flex items-center gap-2">
+                        <div className="w-1 h-1 rounded-full bg-[#f0514e] shrink-0" />
+                        <span className="text-[13px] text-gray-200">{feature}</span>
+                      </li>
+                    ))}
+                    {plan.features.length > 4 && (
+                      <li className="pt-1">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveIndex(activeIndex === i ? -1 : i);
+                          }}
+                          className="text-[12px] font-semibold text-[#f0514e] hover:text-white transition-colors"
+                        >
+                          {activeIndex === i ? "Show less" : `+${plan.features.length - 4} more features`}
+                        </button>
+                      </li>
+                    )}
+                  </ul>
+
+                  <motion.button
+                    whileHover={{ y: -2 }}
+                    whileTap={{ y: 0 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSubscribe(plan.id, price, yearly ? "yearly" : "monthly");
+                    }}
+                    className={`w-full bg-[#00d084] text-white text-[11px] font-medium lowercase tracking-wider px-6 py-2.5 rounded-full hover:opacity-90 transition-all duration-200 ${
+                      activeIndex === i ? "opacity-100" : "opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    subscribe now
+                  </motion.button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mt-10 bg-gradient-to-r from-[#27272a] to-[#1e1e22] rounded-none border border-transparent hover:border-[#f0514e]/20 transition-all duration-300 p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6"
+        >
+          <div className="flex-1">
+            <div className="flex items-center gap-3 mb-2">
+              <h3 className="text-2xl font-bold text-white">Custom</h3>
+              <span className="bg-[#f0514e] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg leading-none">
+                Pay as you go
+              </span>
+            </div>
+            <p className="text-[15px] text-gray-300 mb-4">
+              Need a tailored solution for your business? Get a custom plan with dedicated support, personalized onboarding, and enterprise-grade features.
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 mb-4">
+              {[
+                "Custom Video Volume & Pricing",
+                "Dedicated Account Manager",
+                "Priority 24/7 Support",
+                "Custom Integrations & API Access",
+                "Team Collaboration Tools",
+                "Custom Brand Identity Kit",
+                "Performance Analytics Dashboard",
+                "SLA Guarantees",
+              ].map((feature, j) => (
+                <li key={j} className="flex items-center gap-2">
+                  <div className="w-1 h-1 rounded-full bg-[#f0514e] shrink-0" />
+                  <span className="text-[13px] text-gray-200">{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <motion.button
+            whileHover={{ y: -2 }}
+            whileTap={{ y: 0 }}
+            onClick={() => setDialogOpen(true)}
+            className="shrink-0 bg-[#f0514e] text-white text-[13px] font-medium px-8 py-3.5 rounded-full hover:opacity-90 transition-all duration-200 shadow-lg shadow-[#f0514e]/30"
+          >
+            Contact Sales
+          </motion.button>
+        </motion.div>
       </div>
-      <div className="mt-4 md:mt-6 lg:mt-8">
-        <HomeContactForm />
-      </div>
-    </section>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="bg-[#1e1e22] border border-[#333] text-white max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white text-xl">Contact Sales</DialogTitle>
+            <DialogDescription className="text-gray-400 text-sm">
+              Fill in your details and we'll get back to you within 24 hours.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+            <Input
+              placeholder="Full Name"
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              required
+              className="bg-[#27272a] border-[#444] text-white placeholder:text-gray-500 text-sm"
+            />
+            <Input
+              type="email"
+              placeholder="Email Address"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
+              className="bg-[#27272a] border-[#444] text-white placeholder:text-gray-500 text-sm"
+            />
+            <Input
+              type="tel"
+              placeholder="Phone Number"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              className="bg-[#27272a] border-[#444] text-white placeholder:text-gray-500 text-sm"
+            />
+            <Input
+              placeholder="Company Name"
+              value={formData.company}
+              onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+              className="bg-[#27272a] border-[#444] text-white placeholder:text-gray-500 text-sm"
+            />
+            <Select
+              value={formData.budget}
+              onValueChange={(value) => setFormData({ ...formData, budget: value })}
+            >
+              <SelectTrigger className="bg-[#27272a] border-[#444] text-white text-sm">
+                <SelectValue placeholder="Select your budget" />
+              </SelectTrigger>
+              <SelectContent className="bg-[#27272a] border-[#444] text-white">
+                <SelectItem value="1k-10k">1k-10k</SelectItem>
+                <SelectItem value="10k-100k">10k-100k</SelectItem>
+                <SelectItem value="100k+">100k+</SelectItem>
+              </SelectContent>
+            </Select>
+            <Textarea
+              placeholder="Tell us about your project..."
+              value={formData.message}
+              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+              required
+              rows={4}
+              className="bg-[#27272a] border-[#444] text-white placeholder:text-gray-500 text-sm resize-none"
+            />
+            <Button
+              type="submit"
+              disabled={sending}
+              className="w-full bg-[#f0514e] hover:bg-[#d94441] text-white text-sm font-medium py-2.5 rounded-full cursor-pointer"
+            >
+              {sending ? "Opening Email..." : "Send Inquiry"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 };
 

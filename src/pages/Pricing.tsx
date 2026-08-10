@@ -1,24 +1,15 @@
 import Navbar from "@/components/Navbar";
 import Pricing from "@/components/Pricing";
-import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
-import { Reveal } from "@/components/motion/Reveal";
 
 const PricingPage = () => {
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] transition-colors">
+    <div className="min-h-screen bg-[#111111] transition-colors">
       <Navbar />
-      <main className="relative w-full overflow-x-clip pb-2 pt-36 md:pt-40 lg:pt-44">
-        <Reveal className="relative z-10">
-          <Pricing />
-        </Reveal>
+      <main className="relative w-full overflow-x-clip">
+        <Pricing />
       </main>
-      <Reveal delay={0.06}>
-        <CtaBanner />
-      </Reveal>
-      <Reveal delay={0.02}>
-        <Footer />
-      </Reveal>
+      <Footer />
     </div>
   );
 };

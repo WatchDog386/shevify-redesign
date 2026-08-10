@@ -1,8 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   CheckCircle2,
   Users,
-  MoreVertical,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -34,23 +33,14 @@ const previewVideos: PreviewVideo[] = [
   { id: "preview-12", title: "Shevify", videoId: "6OSGcU-LTGk" },
 ];
 
-const previewChips = [
-  {
-    id: "chip-videos",
-    text: "12 Videos",
-    className: "rounded-full bg-[#111827] px-3 py-1 text-white",
-  },
-  {
-    id: "chip-mix",
-    text: "Ad + Talking Head Mix",
-    className: "rounded-full bg-[#6d28d9] px-3 py-1 text-white",
-  },
-  {
-    id: "chip-editing",
-    text: "Conversion-Focused Editing",
-    className:
-      "rounded-full border border-[#111827]/30 bg-white px-3 py-1 text-[#111827]",
-  },
+const mosaicItems = [
+  { video: previewVideos[0], label: "Corporate Videos", placement: "md:col-start-1 md:row-start-1 md:row-span-2", tall: true },
+  { video: previewVideos[1], label: "Film Re-Editing", placement: "md:col-start-2 md:row-start-1", tall: false },
+  { video: previewVideos[2], label: "Holiday Vacation Video", placement: "md:col-start-3 md:row-start-1", tall: false },
+  { video: previewVideos[3], label: "Interview Videos", placement: "md:col-start-3 md:row-start-2 md:row-span-2", tall: true },
+  { video: previewVideos[4], label: "Product Video", placement: "md:col-start-2 md:row-start-2", tall: false },
+  { video: previewVideos[5], label: "Real Estate Video Tour", placement: "md:col-start-1 md:row-start-3", tall: false },
+  { video: previewVideos[6], label: "Production Content", placement: "md:col-start-2 md:row-start-3", tall: false },
 ];
 
 const metrics = [
@@ -170,116 +160,72 @@ const metricCardVariants = {
 };
 
 const VideoShowcasePreview = () => {
-  const [showAllMobileVideos, setShowAllMobileVideos] = useState(false);
   const [failedVideos, setFailedVideos] = useState<Set<string>>(new Set());
-
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 768
-  );
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const isDesktop = windowWidth >= 768;
-
-  const mobileVisibleVideos = showAllMobileVideos
-    ? previewVideos
-    : previewVideos.slice(0, 4);
-
-  const visibleVideos = isDesktop ? previewVideos : mobileVisibleVideos;
 
   return (
     <div className="flex flex-col">
       {/* TOP SECTION */}
       <section
-        className="relative overflow-hidden bg-white py-2 md:py-4 lg:py-8 font-sans transition-colors"
+        className="relative overflow-hidden bg-[#0b0b0b] py-10 md:py-14 font-sans transition-colors"
         id="portfolio-preview"
       >
-        <div className="relative z-20 mx-auto w-full max-w-[1460px] px-4 sm:px-6">
+        <div className="relative z-20 mx-auto w-full max-w-[1100px] px-4 sm:px-6">
           {/* HEADER */}
-          <motion.div
+          <motion.h2
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
-            className="mb-6 md:mb-8 lg:mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+            className="mb-8 md:mb-10 text-center text-2xl md:text-[28px] font-bold uppercase tracking-[2px] text-white"
           >
-            <div className="max-w-[760px]">
-              <h2 className="text-xl md:text-2xl font-bold tracking-tight text-[#11131a] flex items-center gap-2">
-                Shorts
-              </h2>
+            Video Categories We Support
+          </motion.h2>
 
-              <p className="mt-2 text-sm text-[#4b5563]">
-                Explore a curated slice of real campaigns.
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-wider">
-                {previewChips.map((chip, index) => (
-                  <motion.span
-                    key={chip.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.34,
-                      delay: 0.2 + index * 0.06,
-                    }}
-                    className={chip.className}
-                  >
-                    {chip.text}
-                  </motion.span>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* VIDEO GRID */}
+          {/* MOSAIC GRID */}
           <motion.div
             variants={containerVariants}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid grid-cols-12 gap-x-2 gap-y-6 sm:gap-x-4 sm:gap-y-8"
+            className="grid grid-cols-2 gap-3 md:grid-cols-[1.2fr_1.2fr_2fr] md:grid-rows-[auto_auto_auto] md:gap-5"
           >
-            {visibleVideos.map((video, index) => (
+            {mosaicItems.map((item, index) => (
               <motion.div
-                key={video.id}
+                key={item.video.id}
                 variants={cardVariants}
                 custom={index}
-                whileHover={{ y: -8, scale: 1.025 }}
+                whileHover={{ y: -8, scale: 1.02 }}
                 transition={{
                   type: "spring",
                   stiffness: 260,
                   damping: 22,
                 }}
-                className="col-span-6 sm:col-span-4 md:col-span-3 lg:col-span-2 group flex flex-col gap-2 will-change-transform"
+                className={`group flex flex-col will-change-transform ${item.placement}`}
               >
-                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-gray-100 dark:bg-gray-800 transition-transform duration-300 group-hover:scale-[1.015]">
-                  {!failedVideos.has(video.videoId) ? (
+                <div
+                  className={`relative w-full overflow-hidden rounded-[12px] bg-[#111217] ${
+                    item.tall ? "h-[480px]" : "h-[220px]"
+                  } max-md:h-[200px]`}
+                >
+                  {!failedVideos.has(item.video.videoId) ? (
                     <iframe
-                      src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&loop=1&playlist=${video.videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
-                      title={video.title}
+                      src={`https://www.youtube.com/embed/${item.video.videoId}?autoplay=1&mute=1&loop=1&playlist=${item.video.videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
+                      title={item.label}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; autoplay"
                       allowFullScreen
                       onLoad={() => {
-                        // remove from failed set if it previously errored and now loaded
                         setFailedVideos((prev) => {
-                          if (!prev.has(video.videoId)) return prev;
+                          if (!prev.has(item.video.videoId)) return prev;
                           const next = new Set(prev);
-                          next.delete(video.videoId);
+                          next.delete(item.video.videoId);
                           return next;
                         });
                       }}
                       onError={() => {
                         setFailedVideos((prev) => {
-                          if (prev.has(video.videoId)) return prev;
+                          if (prev.has(item.video.videoId)) return prev;
                           const next = new Set(prev);
-                          next.add(video.videoId);
+                          next.add(item.video.videoId);
                           return next;
                         });
                       }}
@@ -293,73 +239,53 @@ const VideoShowcasePreview = () => {
                       </div>
                   )}
 
-                  <div className="absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/10" />
-
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="pointer-events-none absolute inset-0 bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
                 </div>
 
-                <div className="flex items-start justify-between px-1">
-                  <h3 className="text-[15px] font-medium leading-tight text-[#11131a] line-clamp-2">
-                    {video.title}
-                  </h3>
-
-                  <button className="text-[#11131a] opacity-0 group-hover:opacity-100 transition-opacity p-1 -mr-1 -mt-1 hover:bg-black/10 rounded-full">
-                    <MoreVertical size={18} strokeWidth={2} />
-                  </button>
-                </div>
+                <span className="mt-2 text-[10px] font-bold uppercase tracking-[0.5px] text-white md:mt-2.5 md:text-[13px] md:tracking-[1px]">
+                  {item.label}
+                </span>
               </motion.div>
             ))}
           </motion.div>
-
-          {/* MOBILE BUTTON */}
-          <div className="mt-6 flex justify-center md:hidden">
-            <button
-              type="button"
-              onClick={() => setShowAllMobileVideos((current) => !current)}
-              className="inline-flex items-center justify-center rounded-full border border-green-600/20 bg-[#16a34a] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#15803d]"
-            >
-              {showAllMobileVideos ? "View Less" : "View All"}
-            </button>
-          </div>
         </div>
       </section>
 
       {/* BOTTOM SECTION - METRICS & SOCIALS */}
-      <section className="relative w-full overflow-hidden bg-white font-sans py-6 transition-colors md:py-12 lg:py-16">
-        <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-blue-400/10 blur-[100px] pointer-events-none dark:bg-blue-600/10" />
-        <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-400/10 blur-[100px] pointer-events-none dark:bg-purple-600/10" />
-
+      <section className="relative w-full overflow-hidden bg-[#050505] font-sans py-6 transition-colors md:py-12 lg:py-16">
         <div className="relative z-10 mx-auto max-w-[1440px] px-3 sm:px-6">
           <motion.div
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true }}
-            className="grid grid-cols-4 sm:grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-3 md:gap-4 w-full mb-6 md:mb-10"
+            className="grid grid-cols-4 gap-2 bg-[#070707] p-3 sm:gap-[20px] sm:p-8 md:p-10 lg:gap-[20px]"
           >
             {metrics.map((metric, i) => (
               <motion.div
                 key={i}
                 variants={metricCardVariants}
                 custom={i}
-                whileHover={{ y: -10, scale: 1.03, rotate: 0.5 }}
-                className={`group relative flex flex-col justify-between items-center text-center min-h-[60px] sm:min-h-[120px] md:min-h-[150px] overflow-hidden rounded-[12px] md:rounded-[20px] p-1 sm:p-3 md:p-6 border border-white/80 shadow-[0_10px_22px_rgba(15,23,42,0.14)] transition-all duration-300 hover:shadow-[0_16px_30px_rgba(15,23,42,0.18)] ${metric.cardBg}`}
-                style={{ boxShadow: undefined }}
+                whileHover={{ y: -6 }}
+                className="relative flex flex-col items-center justify-center px-1 py-4 text-center sm:py-10 lg:py-12"
               >
-                <div className="relative z-10">
-                  <div className={`mb-1 sm:mb-2 md:mb-4 inline-flex rounded-[8px] md:rounded-[12px] p-0.5 shadow-md transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${metric.iconBg} ${metric.iconColor}`}>
-                    <div className="flex h-3 w-3 items-center justify-center sm:h-4 sm:w-4 md:h-5 md:w-5">
-                      {metric.icon}
-                    </div>
-                  </div>
-                  <div>
-                    <h3 className={`text-[10px] sm:text-lg md:text-3xl font-black tracking-tighter ${metric.valueColor}`}>
-                      {metric.value}
-                    </h3>
-                    <p className={`mt-0.5 text-[7px] sm:text-[10px] md:text-xs font-bold uppercase tracking-[0.22em] line-clamp-2 ${metric.labelColor}`}>
-                      {metric.label}
-                    </p>
-                  </div>
-                </div>
+                <span className="pointer-events-none absolute left-0 top-0 h-[10px] w-[10px] border-l-[1.5px] border-t-[1.5px] border-white/25 sm:h-[14px] sm:w-[14px]" />
+                <span className="pointer-events-none absolute bottom-0 right-0 h-[10px] w-[10px] border-b-[1.5px] border-r-[1.5px] border-white/25 sm:h-[14px] sm:w-[14px]" />
+
+                <h3
+                  className="text-[1.15rem] font-black leading-none tracking-[-0.5px] text-transparent sm:text-[2.6rem] sm:tracking-[-1px] lg:text-[4.2rem]"
+                  style={{
+                    background: "linear-gradient(180deg,#FF9E00 0%,#FF9E00 52%,#070707 52%,#070707 100%)",
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    WebkitTextStroke: "1.5px rgba(255,255,255,0.75)",
+                  }}
+                >
+                  {metric.value}
+                </h3>
+                <p className="mt-1 text-[0.42rem] font-extrabold uppercase leading-[1.3] tracking-[0.3px] text-white sm:mt-5 sm:text-[0.85rem] sm:tracking-[0.5px] lg:text-[0.85rem]">
+                  {metric.label}
+                </p>
               </motion.div>
             ))}
           </motion.div>
@@ -375,10 +301,10 @@ const VideoShowcasePreview = () => {
             <div className="flex flex-col gap-4">
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
                 <div>
-                  <h3 className="text-lg md:text-2xl font-bold text-gray-900">
+                  <h3 className="text-lg md:text-2xl font-bold text-white">
                     About Shevify Goods
                   </h3>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-gray-400 mt-1">
                     Premium US caps & shirts — made for creators.
                   </p>
                 </div>
@@ -398,8 +324,8 @@ const Carousel = ({ items }: { items: typeof shevifyGoods }) => {
 
   return (
     <div className="relative overflow-hidden py-3 md:py-4">
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent md:w-24" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent md:w-24" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#050505] via-[#050505]/85 to-transparent md:w-24" />
+      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#050505] via-[#050505]/85 to-transparent md:w-24" />
 
       <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
         {marqueeGroups.map((groupIndex) => (

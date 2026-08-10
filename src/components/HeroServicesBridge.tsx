@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { Plus } from "lucide-react";
 
 const trustLogos = [
   {
@@ -25,7 +26,7 @@ const trustLogos = [
 
 const HeroServicesBridge = () => {
   return (
-  <section className="relative overflow-hidden bg-white py-2 font-sans md:py-3">
+  <section className="relative overflow-hidden bg-white py-10 font-sans md:py-14">
     <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
     <div className="relative z-10 mx-auto max-w-[1600px] px-8">
@@ -36,9 +37,18 @@ const HeroServicesBridge = () => {
         transition={{ duration: 0.4 }}
       >
         {/* Compact Hero Text */}
-        <h2 className="text-center text-[16px] font-medium tracking-tight text-[#222] md:text-[20px]">
-          Trusted by global brands
-        </h2>
+        <div className="flex justify-center">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="section-badge-pill"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>Trusted by global brands</span>
+          </motion.div>
+        </div>
 
         {/* Mobile Marquee */}
         <div className="mt-3 w-full overflow-hidden md:hidden">

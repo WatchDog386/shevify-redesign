@@ -7,7 +7,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const FAQPage = () => {
   return (
-    <div className="shevify-sans min-h-screen bg-white text-[#1f2d3d] transition-colors anydesk-dark-background dark:bg-[#05070c] dark:text-[#dbe4f2]">
+    <div className="shevify-sans min-h-screen hero-dark-bg text-[#dbe4f2] transition-colors">
       <Navbar />
       <main className="relative pb-2 pt-0">
         <div className="relative z-10">

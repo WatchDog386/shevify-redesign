@@ -81,7 +81,7 @@ const Navbar = () => {
   return (
     <header className={`w-full font-sans bg-white shadow-sm`}>
       {/* --- TOP UTILITY BAR --- */}
-      <div className="hidden text-white py-3 text-[13px] sm:block bg-[#001747]">
+      <div className="hero-dark-bg hidden text-white py-5 text-[13px] sm:block">
         <div className="max-w-6xl mx-auto px-2.5 flex justify-between items-center">
           <div className="flex items-center gap-4">
             <a
@@ -176,7 +176,7 @@ const Navbar = () => {
           <div className="hidden xl:flex items-center gap-3">
             <NavLink
               to="/schedule-demo"
-              className="px-6 py-3 bg-[#1fc341] text-white text-[12px] md:text-[13px] uppercase font-bold shadow-lg hover:bg-[#1aa83a] transition-all"
+              className="rounded-full border-2 border-[#e53935] bg-transparent px-6 py-2.5 text-[12px] font-bold uppercase tracking-[0.5px] text-[#e53935] transition hover:bg-[#e53935]/10"
             >
               Get Started
             </NavLink>

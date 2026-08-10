@@ -1,223 +1,216 @@
-import { motion } from "framer-motion";
-import { CheckCircle2, Download, MessageSquareText, UploadCloud, ChevronRight, ChevronLeft } from "lucide-react";
-import { useState, useEffect } from "react";
+import type { ReactNode } from "react";
 
-const caseStudies = [
+type Step = {
+  id: string;
+  number: number;
+  dot: boolean;
+  icon: ReactNode;
+  lines: string[];
+};
+
+const steps: Step[] = [
   {
-    id: "upload-footage",
-    step: "01",
-    icon: UploadCloud,
-    description:
-      "Securely upload your raw video file through our Dropbox platform.",
-    brandName: "Upload Your Footage",
+    id: "upload",
+    number: 1,
+    dot: false,
+    icon: <path d="M4 18h16M12 14V4M8 8l4-4 4 4" />,
+    lines: ["You give the brief &", "upload the file via FTP"],
   },
   {
-    id: "edit-video",
-    step: "02",
-    icon: CheckCircle2,
-    description:
-      "Our professional editors work their magic: cuts, effects, color grading, and sound design.",
-    brandName: "We Edit Your Video",
+    id: "edit",
+    number: 2,
+    dot: true,
+    icon: (
+      <>
+        <rect x="2" y="4" width="20" height="12" rx="1" ry="1" />
+        <polygon points="10,7 15,10 10,13" />
+        <circle cx="7" cy="18" r="1.5" />
+        <circle cx="7" cy="22" r="1.5" />
+        <line x1="8.5" y1="18.5" x2="13" y2="21" />
+        <line x1="8.5" y1="21.5" x2="13" y2="19" />
+      </>
+    ),
+    lines: ["We edit the video", "according to the", "brief"],
   },
   {
-    id: "review-revision",
-    step: "03",
-    icon: MessageSquareText,
-    description:
-      "Preview your edited video and request revisions until it is perfect.",
-    brandName: "Review & Revision",
+    id: "review",
+    number: 3,
+    dot: true,
+    icon: (
+      <>
+        <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+        <polyline points="15 2 15 8 21 8" />
+        <line x1="8" y1="13" x2="12" y2="13" />
+        <line x1="8" y1="17" x2="10" y2="17" />
+        <circle cx="15" cy="14" r="3" />
+        <line x1="17.1" y1="16.1" x2="20" y2="19" />
+      </>
+    ),
+    lines: ["You review the", "final output for", "approval"],
   },
   {
-    id: "download-publish",
-    step: "04",
-    icon: Download,
-    description:
-      "Download your final video in any format and resolution. Ready to publish anywhere.",
-    brandName: "Download & Publish",
+    id: "download",
+    number: 4,
+    dot: true,
+    icon: <path d="M4 18h16M12 4v10M8 10l4 4 4-4" />,
+    lines: ["Edited file ready", "to download", "via FTP"],
   },
 ];
 
-const stepCardStyles = [
-  {
-    container: "bg-[#16a34a] border-[#15803d]",
-    icon: "bg-white/20 text-white",
-    title: "text-white",
-    body: "text-white/90",
-  },
-  {
-    container: "bg-[#a855f7] border-[#9333ea]",
-    icon: "bg-white/20 text-white",
-    title: "text-white",
-    body: "text-white/90",
-  },
-  {
-    container: "bg-[#f97316] border-[#ea580c]",
-    icon: "bg-white/20 text-white",
-    title: "text-white",
-    body: "text-white/90",
-  },
-  {
-    container: "bg-[#ef4444] border-[#dc2626]",
-    icon: "bg-white/20 text-white",
-    title: "text-white",
-    body: "text-white/90",
-  },
-] as const;
+const stepPositions = [
+  { top: 60, left: 0 },
+  { top: 130, left: 240 },
+  { top: 60, left: 480 },
+  { top: 130, left: 720 },
+];
+
+const StepBlock = ({ step, numberClass }: { step: Step; numberClass: string }) => {
+  return (
+    <>
+      <div className="flex h-4 items-center" style={step.dot ? undefined : { marginLeft: 8 }}>
+        {step.dot && <span className="mr-2 h-4 w-4 shrink-0 rounded-full bg-[#E52421]" />}
+        <span className="text-[13px] font-bold uppercase tracking-[1px]">Step</span>
+      </div>
+      <div className="flex items-start">
+        <span className={`${numberClass} font-black leading-[0.75] tracking-[-4px]`}>
+          {step.number}
+        </span>
+        <div className="flex max-w-[130px] flex-col pt-[15px]">
+          <div className="mb-2 h-8 w-8">
+            <svg
+              className="h-full w-full"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#E52421"
+              strokeWidth={1.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {step.icon}
+            </svg>
+          </div>
+          <div className="text-[11px] font-bold uppercase leading-[1.4]">
+            {step.lines.map((line, i) => (
+              <span key={i} className="block">
+                {line}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
 
 const HowItWorks = () => {
-  const [activePage, setActivePage] = useState(0);
-  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 768);
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
-
-  const isMobile = windowWidth < 768;
-
-  const handlePrev = () => {
-    setActivePage((prev) => (prev - 1 + caseStudies.length) % caseStudies.length);
-  };
-
-  const handleNext = () => {
-    setActivePage((prev) => (prev + 1) % caseStudies.length);
-  };
-
-  const isDesktop = windowWidth >= 1280;
-
-  const getVisibleItems = () => {
-    if (isDesktop) {
-      return caseStudies;
-    } else if (isMobile) {
-      return [caseStudies[activePage]];
-    } else {
-      return [caseStudies[activePage], caseStudies[(activePage + 1) % caseStudies.length]];
-    }
-  };
-
-  const visibleItems = getVisibleItems();
-
   return (
     <section
       id="how-it-works"
-      className="trusted-display-font relative overflow-hidden bg-white py-10 md:py-14 lg:py-16 transition-colors dark:bg-black"
+      className="relative overflow-hidden bg-[#050505] px-6 py-16 font-sans text-white md:py-24"
     >
-      {/* Hero-style dark overlay for dark mode */}
-      <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
-        <div className="hidden dark:block absolute inset-0 bg-black/45" />
+      {/* Giant background 'V' */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-10 top-5 z-0 hidden select-none text-[1100px] font-black leading-[0.7] tracking-[-30px] lg:block"
+        style={{
+          background: "linear-gradient(180deg,#dddddd 0%,#333333 45%,#050505 80%)",
+          WebkitBackgroundClip: "text",
+          backgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
+        V
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1320px] px-3 md:px-6">
-        <motion.h2
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="mb-3 flex justify-center md:mb-4 lg:mb-5"
+      <div className="relative z-10 mx-auto max-w-[1300px]">
+        {/* Header */}
+        <div className="mb-[50px] xl:ml-[310px]">
+          <div className="mb-5 hidden items-center xl:flex xl:-ml-[50px]">
+            <div className="h-1.5 w-1.5 rounded-full bg-[#999]" />
+            <div className="mx-2.5 w-[100px] border-t-2 border-dashed border-[#777]" />
+            <div className="h-[18px] w-[18px] rounded-full border-[3px] border-white bg-[#050505]" />
+            <div className="mx-2.5 w-[180px] border-t-2 border-dashed border-[#777]" />
+            <div className="h-1.5 w-1.5 rounded-full bg-[#999]" />
+          </div>
+          <h1 className="text-4xl font-black uppercase leading-none tracking-tight xl:text-[52px] xl:tracking-[-1px]">
+            How does this work?
+          </h1>
+        </div>
+
+        {/* Desktop timeline */}
+        <div
+          className="relative hidden h-[350px] w-[950px] xl:block"
+          style={{ marginLeft: 320 }}
         >
-          <span className="inline-flex items-center justify-center rounded-full border border-white/15 bg-white/10 px-6 py-3 text-lg font-extrabold leading-[1.03] tracking-tight text-[#11131a] backdrop-blur-md shadow-[0_8px_24px_rgba(2,6,23,0.12)] transition-colors duration-200 dark:bg-black/50 dark:text-white md:text-xl lg:text-2xl">
-            <span>See How&nbsp;</span>
-            <span className="text-[#6d28d9]">It Works</span>
-          </span>
-        </motion.h2>
-      </div>
+          {/* Continuous dashed connection line */}
+          <svg
+            className="pointer-events-none absolute left-0 top-0 z-0 h-full w-full"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M 150 100 L 248 138 L 488 68 L 728 138"
+              stroke="#666"
+              strokeWidth="2"
+              strokeDasharray="6,4"
+              fill="none"
+            />
+          </svg>
 
-      <div className="relative z-10 w-full px-3 md:px-6 xl:px-10">
-        <div className="mx-auto max-w-[1380px]">
-          {/* Mobile/Tablet Navigation Controls */}
-          {!isDesktop && isMobile && (
-            <div className="mb-6 flex items-center justify-between">
-              <button
-                onClick={handlePrev}
-                disabled={activePage === 0}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-                  activePage === 0
-                    ? "cursor-not-allowed bg-gray-200 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
-                    : "bg-[#6d28d9] text-white hover:bg-[#5b21b6]"
-                }`}
-                aria-label="Previous step"
+          {steps.map((step, index) => {
+            const pos = stepPositions[index];
+            return (
+              <div
+                key={step.id}
+                className="absolute z-[1] flex w-[230px] flex-col"
+                style={{ top: pos.top, left: pos.left }}
               >
-                <ChevronLeft size={20} />
-              </button>
-              <span className="text-sm font-semibold text-[#11131a] dark:text-white">
-                Step {activePage + 1} of {caseStudies.length}
-              </span>
-              <button
-                onClick={handleNext}
-                disabled={activePage === caseStudies.length - 1}
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
-                  activePage === caseStudies.length - 1
-                    ? "cursor-not-allowed bg-gray-200 text-gray-400 dark:bg-gray-700 dark:text-gray-500"
-                    : "bg-[#6d28d9] text-white hover:bg-[#5b21b6]"
-                }`}
-                aria-label="Next step"
-              >
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          )}
+                <StepBlock step={step} numberClass="text-[130px]" />
+              </div>
+            );
+          })}
+        </div>
 
-          <div className="relative grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-8 xl:grid-cols-4 xl:gap-x-8">
-            {/* Animated Arrow (Mobile Only) */}
-            {!isDesktop && isMobile && activePage < caseStudies.length - 1 && (
-              <motion.div
-                key={`arrow-${activePage}`}
-                initial={{ opacity: 0, y: 0 }}
-                animate={{ opacity: 1, y: 8 }}
-                exit={{ opacity: 0, y: 0 }}
-                transition={{ duration: 0.4, ease: "easeOut" }}
-                className="pointer-events-none absolute left-1/2 top-full z-10 flex -translate-x-1/2 flex-col items-center gap-1"
-              >
-                <motion.div
-                  animate={{ y: [0, 6, 0], opacity: [0.6, 1, 0.6] }}
-                  transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="text-[#6d28d9] drop-shadow-[0_0_8px_rgba(109,40,217,0.6)]"
-                >
-                  <ChevronRight size={24} className="rotate-90" />
-                </motion.div>
-              </motion.div>
-            )}
+        {/* Mobile / tablet timeline - zigzag */}
+        <div className="relative mx-auto w-full max-w-[560px] px-4 sm:px-0 xl:hidden">
+          {/* Zigzag dashed connection line */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 h-full w-full"
+            viewBox="0 0 100 800"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M 30 40 L 70 240 L 30 440 L 70 640"
+              stroke="#666"
+              strokeWidth="2"
+              strokeDasharray="6,4"
+              fill="none"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
 
-            {visibleItems.map((item, index) => {
-              const Icon = item.icon;
-              const itemIndex = isDesktop ? caseStudies.indexOf(item) : (isMobile ? activePage : (activePage + index) % caseStudies.length);
-              const cardStyle = stepCardStyles[itemIndex % stepCardStyles.length];
-
+          <div className="relative z-[1]">
+            {steps.map((step, index) => {
+              const isLeft = index % 2 === 0;
               return (
-                <motion.article
-                  key={`${item.id}-${activePage}`}
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.08, duration: 0.4, ease: "easeOut" }}
-                  className={`mx-auto w-full text-center transition-transform duration-300 ${
-                    isDesktop
-                      ? "hover:-translate-y-1"
-                      : `rounded-2xl border p-4 shadow-[0_12px_26px_rgba(15,23,42,0.16)] hover:-translate-y-1 md:rounded-[26px] md:p-6 ${cardStyle.container}`
-                  }`}
-                >
-                  <div className={`mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl md:h-12 md:w-12 ${
-                    isDesktop 
-                      ? "bg-[#6d28d9]/20 text-[#6d28d9]"
-                      : cardStyle.icon
-                  }`}>
-                    <Icon className="h-6 w-6 md:h-8 md:w-8" strokeWidth={1.9} aria-hidden="true" />
-                  </div>
-                  <h3 className={`text-base font-bold leading-none tracking-tight md:text-lg lg:text-xl ${
-                    isDesktop
-                      ? "text-[#11131a] dark:text-white"
-                      : cardStyle.title
-                  }`}>
-                    {item.brandName}
-                  </h3>
-                  <p className={`mx-auto mt-2 max-w-[94%] text-xs font-normal leading-[1.56] sm:text-sm md:text-sm lg:text-base ${
-                    isDesktop
-                      ? "text-[#6a7280] dark:text-[#d1d5db]"
-                      : cardStyle.body
-                  }`}>
-                    {item.description}
-                  </p>
-                </motion.article>
+                <div key={step.id} className="relative h-[200px] w-full">
+                  {isLeft ? (
+                    <>
+                      <span className="absolute left-[30%] top-7 h-4 w-4 rounded-full bg-[#E52421]" />
+                      <div className="absolute left-[35%] top-0 w-[55%]">
+                        <StepBlock step={step} numberClass="text-[72px] sm:text-[96px]" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <span className="absolute right-[30%] top-7 h-4 w-4 rounded-full bg-[#E52421]" />
+                      <div className="absolute right-[35%] top-0 w-[55%] text-right">
+                        <StepBlock step={step} numberClass="text-[72px] sm:text-[96px]" />
+                      </div>
+                    </>
+                  )}
+                </div>
               );
             })}
           </div>

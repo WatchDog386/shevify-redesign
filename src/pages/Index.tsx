@@ -5,7 +5,7 @@ import HeroServicesBridge from "@/components/HeroServicesBridge";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
-import Pricing from "@/components/Pricing";
+import HomePricing from "@/components/HomePricing";
 import TrustedCreators from "@/components/TrustedCreators";
 import FAQ from "@/components/FAQ";
 import CtaBanner from "@/components/CtaBanner";
@@ -14,7 +14,7 @@ import { Reveal } from "@/components/motion/Reveal";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white text-[#161616]">
       <Navbar />
       <main>
         {/* Hero - Page load animation */}
@@ -45,9 +45,9 @@ const Index = () => {
           <HeroServicesBridge />
         </Reveal>
 
-        {/* Pricing - Visible on all screen sizes */}
+        {/* Pricing - Custom card + link to full pricing page */}
         <Reveal delay={0.08}>
-          <Pricing />
+          <HomePricing />
         </Reveal>
 
       </main>

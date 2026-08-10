@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Plus } from "lucide-react";
 
 type FAQProps = {
   sectionClassName?: string;
@@ -34,108 +35,103 @@ const faqs = [
 
 const FAQ = ({ sectionClassName }: FAQProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-white py-8 font-sans transition-colors dark:bg-black md:py-12";
+  const backgroundClassName = sectionClassName ?? "relative overflow-hidden hero-dark-bg py-16 font-sans text-white md:py-24";
 
   return (
     <section id="faq" className={backgroundClassName}>
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
-        <div className="hidden dark:block absolute inset-0 bg-black/45" />
+        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
+        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
       </div>
 
-      <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-4 pb-12 md:flex-row md:gap-8 md:px-6 md:py-6 md:pb-16 lg:gap-16 lg:px-8 lg:py-10">
-         
-         {/* Left Column - ABOUT US */}
-         <div className="w-full md:w-5/12 pt-3 md:pt-6 lg:pt-10">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#3b3663] dark:text-[#9eabcc]">
-              ABOUT US
+      <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-8 px-4 md:flex-row md:gap-8 md:px-6 lg:gap-16 lg:px-8">
+        {/* Left Column - ABOUT US */}
+        <div className="w-full md:w-5/12">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#ff8a80]">
+            <Plus className="h-3.5 w-3.5" />
+            <span>About Us</span>
+          </div>
+          <h2 className="mt-5 text-3xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-4xl">
+            Video Editing <span className="text-[#e53935]">Studio</span>
+          </h2>
+
+          <div className="mt-6 space-y-4 md:space-y-5 max-w-[420px]">
+            <p className="text-sm font-medium leading-[1.6] text-gray-300">
+              Shevify is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
             </p>
-            <h2 className="trusted-display-font mb-4 md:mb-6 text-lg md:text-xl lg:text-2xl font-extrabold leading-[1.03] tracking-tight text-[#101015] dark:text-[#eff3ff]">
-              Video Editing <span className="text-[#6d28d9]">Studio</span>
-            </h2>
-            
-            <div className="space-y-4 md:space-y-6 max-w-[420px]">
-               <p className="text-xs md:text-sm font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5]">
-                 Shevify is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
-               </p>
-               <p className="text-xs md:text-sm font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5]">
-                 We make the production process simple: you film and share your assets, and we take care of the rest.
-               </p>
-               <p className="text-sm md:text-base font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5] lg:pr-10">
-                 Serving clients from US, UK, Canada and Australia. We provide High Volume seamless, video editing that makes your content stand out in today's crowded digital landscape.
-               </p>
-            </div>
-         </div>
+            <p className="text-sm font-medium leading-[1.6] text-gray-300">
+              We make the production process simple: you film and share your assets, and we take care of the rest.
+            </p>
+            <p className="text-sm font-medium leading-[1.6] text-gray-300 md:text-base lg:pr-10">
+              Serving clients from US, UK, Canada and Australia. We provide High Volume seamless, video editing that makes your content stand out in today's crowded digital landscape.
+            </p>
+          </div>
+        </div>
 
-         {/* Right Column - FAQs */}
-         <div className="w-full md:w-7/12 pt-3 md:pt-6">
-            <h2 className="trusted-display-font mb-6 md:mb-8 pl-0 text-lg md:text-xl lg:text-2xl font-extrabold leading-[1.03] tracking-tight text-[#101015] dark:text-[#eff3ff] md:pl-6">
-              Frequently Asked <span className="text-[#6d28d9]">Questions</span>
-            </h2>
+        {/* Right Column - FAQs */}
+        <div className="w-full md:w-7/12">
+          <h2 className="mb-8 text-3xl font-extrabold leading-[1.05] tracking-tight text-white md:text-4xl md:pl-6">
+            Frequently Asked <span className="text-[#e53935]">Questions</span>
+          </h2>
 
-            <div className="flex flex-col w-full pl-0 md:pl-6">
-              {faqs.map((faq, i) => {
-                const isActive = openIndex === i;
-                const colors = ["#ff7f11", "#18b4de", "#6d28d9"];
-                const highlightColor = colors[i % colors.length];
-                
-                return (
-                  <div key={i} className="border-b border-[#303341]/20 pb-2 md:pb-3 pt-3 md:pt-4 dark:border-[#3a4661]">
-                    <button
-                      onClick={() => setOpenIndex(isActive ? null : i)}
-                      className={`w-full flex items-center justify-between text-left transition-colors ${
-                        isActive 
-                          ? "font-bold text-xs md:text-sm lg:text-base mb-1 md:mb-2" 
-                            : "font-bold text-xs md:text-sm lg:text-base hover:text-[#303341]/80 dark:hover:text-[#d9e4fb]"
-                      }`}
-                    >
-                      <span className={`pr-2 md:pr-4 ${isActive ? "text-[#111111] dark:text-[#f3f6ff]" : "text-[#303341] dark:text-[#b5bfd5]"}` } style={{fontSize: isActive ? '0.90rem' : '0.85rem'}}>
-                        {i === 0 && (
-                          <>How does <span style={{ color: highlightColor }}>video submission</span> and editing work?</>
-                        )}
-                        {i === 1 && (
-                          <>How does the <span style={{ color: highlightColor }}>subscription</span> work?</>
-                        )}
-                        {i === 2 && (
-                          <>Do you provide <span style={{ color: highlightColor }}>stock music</span> and motion graphics?</>
-                        )}
-                        {i === 3 && (
-                          <>Is there a limit to the <span style={{ color: highlightColor }}>amount of raw footage</span>?</>
-                        )}
-                        {i === 4 && (
-                          <>Can you edit for <span style={{ color: highlightColor }}>different platforms</span> simultaneously?</>
-                        )}
-                        {i === 5 && (
-                          <>How does the <span style={{ color: highlightColor }}>unlimited editing</span> actually work?</>
-                        )}
-                      </span>
-                      <span className={`text-lg shrink-0 font-light flex items-center justify-center -translate-y-0.5 ${
-                        isActive ? "text-[#111111] dark:text-[#f3f6ff]" : "text-[#303341] dark:text-[#b5bfd5]"
-                      }`}>
-                        {isActive ? "-" : "+"}
-                      </span>
-                    </button>
-                    
-                    <AnimatePresence>
-                      {isActive && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.25, ease: "easeOut" }}
-                          className="overflow-hidden"
-                        >
-                            <p className="pb-3 pt-1 pr-6 text-sm font-medium leading-[1.58] text-[#303341] dark:text-[#b5bfd5] md:text-base">
-                            {faq.a}
-                          </p>
-                        </motion.div>
+          <div className="flex flex-col w-full md:pl-6">
+            {faqs.map((faq, i) => {
+              const isActive = openIndex === i;
+              const highlightColor = "#e53935";
+
+              return (
+                <div key={i} className="border-b border-white/10 pb-3 pt-4">
+                  <button
+                    onClick={() => setOpenIndex(isActive ? null : i)}
+                    className="w-full flex items-center justify-between text-left transition-colors"
+                  >
+                    <span className={`pr-4 text-[0.9rem] ${isActive ? "font-bold text-white" : "font-semibold text-gray-300"}`}>
+                      {i === 0 && (
+                        <>How does <span style={{ color: highlightColor }}>video submission</span> and editing work?</>
                       )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-         </div>
+                      {i === 1 && (
+                        <>How does the <span style={{ color: highlightColor }}>subscription</span> work?</>
+                      )}
+                      {i === 2 && (
+                        <>Do you provide <span style={{ color: highlightColor }}>stock music</span> and motion graphics?</>
+                      )}
+                      {i === 3 && (
+                        <>Is there a limit to the <span style={{ color: highlightColor }}>amount of raw footage</span>?</>
+                      )}
+                      {i === 4 && (
+                        <>Can you edit for <span style={{ color: highlightColor }}>different platforms</span> simultaneously?</>
+                      )}
+                      {i === 5 && (
+                        <>How does the <span style={{ color: highlightColor }}>unlimited editing</span> actually work?</>
+                      )}
+                    </span>
+                    <span className={`text-lg shrink-0 font-light flex items-center justify-center -translate-y-0.5 ${
+                      isActive ? "text-[#e53935]" : "text-[#e53935]/60"
+                    }`}>
+                      {isActive ? "-" : "+"}
+                    </span>
+                  </button>
 
+                  <AnimatePresence>
+                    {isActive && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25, ease: "easeOut" }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-3 pt-1 pr-6 text-sm font-medium leading-[1.6] text-gray-400 md:text-base">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

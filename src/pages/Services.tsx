@@ -1,5 +1,4 @@
 import Navbar from "@/components/Navbar";
-import Services from "@/components/Services";
 import ScheduleDemoSection from "@/components/ScheduleDemoSection";
 import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
@@ -11,9 +10,6 @@ const ServicesPage = () => {
       <Navbar />
       <main className="px-4 pb-2 pt-32 sm:px-6 lg:px-8">
         <Reveal>
-          <Services />
-        </Reveal>
-        <Reveal delay={0.04}>
           <ScheduleDemoSection />
         </Reveal>
       </main>

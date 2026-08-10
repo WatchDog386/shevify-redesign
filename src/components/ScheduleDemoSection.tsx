@@ -4,25 +4,25 @@ import { motion } from "framer-motion";
 const demoSteps = [
 	{
 		id: "tour-platform",
+		image: "/monitor.png",
 		titleStart: "Tour ",
 		titleHighlight: "the platform",
-		titleHighlightClass: "text-[#111111]",
 		description:
 			"We walk you through the platform and map the best services for your goals.",
 	},
 	{
 		id: "get-answers",
+		image: "/laptop2.png",
 		titleStart: "Get ",
 		titleHighlight: "answers",
-		titleHighlightClass: "text-[#111111]",
 		description:
 			"Get clear answers on workflow, timelines, and how to maximize results.",
 	},
 	{
 		id: "choose-plan",
+		image: "/video.png",
 		titleStart: "Choose ",
 		titleHighlight: "the right plan",
-		titleHighlightClass: "text-[#111111]",
 		description:
 			"Pick a plan that fits your brand goals and budget without guesswork.",
 	},
@@ -30,9 +30,8 @@ const demoSteps = [
 
 const ScheduleDemoSection = () => {
 	return (
-		<section className="relative overflow-hidden bg-[#001747] pb-8 font-sans md:pb-12">
-			<div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(31,195,65,0.16)_0%,transparent_45%)]" />
-			<div className="relative z-10 mx-auto mt-12 max-w-[1180px] rounded-3xl bg-white px-4 py-12 md:px-6">
+		<section className="relative overflow-hidden bg-[#080808] py-16 font-sans text-white md:py-24">
+			<div className="mx-auto max-w-[1180px] px-4 md:px-6">
 				<motion.div
 					initial={{ opacity: 0, y: 22 }}
 					whileInView={{ opacity: 1, y: 0 }}
@@ -40,28 +39,39 @@ const ScheduleDemoSection = () => {
 					transition={{ duration: 0.45, ease: "easeOut" }}
 					className="w-full"
 				>
-					<h3 className="trusted-display-font text-center text-[2.1rem] font-extrabold leading-[1.03] tracking-tight text-[#111111] md:text-[3.35rem] md:whitespace-nowrap">
-						Schedule <span className="text-[#111111]">a demo</span>
+					<h3 className="trusted-display-font text-center text-[2.1rem] font-extrabold leading-[1.03] tracking-tight text-white md:whitespace-nowrap md:text-[3.35rem]">
+						Schedule <span className="text-white">a demo</span>
 					</h3>
 
-					   <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-7 xl:grid-cols-3 xl:gap-8">
+					{/* Cards */}
+					<div className="mt-14 flex flex-wrap items-start justify-center gap-10 md:gap-7 xl:gap-10">
 						{demoSteps.map((step) => (
-							<article key={step.id} className="h-full rounded-2xl border border-black/10 bg-white p-5 md:p-6">
-								<h4 className="trusted-display-font text-[1.8rem] font-bold leading-none tracking-tight text-[#111111] md:text-[2.05rem]">
+							<div key={step.id} className="flex flex-col items-center">
+								<div className="relative h-[280px] w-[320px]">
+									<img
+										src={step.image}
+										alt=""
+										className="absolute left-0 top-1/2 z-10 h-[155px] w-[155px] -translate-y-1/2 rounded-[12px] object-cover shadow-[4px_0_15px_rgba(0,0,0,0.4)]"
+									/>
+									<div className="absolute right-0 top-0 flex h-full w-[240px] flex-col justify-center rounded-2xl bg-[#242424] pl-[85px]">
+										<p className="flex items-center text-[11px] font-bold uppercase leading-[1.7] tracking-[0.5px] text-white">
+											<span className="mr-3 inline-block h-[5px] w-[5px] shrink-0 bg-[#eb4537]" />
+											{step.description}
+										</p>
+									</div>
+								</div>
+								<h4 className="trusted-display-font mt-6 w-[240px] text-center text-lg font-bold uppercase tracking-[0.5px] text-white">
 									{step.titleStart}
-									<span className={step.titleHighlightClass}>{step.titleHighlight}</span>
+									<span>{step.titleHighlight}</span>
 								</h4>
-								<p className="mt-3 max-w-[34ch] text-[1rem] font-medium leading-[1.5] text-[#111111] md:text-[1.02rem]">
-									{step.description}
-								</p>
-							</article>
+							</div>
 						))}
 					</div>
 
-					   <div className="mt-6 flex justify-center">
+					<div className="mt-14 flex justify-center">
 						<Link
 							to="/schedule-demo"
-							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#1fc341] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(31,195,65,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1aa83a] hover:shadow-[0_15px_25px_rgba(31,195,65,0.4)]"
+							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#eb4537] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)]"
 						>
 							Schedule A Demo
 						</Link>

@@ -1,4 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Raleway:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Anton&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -7,25 +10,25 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 210 40% 14%;
+    --foreground: 0 0% 8.6%;
 
     --card: 0 0% 100%;
-    --card-foreground: 210 40% 14%;
+    --card-foreground: 0 0% 8.6%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 210 40% 14%;
+    --popover-foreground: 0 0% 8.6%;
 
     --primary: 221 100% 14%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96%;
-    --secondary-foreground: 210 40% 14%;
+    --secondary-foreground: 0 0% 8.6%;
 
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 45%;
 
     --accent: 210 40% 95%;
-    --accent-foreground: 210 40% 14%;
+    --accent-foreground: 0 0% 8.6%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
@@ -89,13 +92,19 @@
 @layer base {
   * {
     @apply border-border;
-    font-weight: 400 !important;
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-white text-[#161616] font-sans antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   html {
     scroll-behavior: smooth;
+  }
+
+  ::selection {
+    background-color: #e0daff;
+    color: #161616;
   }
 
   h1,
@@ -104,37 +113,53 @@
   h4,
   h5,
   h6 {
-    font-family: "Raleway", "Roboto", system-ui, sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
   }
 }
 
 @layer components {
   .shevify-sans {
-    font-family: "Roboto", system-ui, sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
   }
 
   .header-display-font {
-    font-family: "Raleway", "Roboto", sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
     letter-spacing: -0.01em;
   }
 
   .header-support-font {
-    font-family: "Roboto", sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
     letter-spacing: -0.01em;
   }
 
   .trusted-display-font {
-    font-family: "Raleway", "Roboto", sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
   .hero-primary-font {
-    font-family: "Raleway", "Roboto", sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
     letter-spacing: -0.02em;
   }
 
+  .hero-anton-font {
+    font-family: "Anton", system-ui, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .hero-dark-bg {
+    background-color: #0a0a0a;
+    background-image: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+  }
+
+  .hero-outlined-text {
+    color: transparent;
+    -webkit-text-stroke: 1.5px #ffffff;
+  }
+
   .hero-secondary-font {
-    font-family: "Roboto", sans-serif;
+    font-family: "Open Sans", system-ui, sans-serif;
     letter-spacing: -0.01em;
   }
 
@@ -461,6 +486,11 @@
     @apply inline-flex items-center rounded border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-primary;
   }
 
+  .section-badge-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-[#161616]/10 bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#161616];
+    box-shadow: 0 1px 2px rgba(22, 22, 22, 0.04);
+  }
+
   .text-shevify-navy {
     color: #001747;
   }
@@ -669,10 +699,6 @@
 
   .moveco-lift-hover {
     @apply transition-transform duration-300 ease-out;
-  }
-
-  .moveco-lift-hover:hover {
-    transform: translateY(-6px);
   }
 
   .moveco-link-underline {
