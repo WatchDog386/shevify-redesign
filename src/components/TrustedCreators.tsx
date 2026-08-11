@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Plus } from "lucide-react";
 
 const testimonials = [
   {
@@ -52,11 +51,11 @@ const TrustedCreators = () => {
   return (
     <section
       id="trusted-creators"
-      className="relative overflow-hidden hero-dark-bg py-16 font-sans text-white md:py-24"
+      className="relative overflow-hidden bg-white py-16 font-sans text-[#161616] md:py-24"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
-        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
+        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
+        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
@@ -72,22 +71,26 @@ const TrustedCreators = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#ff8a80]"
+            className="inline-flex items-center gap-2 mb-2 md:mb-3"
           >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Trusted by Creators</span>
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
+            <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
+              Trusted by Creators
+            </span>
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
           </motion.div>
-          <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Creators who move with <span className="text-[#e53935]">Shevify</span>
+          <h2 className="text-3xl md:text-4xl leading-[1.15] mb-2 tracking-tight text-[#161616]">
+            <span className="font-light">Creators who move with </span>
+            <span className="font-bold text-[#f0514e]">Shevify</span>
           </h2>
-          <p className="mx-auto mt-3 max-w-[680px] text-sm font-medium text-gray-400 sm:text-base">
+          <p className="mx-auto mt-3 max-w-[680px] text-sm font-medium text-gray-600 sm:text-base">
             Real creators, real feedback, and a smooth workflow that keeps content moving.
           </p>
         </motion.div>
 
         <div className="relative overflow-hidden py-3 md:py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent md:w-24" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent md:w-24" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent md:w-24" />
 
           <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
             {marqueeGroups.map((groupIndex) => (
@@ -97,7 +100,7 @@ const TrustedCreators = () => {
                     key={`${groupIndex}-${item.name}-${index}`}
                     className="flex w-[250px] shrink-0 flex-col items-center py-4 text-center md:w-[300px]"
                   >
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#e53935]/40 bg-[#1a1a1a] p-1 shadow-[0_8px_18px_rgba(0,0,0,0.4)] md:h-24 md:w-24">
+                    <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#f0514e]/40 bg-[#1a1a1a] p-1 shadow-[0_8px_18px_rgba(0,0,0,0.4)] md:h-24 md:w-24">
                       <img
                         src={item.image}
                         alt={item.name}
@@ -106,10 +109,10 @@ const TrustedCreators = () => {
                       />
                     </div>
 
-                    <p className="mt-3 text-[0.9rem] font-medium leading-[1.55] text-gray-300 md:text-[0.98rem]">
+                    <p className="mt-3 text-[0.9rem] font-medium leading-[1.55] text-gray-600 md:text-[0.98rem]">
                       "{item.quote}"
                     </p>
-                    <p className="mt-2 text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#e53935]">
+                    <p className="mt-2 text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#f0514e]">
                       {item.name} · {item.role}
                     </p>
                   </article>

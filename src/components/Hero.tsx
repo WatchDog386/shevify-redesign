@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ClipboardList, Mail, MessageCircle, Phone } from "lucide-react";
+
 
 const heroSide3DImage = "/hero.png";
 
@@ -11,7 +11,7 @@ const Hero = () => {
   return (
     <section
       id="home-hero"
-      className="hero-dark-bg relative overflow-hidden py-8 text-white sm:py-12 md:py-16 lg:py-20"
+      className="hero-dark-bg relative overflow-hidden py-8 text-white sm:py-12 md:py-16 lg:py-28 xl:py-32"
     >
       <div className="relative z-10 mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-6 px-4 sm:gap-8 md:grid-cols-12 md:gap-8 md:px-8 lg:gap-12 xl:px-10">
         {/* Text Column */}
@@ -64,49 +64,10 @@ const Hero = () => {
             partner to video content creators and production houses worldwide.
           </motion.p>
 
-          {/* Contact Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.5, ease: "easeOut" }}
-            className="hidden grid max-w-[420px] grid-cols-2 border border-[#333333] bg-gradient-to-b from-[#1e1e1e] to-black sm:inline-flex sm:max-w-none sm:flex-wrap"
-          >
-            <a
-              href="/contact"
-              className="flex cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-[0.65rem] font-bold text-white transition hover:bg-white/5 sm:gap-2 sm:px-5 sm:text-[0.7rem]"
-              style={{ borderRight: "1px solid #333333", borderBottom: "1px solid #333333" }}
-            >
-              <Phone className="h-4 w-4 text-[#999999] sm:h-5 sm:w-5" />
-              CONTACT
-            </a>
-            <a
-              href="tel:8665614250"
-              className="flex cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-[0.65rem] font-bold text-white transition hover:bg-white/5 sm:gap-2 sm:px-5 sm:text-[0.7rem]"
-              style={{ borderBottom: "1px solid #333333" }}
-            >
-              <Phone className="h-4 w-4 text-[#999999] sm:h-5 sm:w-5" />
-              866-561-4250
-            </a>
-            <a
-              href="/contact"
-              className="flex cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-[0.65rem] font-bold text-white transition hover:bg-white/5 sm:gap-2 sm:px-5 sm:text-[0.7rem]"
-              style={{ borderRight: "1px solid #333333" }}
-            >
-              <MessageCircle className="h-4 w-4 text-[#999999] sm:h-5 sm:w-5" />
-              CHAT
-            </a>
-            <a
-              href="mailto:support@shevify.com"
-              className="flex cursor-pointer flex-col items-center justify-center gap-1.5 px-3 py-3 text-[0.65rem] font-bold text-white transition hover:bg-white/5 sm:gap-2 sm:px-5 sm:text-[0.7rem]"
-            >
-              <Mail className="h-4 w-4 text-[#999999] sm:h-5 sm:w-5" />
-              EMAIL
-            </a>
-          </motion.div>
         </div>
 
         {/* Media Column */}
-        <div className="relative flex items-center justify-center py-4 sm:py-6 md:col-span-5 lg:-ml-10 xl:-ml-16">
+        <div className="relative flex items-center justify-center py-4 sm:py-6 md:col-span-5 lg:ml-0 xl:ml-0">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -116,7 +77,7 @@ const Hero = () => {
             <img
               src={heroSide3DImage}
               alt="Hero Visual"
-              className="pointer-events-none block w-full select-none object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] lg:w-[760px] lg:max-w-none lg:translate-y-24 xl:w-[840px] xl:translate-y-28"
+              className="pointer-events-none block w-full select-none object-contain drop-shadow-[0_20px_30px_rgba(0,0,0,0.7)] lg:w-[560px] lg:max-w-none lg:translate-y-20 xl:w-[620px] xl:translate-y-28"
               style={{
                 filter: "contrast(1.06) saturate(1.02)",
                 imageRendering: "-webkit-optimize-contrast",

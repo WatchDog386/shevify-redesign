@@ -1,4 +1,3 @@
-import { Play } from "lucide-react";
 import { motion, cubicBezier } from "framer-motion";
 
 type ShowcaseVideo = {
@@ -74,8 +73,8 @@ const VideoShowcaseSection = () => {
         muted
         loop
         playsInline
-        preload="metadata"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+        preload="auto"
+        className="h-full w-full scale-[1.18] object-cover transition-transform duration-500 group-hover:scale-[1.22]"
       />
 
       <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,9,14,0.06)_0%,rgba(5,7,14,0.16)_38%,rgba(4,6,12,0.83)_100%)]" />
@@ -95,18 +94,6 @@ const VideoShowcaseSection = () => {
 
       <div className="pointer-events-none absolute right-3 top-3 flex h-7 min-w-[38px] items-center justify-center rounded-[3px] border border-white/28 bg-black/38 px-2 text-[10px] font-extrabold tracking-[0.1em] text-white/95">
         {String(cardOrder + 1).padStart(2, "0")}
-      </div>
-
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <motion.span
-          animate={{ scale: [1, 1.05, 1] }}
-          transition={{ duration: 2.4, ease: "easeInOut", repeat: Infinity }}
-          className={`inline-flex items-center justify-center rounded-full bg-[#ff4a44]/95 shadow-[0_12px_28px_rgba(255,74,68,0.5)] ${
-            featured ? "h-[76px] w-[76px]" : "h-[56px] w-[56px]"
-          }`}
-        >
-          <Play size={featured ? 31 : 24} fill="white" color="white" className="translate-x-[2px]" />
-        </motion.span>
       </div>
 
       <div

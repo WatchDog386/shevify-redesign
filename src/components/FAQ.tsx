@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus } from "lucide-react";
 
 type FAQProps = {
   sectionClassName?: string;
@@ -35,34 +34,38 @@ const faqs = [
 
 const FAQ = ({ sectionClassName }: FAQProps) => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const backgroundClassName = sectionClassName ?? "relative overflow-hidden hero-dark-bg py-16 font-sans text-white md:py-24";
+  const backgroundClassName = sectionClassName ?? "relative overflow-hidden bg-white py-16 font-sans text-[#161616] md:py-24";
 
   return (
     <section id="faq" className={backgroundClassName}>
       <div className="pointer-events-none absolute inset-0 z-[1]" aria-hidden="true">
-        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
-        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#e53935]/10 blur-3xl" />
+        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
+        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
       </div>
 
       <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col gap-8 px-4 md:flex-row md:gap-8 md:px-6 lg:gap-16 lg:px-8">
         {/* Left Column - ABOUT US */}
         <div className="w-full md:w-5/12">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#e53935]/40 bg-[#e53935]/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#ff8a80]">
-            <Plus className="h-3.5 w-3.5" />
-            <span>About Us</span>
+          <div className="inline-flex items-center gap-2 mb-2 md:mb-3">
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
+            <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
+              About Us
+            </span>
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
           </div>
-          <h2 className="mt-5 text-3xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-4xl">
-            Video Editing <span className="text-[#e53935]">Studio</span>
+          <h2 className="mt-5 text-3xl md:text-4xl leading-[1.15] tracking-tight text-[#161616]">
+            <span className="font-light">Video Editing </span>
+            <span className="font-bold text-[#f0514e]">Studio</span>
           </h2>
 
           <div className="mt-6 space-y-4 md:space-y-5 max-w-[420px]">
-            <p className="text-sm font-medium leading-[1.6] text-gray-300">
+            <p className="text-sm font-medium leading-[1.6] text-gray-600">
               Shevify is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
             </p>
-            <p className="text-sm font-medium leading-[1.6] text-gray-300">
+            <p className="text-sm font-medium leading-[1.6] text-gray-600">
               We make the production process simple: you film and share your assets, and we take care of the rest.
             </p>
-            <p className="text-sm font-medium leading-[1.6] text-gray-300 md:text-base lg:pr-10">
+            <p className="text-sm font-medium leading-[1.6] text-gray-600 md:text-base lg:pr-10">
               Serving clients from US, UK, Canada and Australia. We provide High Volume seamless, video editing that makes your content stand out in today's crowded digital landscape.
             </p>
           </div>
@@ -70,22 +73,23 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
 
         {/* Right Column - FAQs */}
         <div className="w-full md:w-7/12">
-          <h2 className="mb-8 text-3xl font-extrabold leading-[1.05] tracking-tight text-white md:text-4xl md:pl-6">
-            Frequently Asked <span className="text-[#e53935]">Questions</span>
+          <h2 className="mb-8 text-3xl md:text-4xl leading-[1.15] tracking-tight text-[#161616] md:pl-6">
+            <span className="font-light">Frequently Asked </span>
+            <span className="font-bold text-[#f0514e]">Questions</span>
           </h2>
 
           <div className="flex flex-col w-full md:pl-6">
             {faqs.map((faq, i) => {
               const isActive = openIndex === i;
-              const highlightColor = "#e53935";
+              const highlightColor = "#f0514e";
 
               return (
-                <div key={i} className="border-b border-white/10 pb-3 pt-4">
+                <div key={i} className="border-b border-gray-200 pb-3 pt-4">
                   <button
                     onClick={() => setOpenIndex(isActive ? null : i)}
                     className="w-full flex items-center justify-between text-left transition-colors"
                   >
-                    <span className={`pr-4 text-[0.9rem] ${isActive ? "font-bold text-white" : "font-semibold text-gray-300"}`}>
+                    <span className={`pr-4 text-[0.9rem] ${isActive ? "font-bold text-[#161616]" : "font-semibold text-gray-500"}`}>
                       {i === 0 && (
                         <>How does <span style={{ color: highlightColor }}>video submission</span> and editing work?</>
                       )}
@@ -106,7 +110,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
                       )}
                     </span>
                     <span className={`text-lg shrink-0 font-light flex items-center justify-center -translate-y-0.5 ${
-                      isActive ? "text-[#e53935]" : "text-[#e53935]/60"
+                      isActive ? "text-[#f0514e]" : "text-[#f0514e]/60"
                     }`}>
                       {isActive ? "-" : "+"}
                     </span>
@@ -121,7 +125,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
                         transition={{ duration: 0.25, ease: "easeOut" }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-3 pt-1 pr-6 text-sm font-medium leading-[1.6] text-gray-400 md:text-base">
+                        <p className="pb-3 pt-1 pr-6 text-sm font-medium leading-[1.6] text-gray-500 md:text-base">
                           {faq.a}
                         </p>
                       </motion.div>

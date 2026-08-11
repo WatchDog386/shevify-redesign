@@ -10,6 +10,7 @@ import {
   formatUsd,
   getCustomAmount,
   getCustomVideoCount,
+  subscriptionPlans,
 } from "@/lib/subscriptionPlans";
 
 const HomePricing = () => {
@@ -25,6 +26,11 @@ const HomePricing = () => {
   const handleCustomVideoCountChange = (value: string) => {
     const count = getCustomVideoCount(value, CUSTOM_MIN_VIDEO_COUNT);
     setCustomVideoCount(count);
+  };
+
+  const handlePlanSubscribe = (planId: string) => {
+    toast({ title: "Redirecting", description: "Please create your account to continue with your selected plan." });
+    navigate(`/signup?plan=${planId}&billing=monthly`);
   };
 
   const handleCustomPay = () => {
@@ -137,6 +143,47 @@ const HomePricing = () => {
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
+            {subscriptionPlans.map((plan) => (
+              <div
+                key={plan.id}
+                className="moveco-lift-hover hero-dark-bg relative flex flex-col rounded-[6px] border border-[#333333] p-5 md:p-6"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="trusted-display-font text-[24px] font-bold text-white md:text-[28px]">
+                    {plan.name}
+                  </h4>
+                  {plan.id === "silver" && (
+                    <span className="rounded-full bg-[#e53935] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-white">
+                      Most Popular
+                    </span>
+                  )}
+                </div>
+                <p className="mt-1 text-[12px] font-medium text-white/70 md:text-[13px]">
+                  {plan.summary}
+                </p>
+                <p className="mt-4 text-[34px] font-extrabold leading-none text-white md:text-[40px]">
+                  {formatUsd(plan.monthlyPrice)}
+                  <span className="text-[13px] font-semibold text-white/60"> /mo</span>
+                </p>
+                <ul className="mt-4 mb-5 flex-1 space-y-2">
+                  {plan.features.slice(0, 5).map((feature) => (
+                    <li key={feature} className="flex items-start gap-2.5 text-[12px] leading-[1.45] text-white/90 md:text-[13px]">
+                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e53935]" />
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  onClick={() => handlePlanSubscribe(plan.id)}
+                  className="moveco-lift-hover inline-flex h-11 items-center justify-center rounded-full bg-[#e53935] px-6 text-[0.8rem] md:text-[0.9rem] font-bold uppercase tracking-[0.5px] text-white shadow-lg shadow-[#e53935]/30 transition hover:bg-[#c62828]"
+                >
+                  Subscribe Now
+                </button>
+              </div>
+            ))}
           </div>
 
           <div className="mt-8 flex justify-center pb-2">

@@ -23,10 +23,10 @@ const Footer = () => {
     <footer className="relative overflow-hidden bg-[#050505] font-sans text-white">
       <div className="mx-auto w-full max-w-[1300px] px-5 py-10 sm:px-6 lg:px-8">
 
-        {/* Top Section: Brand & Links */}
-        <div className="flex flex-col lg:flex-row lg:items-stretch">
-          {/* Brand */}
-          <div className="flex flex-[0_0_35%] flex-col pb-8 pr-0 lg:py-5 lg:pb-20 lg:pr-10">
+        {/* Top Section: Grid */}
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.5fr] lg:gap-10 lg:py-5">
+          {/* Column 1: Brand */}
+          <div className="flex flex-col">
             <Link to="/" className="mb-6 inline-flex flex-col">
               <span className="hero-primary-font flex items-center text-[26px] font-extrabold leading-none tracking-[-0.5px]">
                 SHEVI<span className="text-[#E52421]">&gt;</span>FY
@@ -41,54 +41,43 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Links */}
-          <div className="hidden flex-[0_0_65%] grid-cols-1 bg-[#111114] p-8 sm:grid-cols-2 sm:p-10 lg:grid lg:grid-cols-4 lg:gap-6 lg:p-12">
-            {/* Explore */}
-            <div>
-              <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Explore</h4>
-              <ul className="space-y-3">
-                <li><Link to="/" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Home</Link></li>
-                <li><Link to="/services" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Services</Link></li>
-                <li><Link to="/how-it-works" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">How It Works</Link></li>
-                <li><Link to="/pricing" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Pricing</Link></li>
-                <li><Link to="/faq" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">FAQs</Link></li>
-                <li><Link to="/contact" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Contact Us</Link></li>
-              </ul>
-            </div>
+          {/* Column 2: Links */}
+          <div>
+            <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Explore</h4>
+            <ul className="space-y-3">
+              <li><Link to="/" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Home</Link></li>
+              <li><Link to="/faq" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">FAQs</Link></li>
+              <li><Link to="/contact" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Contact Us</Link></li>
+            </ul>
+          </div>
 
-            {/* Features */}
-            <div>
-              <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Features</h4>
-              <ul className="space-y-3">
-                <li><Link to="/success-stories" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Why Us</Link></li>
-                <li><Link to="/portfolio" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Portfolio</Link></li>
-                <li><Link to="/schedule-demo" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Schedule Demo</Link></li>
-                <li><Link to="/signup" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Create Account</Link></li>
-                <li><Link to="/login" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Sign In</Link></li>
-              </ul>
-            </div>
+          {/* Column 3: Contact */}
+          <div>
+            <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Contact Us</h4>
+            <a
+              href="mailto:support@shevify.com"
+              className="text-[13px] font-semibold text-[#cfcfcf] underline decoration-[#cfcfcf]/60 underline-offset-2 transition-colors hover:text-white"
+            >
+              support@shevify.com
+            </a>
+            <ul className="mt-5 space-y-1 text-[13px] font-semibold leading-[1.6] text-[#cfcfcf]">
+              <li>Shevify LLC</li>
+              <li>Remote-first studio,</li>
+              <li>USA</li>
+            </ul>
+          </div>
 
-            {/* Portfolio */}
-            <div>
-              <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Portfolio</h4>
-              <ul className="space-y-3">
-                <li><Link to="/services" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Short-Form Editing</Link></li>
-                <li><Link to="/services" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">YouTube &amp; Vlogs</Link></li>
-                <li><Link to="/services" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Podcast Production</Link></li>
-                <li><Link to="/services" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Content Repurposing</Link></li>
-                <li><Link to="/success-stories" className="text-[13px] font-semibold text-[#cfcfcf] transition-colors hover:text-white">Success Stories</Link></li>
-              </ul>
-            </div>
-
-            {/* Address */}
-            <div>
-              <h4 className="mb-5 text-[13px] font-bold uppercase tracking-wide text-white">Address</h4>
-              <ul className="space-y-1 text-[13px] font-semibold leading-[1.6] text-[#cfcfcf]">
-                <li>Shevify LLC</li>
-                <li>Remote-first studio,</li>
-                <li>USA</li>
-              </ul>
-            </div>
+          {/* Column 4: CTA */}
+          <div>
+            <p className="text-[13px] font-semibold leading-[1.6] text-[#cfcfcf]">
+              Book a walkthrough and we'll map the best services for your goals.
+            </p>
+            <Link
+              to="/schedule-demo"
+              className="mt-5 inline-flex items-center justify-center rounded-[6px] bg-[#e32626] px-5 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#cc2222]"
+            >
+              Schedule a Demo
+            </Link>
           </div>
         </div>
 

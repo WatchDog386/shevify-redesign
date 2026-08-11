@@ -1,10 +1,11 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import WhyShevify from "@/components/WhyShevify";
-import HeroServicesBridge from "@/components/HeroServicesBridge";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
+import ScheduleDemoSection from "@/components/ScheduleDemoSection";
+import Metrics from "@/components/Metrics";
 import HomePricing from "@/components/HomePricing";
 import TrustedCreators from "@/components/TrustedCreators";
 import FAQ from "@/components/FAQ";
@@ -40,9 +41,14 @@ const Index = () => {
           <VideoShowcasePreview />
         </Reveal>
 
-        {/* Trusted by Global Brands (moved above Pricing) */}
+        {/* Demo Section */}
         <Reveal delay={0.08}>
-          <HeroServicesBridge />
+          <ScheduleDemoSection />
+        </Reveal>
+
+        {/* Metrics - below schedule demo */}
+        <Reveal delay={0.08}>
+          <Metrics />
         </Reveal>
 
         {/* Pricing - Custom card + link to full pricing page */}

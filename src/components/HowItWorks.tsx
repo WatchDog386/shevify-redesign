@@ -132,8 +132,16 @@ const HowItWorks = () => {
             <div className="mx-2.5 w-[180px] border-t-2 border-dashed border-[#777]" />
             <div className="h-1.5 w-1.5 rounded-full bg-[#999]" />
           </div>
-          <h1 className="text-4xl font-black uppercase leading-none tracking-tight xl:text-[52px] xl:tracking-[-1px]">
-            How does this work?
+          <div className="inline-flex items-center gap-2 mb-2 md:mb-3">
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
+            <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
+              Process
+            </span>
+            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
+          </div>
+          <h1 className="text-3xl md:text-4xl leading-[1.15] tracking-tight text-white xl:text-[44px]">
+            <span className="font-light">How does this </span>
+            <span className="font-bold text-[#f0514e]">work?</span>
           </h1>
         </div>
 

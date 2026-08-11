@@ -70,12 +70,6 @@ const CtaBanner = () => {
               Success Stories
             </h2>
           </div>
-          <Link
-            to="/video-showcase"
-            className="rounded-full bg-[#f7453b] px-7 py-3 text-[13px] font-bold uppercase text-white transition-colors hover:bg-[#d6372d]"
-          >
-            View All
-          </Link>
         </div>
 
         {/* Carousel */}
