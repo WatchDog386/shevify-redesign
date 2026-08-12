@@ -14,8 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['"Open Sans"', "system-ui", "sans-serif"],
-        display: ['"Geist"', '"Open Sans"', "system-ui", "sans-serif"],
+        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
         mono: ['"Geist Mono"', "ui-monospace", "monospace"],
       },
       colors: {
@@ -63,6 +62,17 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+
+        brand: {
+          DEFAULT: "#e84d31",
+          mid: "#8a1d1d",
+          dark: "#2a080c",
+          outer: "#120205",
+          accent: "#6f0a17",
+          hover: "#8f0e20",
+          bright: "#ff6b4a",
+        },
+        onyx: "#161616",
       },
       borderRadius: {
         lg: "var(--radius)",

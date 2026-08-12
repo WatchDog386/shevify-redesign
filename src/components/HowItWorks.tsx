@@ -106,8 +106,20 @@ const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-hidden bg-[#050505] px-6 py-16 font-sans text-white md:py-24"
+      className="relative overflow-hidden px-6 py-16 font-sans text-white md:py-24"
+      style={{
+        background: "radial-gradient(circle at center, #151515 0%, #000000 80%)",
+      }}
     >
+      {/* Dot grid background */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage: "radial-gradient(#1a1a1a 1.5px, transparent 1.5px)",
+          backgroundSize: "14px 14px",
+        }}
+      />
       {/* Giant background 'V' */}
       <div
         aria-hidden="true"

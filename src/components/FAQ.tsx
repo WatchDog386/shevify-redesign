@@ -59,10 +59,10 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
           </h2>
 
           <div className="mt-6 space-y-4 md:space-y-5 max-w-[420px]">
-            <p className="text-sm font-medium leading-[1.6] text-gray-600">
+            <p className="text-sm font-medium leading-[1.6] text-gray-600 md:text-base">
               Shevify is a video editing studio dedicated to transforming your raw footage into polished, professional videos.
             </p>
-            <p className="text-sm font-medium leading-[1.6] text-gray-600">
+            <p className="text-sm font-medium leading-[1.6] text-gray-600 md:text-base">
               We make the production process simple: you film and share your assets, and we take care of the rest.
             </p>
             <p className="text-sm font-medium leading-[1.6] text-gray-600 md:text-base lg:pr-10">

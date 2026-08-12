@@ -57,8 +57,10 @@ const CtaBanner = () => {
   }, [goNext]);
 
   return (
-    <section className="relative bg-[#0b0c10] px-4 py-12 font-sans md:px-6 md:py-16">
-      <div className="mx-auto w-full max-w-[1200px]">
+    <section
+      className="relative overflow-hidden bg-[#111111] px-4 py-12 font-sans md:px-6 md:py-16"
+    >
+      <div className="relative mx-auto w-full max-w-[1200px]">
         {/* Header */}
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">

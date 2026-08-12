@@ -55,37 +55,39 @@ const HomePricing = () => {
     >
       <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
         <div className="relative mx-auto w-full max-w-[1120px]">
-          <div className="moveco-lift-hover hero-dark-bg rounded-[6px] border border-[#333333] px-4 md:px-7 md:py-9 lg:px-14 lg:py-12 py-5 shadow-[0_12px_28px_rgba(0,0,0,0.35)]">
+          <div
+            className="moveco-lift-hover relative overflow-hidden rounded-2xl border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] px-4 md:px-7 md:py-9 lg:px-14 lg:py-12 py-5 shadow-[0_12px_28px_rgba(0,0,0,0.35)]"
+          >
             <div className="grid grid-cols-1 gap-6 md:gap-9 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-[32px] font-light leading-[0.98] tracking-[-0.02em] text-white md:text-[46px] lg:text-[58px]">Custom</h3>
-                  <span className="rounded-full border border-[#e53935]/50 bg-[#e53935]/15 px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-[#ff8a80] md:text-[12px]">
+                  <h3 className="text-2xl font-bold text-white">Custom</h3>
+                  <span className="rounded-full bg-[#f0514e] px-2.5 py-1 text-[10px] font-bold leading-none text-white">
                     Pay as you go
                   </span>
                 </div>
-                <p className="mt-3 text-[14px] font-semibold leading-[1.3] text-[#f5f7fa] md:text-[17px] lg:text-[20px]">
+                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-gray-300">
                   Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription commitment. Orders start at {CUSTOM_MIN_VIDEO_COUNT} short videos.
                 </p>
-                <p className="mt-4 text-[20px] font-extrabold leading-tight text-[#e53935] md:text-[28px] lg:text-[34px]">
+                <p className="mt-4 text-lg font-semibold leading-tight text-[#f0514e] md:text-xl">
                   {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited
                 </p>
 
                 <ul className="mt-5 space-y-2.5 md:space-y-3.5">
                   {customPlan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[13px] leading-[1.45] text-white/95 md:text-[15px] lg:text-[17px]">
-                      <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#e53935]" />
+                    <li key={feature} className="flex items-start gap-2.5 text-[13px] leading-[1.45] text-gray-200">
+                      <span className="mt-2 h-2 w-2 rounded-full bg-[#f0514e]" />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="header-support-font lg:border-l lg:border-white/14 lg:pl-11">
-                <p className="trusted-display-font mt-2 text-[40px] font-semibold leading-[0.95] tracking-[-0.018em] text-[#ececec] md:text-[56px] lg:text-[64px]">
+              <div className="lg:border-l lg:border-[#333] lg:pl-11">
+                <p className="mt-2 text-[44px] font-light leading-none text-[#f97316]">
                   {formatUsd(customAmount)}
                 </p>
-                <p className="mt-3 text-[12px] font-semibold text-white/95 md:text-[15px] lg:text-[18px]">
+                <p className="mt-3 text-base text-gray-300">
                   total for {customVideoCount} video{customVideoCount > 1 ? "s" : ""}
                 </p>
 
@@ -123,17 +125,17 @@ const HomePricing = () => {
                   Minimum order is {CUSTOM_MIN_VIDEO_COUNT} videos — you can only add more, never fewer.
                 </p>
 
-                <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-white/10 bg-white/5 px-4 py-3">
-                  <span className="text-[13px] font-semibold text-white/75 md:text-[14px]">
+                <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-[#333] bg-[#27272a] px-4 py-3">
+                  <span className="text-[13px] font-medium text-gray-300">
                     {customVideoCount} video{customVideoCount > 1 ? "s" : ""} × {formatUsd(CUSTOM_PRICE_PER_VIDEO)}
                   </span>
-                  <span className="text-[20px] font-extrabold text-[#e53935] md:text-[24px]">{formatUsd(customAmount)}</span>
+                  <span className="text-[20px] font-light text-[#f97316] md:text-[24px]">{formatUsd(customAmount)}</span>
                 </div>
 
                 <button
                   onClick={handleCustomPay}
                   disabled={isCustomSubmitting}
-                  className="moveco-lift-hover inline-flex h-12 md:h-14 min-w-[180px] md:min-w-[210px] items-center justify-center gap-2 rounded-full bg-[#e53935] px-7 py-3 text-[0.85rem] md:text-[1.1rem] font-bold uppercase tracking-[0.5px] text-white shadow-lg shadow-[#e53935]/30 transition hover:bg-[#c62828] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="moveco-lift-hover inline-flex h-12 md:h-14 min-w-[180px] md:min-w-[210px] items-center justify-center gap-2 rounded-full bg-[#f0514e] px-7 py-3 text-[13px] font-medium text-white shadow-lg shadow-[#f0514e]/30 transition hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isCustomSubmitting ? "Redirecting..." : `Pay ${formatUsd(customAmount)} Now`}
                 </button>
@@ -149,36 +151,38 @@ const HomePricing = () => {
             {subscriptionPlans.map((plan) => (
               <div
                 key={plan.id}
-                className="moveco-lift-hover hero-dark-bg relative flex flex-col rounded-[6px] border border-[#333333] p-5 md:p-6"
+                className="moveco-lift-hover relative flex flex-col rounded-2xl border border-[#333] bg-[#27272a] p-6"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h4 className="trusted-display-font text-[24px] font-bold text-white md:text-[28px]">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h4 className="text-lg font-bold text-white">
                     {plan.name}
                   </h4>
                   {plan.id === "silver" && (
-                    <span className="rounded-full bg-[#e53935] px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.08em] text-white">
+                    <span className="rounded-lg bg-[#f0514e] px-2.5 py-1 text-[10px] font-bold leading-none text-white">
                       Most Popular
                     </span>
                   )}
                 </div>
-                <p className="mt-1 text-[12px] font-medium text-white/70 md:text-[13px]">
+                <p className="mb-3 text-[12px] leading-relaxed text-gray-400">
                   {plan.summary}
                 </p>
-                <p className="mt-4 text-[34px] font-extrabold leading-none text-white md:text-[40px]">
-                  {formatUsd(plan.monthlyPrice)}
-                  <span className="text-[13px] font-semibold text-white/60"> /mo</span>
-                </p>
-                <ul className="mt-4 mb-5 flex-1 space-y-2">
+                <div className="mb-4 flex items-baseline gap-1.5">
+                  <span className="text-[44px] font-light leading-none text-[#f97316]">
+                    {formatUsd(plan.monthlyPrice)}
+                  </span>
+                  <span className="text-base text-gray-300">/mo</span>
+                </div>
+                <ul className="mb-5 flex-1 space-y-2">
                   {plan.features.slice(0, 5).map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[12px] leading-[1.45] text-white/90 md:text-[13px]">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#e53935]" />
+                    <li key={feature} className="flex items-center gap-2 text-[13px] text-gray-200">
+                      <span className="h-1 w-1 shrink-0 rounded-full bg-[#f0514e]" />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
                 <button
                   onClick={() => handlePlanSubscribe(plan.id)}
-                  className="moveco-lift-hover inline-flex h-11 items-center justify-center rounded-full bg-[#e53935] px-6 text-[0.8rem] md:text-[0.9rem] font-bold uppercase tracking-[0.5px] text-white shadow-lg shadow-[#e53935]/30 transition hover:bg-[#c62828]"
+                  className="moveco-lift-hover w-full rounded-full bg-[#00d084] px-6 py-2.5 text-[11px] font-medium lowercase tracking-wider text-white transition hover:opacity-90"
                 >
                   Subscribe Now
                 </button>
@@ -189,7 +193,7 @@ const HomePricing = () => {
           <div className="mt-8 flex justify-center pb-2">
             <Link
               to="/pricing"
-              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#e53935] bg-transparent px-7 py-3 text-[0.85rem] md:text-[1rem] font-bold uppercase tracking-[0.5px] text-[#e53935] transition hover:bg-[#e53935]/10"
+              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#f0514e] bg-transparent px-7 py-3 text-[13px] font-medium text-[#f0514e] transition hover:bg-[#f0514e]/10"
             >
               View More Packages
             </Link>

@@ -1,5 +1,6 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import SoftwareShowcase from "@/components/SoftwareShowcase";
 import WhyShevify from "@/components/WhyShevify";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
@@ -10,7 +11,9 @@ import HomePricing from "@/components/HomePricing";
 import TrustedCreators from "@/components/TrustedCreators";
 import FAQ from "@/components/FAQ";
 import CtaBanner from "@/components/CtaBanner";
+import ProjectBanner from "@/components/ProjectBanner";
 import Footer from "@/components/Footer";
+import Testimonials from "@/components/Testimonials";
 import { Reveal } from "@/components/motion/Reveal";
 
 const Index = () => {
@@ -21,19 +24,24 @@ const Index = () => {
         {/* Hero - Page load animation */}
         <Hero />
 
+        {/* Video Editing Software Showcase */}
+        <Reveal delay={0.08}>
+          <SoftwareShowcase />
+        </Reveal>
+
         {/* Why Section */}
         <Reveal delay={0.08}>
           <WhyShevify />
         </Reveal>
 
-        {/* Our Services */}
-        <Reveal delay={0.08}>
-          <Services />
-        </Reveal>
-
         {/* How It Works */}
         <Reveal delay={0.08}>
           <HowItWorks />
+        </Reveal>
+
+        {/* Our Services */}
+        <Reveal delay={0.08}>
+          <Services />
         </Reveal>
 
         {/* Portfolio Preview */}
@@ -63,12 +71,19 @@ const Index = () => {
         <TrustedCreators />
       </Reveal>
 
+      {/* Testimonials */}
+      <Reveal delay={0.08}>
+        <Testimonials />
+      </Reveal>
+
       {/* FAQs - Above Footer */}
       <Reveal delay={0.08}>
         <FAQ />
       </Reveal>
 
       {/* CTA Banner (moved above Footer) */}
+      <ProjectBanner />
+
       <Reveal delay={0.08}>
         <CtaBanner />
       </Reveal>

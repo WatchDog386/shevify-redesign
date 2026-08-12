@@ -20,7 +20,13 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative overflow-hidden bg-[#050505] font-sans text-white">
+    <footer
+      className="relative overflow-hidden font-sans text-white"
+      style={{
+        background:
+          "radial-gradient(circle at 40% 45%, #e84d31 0%, #8a1d1d 30%, #2a080c 65%, #120205 100%)",
+      }}
+    >
       <div className="mx-auto w-full max-w-[1300px] px-5 py-10 sm:px-6 lg:px-8">
 
         {/* Top Section: Grid */}
@@ -28,9 +34,10 @@ const Footer = () => {
           {/* Column 1: Brand */}
           <div className="flex flex-col">
             <Link to="/" className="mb-6 inline-flex flex-col">
-              <span className="hero-primary-font flex items-center text-[26px] font-extrabold leading-none tracking-[-0.5px]">
-                SHEVI<span className="text-[#E52421]">&gt;</span>FY
-              </span>
+              <span className="font-sans text-[26px] font-extrabold leading-none tracking-[-0.03em]">
+              <span className="text-black">Shevi</span>
+              <span className="text-shevify-green">fy</span>
+            </span>
               <span className="mt-1 text-[11.5px] font-semibold text-white">
                 Your editor on-call
               </span>
