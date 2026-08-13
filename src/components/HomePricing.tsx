@@ -10,7 +10,6 @@ import {
   formatUsd,
   getCustomAmount,
   getCustomVideoCount,
-  subscriptionPlans,
 } from "@/lib/subscriptionPlans";
 
 const HomePricing = () => {
@@ -145,49 +144,6 @@ const HomePricing = () => {
                 </p>
               </div>
             </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
-            {subscriptionPlans.map((plan) => (
-              <div
-                key={plan.id}
-                className="moveco-lift-hover relative flex flex-col rounded-2xl border border-[#333] bg-[#27272a] p-6"
-              >
-                <div className="mb-3 flex items-center justify-between gap-2">
-                  <h4 className="text-lg font-bold text-white">
-                    {plan.name}
-                  </h4>
-                  {plan.id === "silver" && (
-                    <span className="rounded-lg bg-[#f0514e] px-2.5 py-1 text-[10px] font-bold leading-none text-white">
-                      Most Popular
-                    </span>
-                  )}
-                </div>
-                <p className="mb-3 text-[12px] leading-relaxed text-gray-400">
-                  {plan.summary}
-                </p>
-                <div className="mb-4 flex items-baseline gap-1.5">
-                  <span className="text-[44px] font-light leading-none text-[#f97316]">
-                    {formatUsd(plan.monthlyPrice)}
-                  </span>
-                  <span className="text-base text-gray-300">/mo</span>
-                </div>
-                <ul className="mb-5 flex-1 space-y-2">
-                  {plan.features.slice(0, 5).map((feature) => (
-                    <li key={feature} className="flex items-center gap-2 text-[13px] text-gray-200">
-                      <span className="h-1 w-1 shrink-0 rounded-full bg-[#f0514e]" />
-                      <span>{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-                <button
-                  onClick={() => handlePlanSubscribe(plan.id)}
-                  className="moveco-lift-hover w-full rounded-full bg-[#00d084] px-6 py-2.5 text-[11px] font-medium lowercase tracking-wider text-white transition hover:opacity-90"
-                >
-                  Subscribe Now
-                </button>
-              </div>
-            ))}
           </div>
 
           <div className="mt-8 flex justify-center pb-2">

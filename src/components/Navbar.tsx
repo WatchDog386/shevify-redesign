@@ -71,9 +71,9 @@ const Navbar = () => {
     >
       {/* --- MAIN NAVBAR --- */}
       <div className={`py-4 ${isHome ? "mt-5 md:mt-6" : ""}`}>
-        <div className="flex items-center justify-between gap-8 px-[75px] lg:gap-14">
+        <div className="flex items-center justify-between gap-8 px-4 sm:px-6 md:px-[75px] lg:gap-14">
           <NavLink to="/" className="flex items-center flex-shrink-0 gap-2.5">
-            <span className="font-sans text-[2rem] font-extrabold leading-none tracking-[-0.03em] sm:text-[2.25rem] md:text-[2.5rem] lg:text-[3rem]">
+            <span className="font-sans text-[2.25rem] font-extrabold leading-none tracking-[-0.03em] sm:text-[2.5rem] md:text-[2.75rem] lg:text-[3.25rem]">
               <span className="text-black">Shevi</span>
               <span className="text-shevify-green">fy</span>
             </span>
@@ -278,7 +278,7 @@ const Navbar = () => {
                   className="flex items-center justify-center gap-2 w-full py-3.5 bg-gradient-to-r from-brand-bright to-brand text-white text-[13px] uppercase tracking-wide font-semibold rounded-full shadow-lg active:scale-[0.98] transition-transform"
                 >
                   <Play size={16} />
-                  Book a Session
+                  Get Started
                 </NavLink>
 
                 <NavLink

@@ -4,13 +4,6 @@ import { useRef } from "react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-const NAV_LINKS = [
-  { label: "Work", href: "#top" },
-  { label: "Services", href: "/services" },
-  { label: "About", href: "#top" },
-  { label: "Contact", href: "/contact" },
-];
-
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -21,138 +14,163 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[124px] flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 text-white sm:px-8 md:-mt-[136px] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[84px] flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-8 text-white sm:px-8 md:-mt-[136px] md:px-10 md:pb-10"
       style={{
         background:
-          "radial-gradient(circle at 40% 45%, #e84d31 0%, #8a1d1d 30%, #2a080c 65%, #120205 100%)",
+          "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
       }}
     >
-      {/* Giant watermark text */}
-      <motion.div
-        className="pointer-events-none absolute left-1/2 top-[55%] z-[1] -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(6rem,16vw,15rem)] font-extrabold leading-none tracking-[-0.02em] text-white/[0.22]"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1.2, ease }}
+      {/* Giant watermark marquee text */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-[40%] z-[1] -translate-y-1/2 select-none overflow-hidden"
         aria-hidden="true"
       >
-        CREATIVE
-      </motion.div>
-
-      {/* Center subject image */}
-      <div className="pointer-events-none absolute left-1/2 top-[62%] z-[2] w-[min(56rem,100vw)] -translate-x-1/2 -translate-y-1/2">
         <motion.div
-          style={{ y }}
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, ease }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, ease }}
+          className="trusted-marquee-track marquee-track text-[clamp(4rem,14vw,15rem)] font-extrabold leading-none tracking-[-0.02em] text-white/[0.04]"
         >
-          <img
-            src="/hero.png"
-            width={1600}
-            height={1600}
-            alt="Shevify video editing studio"
-            className="h-auto w-full max-h-[95svh] object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
-          />
+          {[0, 1].map((copy) => (
+            <span key={copy} className="flex shrink-0 items-center whitespace-nowrap">
+              <span className="px-6">GROW YOUR BUSINESS WITH SHEVIFY</span>
+              <span className="px-6 text-[0.35em] font-normal tracking-[0.3em]">✦</span>
+            </span>
+          ))}
         </motion.div>
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-between gap-10 pt-48 md:pt-52">
-        <div className="flex flex-col justify-between gap-10 pl-[75px] pr-[75px] md:flex-row md:items-start md:pl-[75px] md:pr-[75px]">
-          {/* Left column */}
+      <div className="relative z-10 flex flex-grow flex-col justify-start gap-5 pt-[124px] md:justify-between md:gap-10 md:pt-52">
+        {/* Top group: mobile stacked + centered, desktop side-by-side columns */}
+        <div className="relative flex flex-col items-center gap-5 text-center md:flex-row md:items-start md:justify-between md:gap-4 md:pl-[75px] md:pr-[75px] md:text-left">
+          {/* Left column - hero text */}
           <motion.div
-            className="w-full max-w-[310px]"
+            className="w-full max-w-[320px]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
-            <h1 className="mb-3 text-[1.35rem] font-extrabold uppercase leading-[1.15] tracking-[0.5px]">
-              Give your brand a story it can actually grow into
+            <h1 className="mb-2 text-[1.15rem] font-extrabold uppercase leading-[1.2] tracking-[0.5px] md:mb-3 md:text-[1.35rem] md:leading-[1.15]">
+              Professional Editors
+              <br />
+              For Content That Sells
             </h1>
-            <p className="mb-5 text-[0.72rem] leading-[1.4] text-white/70">
-              From considered edits to campaigns your audience trusts. First principles to
-              production-ready deliver.
+            <p className="mx-auto mb-4 max-w-[320px] text-[0.75rem] leading-[1.5] text-white/70 md:mx-0 md:text-[0.72rem]">
+              Our team of editors turns your footage into polished videos made to sell your
+              business online. From rough cuts to final delivery.
             </p>
             <Link
               to="/schedule-demo"
-              className="inline-block rounded-full bg-brand-accent px-5 py-[9px] text-[0.78rem] font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="inline-block rounded-full bg-brand-accent px-6 py-2.5 text-[0.75rem] font-semibold text-white transition-colors hover:bg-brand-hover md:px-5 md:py-[9px] md:text-[0.78rem]"
             >
-              Book a Session
+              Get Started
             </Link>
           </motion.div>
 
-          {/* Right column */}
+          {/* Center subject image - in flow on mobile, absolute on desktop */}
+          <div className="relative z-[2] w-[190px] max-w-full sm:w-[230px] md:pointer-events-none md:absolute md:left-1/2 md:top-[62%] md:w-[min(56rem,100vw)] md:-translate-x-1/2 md:-translate-y-1/2">
+            <motion.div
+              style={{ y }}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 1.1, ease }}
+            >
+              <img
+                src="/hero.png"
+                width={1600}
+                height={1600}
+                alt="Shevify video editing company"
+                className="h-auto w-full max-h-[32svh] object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)] md:max-h-[95svh]"
+              />
+            </motion.div>
+          </div>
+
+          {/* Right column - expert editors */}
           <motion.div
-            className="max-w-[280px] text-left md:text-right"
+            className="w-full max-w-[320px]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3, ease }}
           >
-            <h2 className="mb-4 text-[2.2rem] font-extrabold uppercase leading-[0.95] tracking-[-0.5px]">
-              CREATIVE
-              <br />
-              STUDIO
+            <h2 className="mb-2 whitespace-nowrap text-[1.1rem] font-extrabold uppercase leading-none tracking-[-0.5px] md:mb-4 md:whitespace-normal md:text-[2.2rem] md:leading-[0.95] md:text-right">
+              EXPERT EDITORS
             </h2>
-            <p className="text-[0.7rem] leading-[1.45] text-white/70">
-              Shevify is a <strong className="font-bold text-white">Creative Studio</strong> that
-              treats video as craft, not infrastructure. We build for teams who want every frame to
-              feel intentional, working from first cut to final delivery.
+            <p className="mx-auto max-w-[320px] text-[0.75rem] leading-[1.5] text-white/70 md:mx-0 md:text-[0.7rem] md:text-right">
+              Shevify is a <strong className="font-bold text-white">team of expert video editors</strong>{" "}
+              who help businesses sell online. We treat your video as craft, not
+              infrastructure — every edit built to grab attention and drive results.
             </p>
           </motion.div>
         </div>
 
-        {/* Bottom floating cards */}
-        <div className="flex flex-wrap items-end justify-between gap-6 pl-[75px] pr-[75px]">
+        {/* Bottom cards: mobile stacked, desktop row */}
+        <div className="flex flex-col items-center gap-4 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-[75px] md:pr-[75px]">
           {/* Stats group */}
           <motion.div
-            className="flex gap-3"
+            className="grid w-full max-w-[320px] grid-cols-2 gap-4 md:flex md:w-auto md:max-w-none md:gap-3"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
           >
-            <div className="flex flex-1 h-[85px] min-w-[105px] max-w-[105px] flex-col justify-between rounded-xl border border-white/15 bg-white/10 p-3 backdrop-blur-[12px]">
-              <div className="flex items-center gap-[5px] text-[0.58rem] font-semibold opacity-80">
-                <span className="h-[5px] w-[5px] rounded-full bg-current" />
+            <div className="flex flex-1 h-[84px] flex-col justify-between rounded-2xl border border-white/10 bg-[#3a2222] p-4 backdrop-blur-[12px] md:h-[85px] md:min-w-[105px] md:max-w-[105px] md:rounded-xl md:p-3">
+              <div className="flex items-center gap-[6px] text-[0.68rem] font-semibold leading-[1.2] text-[#a39595] md:text-[0.58rem] md:opacity-80">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1d1d1] md:h-[5px] md:w-[5px]" />
                 Projects Delivered
               </div>
-              <div className="text-[1.55rem] font-extrabold tracking-[-0.5px]">2K+</div>
+              <div className="text-[1.5rem] font-extrabold leading-none tracking-[-0.5px] md:text-[1.55rem]">2K+</div>
             </div>
 
-            <div className="flex flex-1 h-[85px] min-w-[105px] max-w-[105px] flex-col justify-between rounded-xl bg-white p-3 text-[#111111]">
-              <div className="flex items-center gap-[5px] text-[0.58rem] font-semibold opacity-80">
-                <span className="h-[5px] w-[5px] rounded-full bg-current" />
+            <div className="flex flex-1 h-[84px] flex-col justify-between rounded-2xl bg-white p-4 text-[#111111] md:h-[85px] md:min-w-[105px] md:max-w-[105px] md:rounded-xl md:p-3">
+              <div className="flex items-center gap-[6px] text-[0.68rem] font-semibold leading-[1.2] text-[#555555] md:text-[0.58rem] md:opacity-80">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black md:h-[5px] md:w-[5px]" />
                 Success Rate
               </div>
-              <div className="text-[1.55rem] font-extrabold tracking-[-0.5px]">96%</div>
+              <div className="text-[1.5rem] font-extrabold leading-none tracking-[-0.5px] md:text-[1.55rem]">96%</div>
             </div>
           </motion.div>
 
-          {/* Glass info card */}
+          {/* Avatars row - mobile only */}
+          <div className="w-full max-w-[320px] md:hidden">
+            <div className="flex items-center justify-center rounded-full bg-[#3a2222] px-5 py-2">
+              <div className="flex">
+                <span className="h-8 w-8 rounded-full border-2 border-[#3a2222] bg-[#ff8a8a]" />
+                <span className="-ml-3 h-8 w-8 rounded-full border-2 border-[#3a2222] bg-[#888888]" />
+                <span className="-ml-3 h-8 w-8 rounded-full border-2 border-[#3a2222] bg-[#38c653]" />
+                <span className="-ml-3 h-8 w-8 rounded-full border-2 border-[#3a2222] bg-[#888888]" />
+                <span className="-ml-3 h-8 w-8 rounded-full border-2 border-[#3a2222] bg-[#4a90e2]" />
+              </div>
+            </div>
+          </div>
+
+          {/* Partner / glass info card */}
           <motion.div
-            className="w-full max-w-[240px] rounded-xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur-[16px]"
+            className="w-full max-w-[320px] rounded-2xl border border-white/10 bg-[#3a2222] p-5 backdrop-blur-[16px] md:max-w-[240px] md:rounded-xl md:p-4"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6, ease }}
           >
-            <div className="mb-2 flex items-start justify-between">
-              <div className="max-w-[150px] text-[0.8rem] font-bold leading-[1.2]">
-                Your Partner in Video Growth
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <div className="text-[0.85rem] font-bold leading-[1.4] md:text-[0.8rem]">
+                Your Partner in Video
+                <br />
+                Growth
               </div>
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-[0.7rem] text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1a1010] text-[0.75rem] text-white md:h-6 md:w-6 md:text-[0.7rem]">
                 {"\u2197"}
               </span>
             </div>
-            <p className="mb-3 text-[0.58rem] leading-[1.35] text-white/70">
+            <p className="mb-3 text-[0.7rem] leading-[1.5] text-white/70 md:mb-3 md:text-[0.58rem]">
               From concept to cut to campaign. We handle every stage so your stories always ship
               polished and on time.
             </p>
             <div className="flex items-center gap-2">
               <div className="flex">
-                <span className="h-[18px] w-[18px] rounded-full border-[1.5px] border-[#222] bg-[#e06c75]" />
-                <span className="ml-[-5px] h-[18px] w-[18px] rounded-full border-[1.5px] border-[#222] bg-[#98c379]" />
-                <span className="ml-[-5px] h-[18px] w-[18px] rounded-full border-[1.5px] border-[#222] bg-[#61afef]" />
+                <span className="h-4 w-4 rounded-full border border-[#3a2222] bg-[#ff6b6b]" />
+                <span className="-ml-1.5 h-4 w-4 rounded-full border border-[#3a2222] bg-[#38c653]" />
+                <span className="-ml-1.5 h-4 w-4 rounded-full border border-[#3a2222] bg-[#4a90e2]" />
               </div>
-              <span className="text-[0.6rem] font-bold">1000+ Happy Clients</span>
+              <span className="text-[0.7rem] font-semibold md:text-[0.6rem] md:font-bold">1000+ Happy Clients</span>
             </div>
           </motion.div>
         </div>
