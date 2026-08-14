@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Palette, Layers, Clock, ShieldCheck, Gauge, ShoppingBag } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const DISPLAY_FONT =
@@ -8,55 +8,22 @@ const DISPLAY_FONT =
 
 const offers = [
   {
-    image: "/shirt.png",
+    image: "https://i.pinimg.com/1200x/2c/23/a5/2c23a58933a9ba2f4a5838cd8f2ddb89.jpg",
     title: "Background Removal & Cutouts",
     detail: "Clean edges, pure white or any brand color — ready for every marketplace.",
     points: ["White & brand backgrounds", "Fine-edge retention"],
   },
   {
-    image: "/cup2.png",
+    image: "https://i.pinimg.com/1200x/6d/71/16/6d711673e979af118466db854bf94a2b.jpg",
     title: "Color Correction & Grading",
     detail: "Balanced tones and true-to-life color across your entire catalog.",
     points: ["White balance fixes", "Catalog-wide consistency"],
   },
   {
-    image: "/sweat.png",
+    image: "https://i.pinimg.com/1200x/bd/9b/1f/bd9b1f1cb79621d0a75bcd57af824548.jpg",
     title: "Retouching & Enhancement",
     detail: "Dust, scratches and distractions gone. Fabrics and finishes look brand new.",
     points: ["Defect & blemish removal", "Realistic detail recovery"],
-  },
-];
-
-const benefits = [
-  {
-    icon: Palette,
-    title: "Studio-Grade Color",
-    detail: "Every image white-balanced, graded and color-matched to your brand.",
-  },
-  {
-    icon: Layers,
-    title: "Catalog-Wide Consistency",
-    detail: "Same treatment, same shadows, same crop across every product in your store.",
-  },
-  {
-    icon: Clock,
-    title: "24-Hour Turnaround",
-    detail: "Web-ready files back within one business day, every time.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Secure File Handling",
-    detail: "Encrypted transfers and confidential storage of your imagery.",
-  },
-  {
-    icon: Gauge,
-    title: "Scales With Volume",
-    detail: "From 10 images to 10,000 — a dedicated pipeline sized to your workload.",
-  },
-  {
-    icon: ShoppingBag,
-    title: "E-Commerce Expertise",
-    detail: "Formats, sizes and specs tuned for marketplaces, ads and socials.",
   },
 ];
 
@@ -155,132 +122,114 @@ const PhotoEditingShowcase = () => {
         </div>
       </div>
 
-      {/* ============ OFFERS + BENEFITS — white block ============ */}
+      {/* ============ WHAT CAN WE DO FOR YOUR BUSINESS? — feature grid ============ */}
       <div className="relative overflow-hidden bg-white px-4 py-16 md:px-6 md:py-24">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-40 top-0 h-[420px] w-[420px] rounded-full bg-[#ef4545]/[0.05] blur-[120px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -left-40 bottom-0 h-[380px] w-[380px] rounded-full bg-[#ef4545]/[0.05] blur-[120px]"
+        />
+
         <div className="relative z-10 mx-auto w-full max-w-[1240px]">
-          {/* Offer cards */}
+          {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
           >
-            <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
-              Picture services
-            </p>
+            <div className="inline-flex items-center gap-2">
+              <div className="h-[1.5px] w-6 bg-[#ef4545]" />
+              <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#8a8578]">
+                Picture services
+              </span>
+            </div>
             <h3
-              className="mt-3 text-2xl uppercase tracking-tight text-[#111] md:text-3xl"
+              className="mt-4 text-4xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
               style={{ fontFamily: DISPLAY_FONT }}
             >
-              Shevify offers
+              What can we do <span className="text-[#ef4545]">for your business?</span>
             </h3>
+            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#5c584e]">
+              From clean cutouts to catalog-wide color — every image that leaves our studio is
+              polished, consistent and built to sell.
+            </p>
           </motion.div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {offers.map((offer, index) => (
-              <motion.div
-                key={offer.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.55, delay: index * 0.1, ease }}
-                className="group overflow-hidden rounded-2xl border border-[#161616]/10 bg-white transition-colors duration-300 hover:border-[#ef4545]/40"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#f2f2f4]">
-                  <img
-                    src={offer.image}
-                    alt={offer.title}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-contain p-8 transition-transform duration-700 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-6 md:p-7">
-                  <h4 className="text-[15px] font-bold uppercase leading-snug tracking-[1px] text-[#111] md:text-[16px]">
-                    {offer.title}
-                  </h4>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#555]">{offer.detail}</p>
-                  <ul className="mt-4 flex flex-col gap-1.5 border-t border-[#161616]/10 pt-4 text-[12px] text-[#666]">
-                    {offer.points.map((point) => (
-                      <li key={point} className="flex items-center gap-2">
-                        <span className="h-1 w-1 rounded-full bg-[#ef4545]" />
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Benefits split */}
-          <div className="mt-16 md:mt-24">
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-            >
-              <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
-                Why Shevify
-              </p>
-              <h3
-                className="mt-3 text-2xl uppercase tracking-tight text-[#111] md:text-3xl"
-                style={{ fontFamily: DISPLAY_FONT }}
-              >
-                Benefits of editing with us
-              </h3>
-            </motion.div>
-
-            <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-stretch">
-              {/* Image side */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.7, delay: 0.05, ease }}
-                className="relative min-h-[280px] overflow-hidden rounded-2xl border border-[#161616]/10 bg-[#f2f2f4]"
-              >
-                <img
-                  src="/cup.png"
-                  alt="Shevify product photography editing"
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-contain p-10"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0f1013]/85 via-transparent to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6">
-                  <span className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400">
-                    From raw shoot
-                  </span>
-                  <p className="mt-1 text-lg font-bold text-white">To shop-ready in 24 hours.</p>
-                </div>
-              </motion.div>
-
-              {/* Benefits list */}
-              <div className="grid gap-px overflow-hidden rounded-2xl border border-[#161616]/10 bg-[#161616]/10 sm:grid-cols-2">
-                {benefits.map((benefit, index) => (
-                  <motion.div
-                    key={benefit.title}
-                    initial={{ opacity: 0, y: 16 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-40px" }}
-                    transition={{ duration: 0.5, delay: (index % 2) * 0.08, ease }}
-                    className="bg-white p-6"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#ef4545]/12 text-[#ef4545] ring-1 ring-inset ring-[#ef4545]/20">
-                        <benefit.icon className="h-4 w-4" strokeWidth={1.8} />
+          {/* Service detail blocks — alternating */}
+          <div className="mt-16 md:mt-20">
+            {offers.map((offer, index) => {
+              const flipped = index % 2 === 1;
+              return (
+                <motion.div
+                  key={offer.title}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.6, delay: 0.05, ease }}
+                  className="grid items-center gap-8 border-b border-[#161616]/10 py-12 last:border-b-0 md:py-14 lg:grid-cols-2 lg:gap-14"
+                >
+                  {/* Image side */}
+                  <div className={flipped ? "lg:order-2" : ""}>
+                    <div className="group relative overflow-hidden border border-[#161616]/10 bg-[#f2f2f4] shadow-[0_20px_50px_-30px_rgba(0,0,0,0.3)]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-5 top-2 leading-none text-[#161616]/[0.06]"
+                        style={{ fontFamily: DISPLAY_FONT, fontSize: "76px" }}
+                      >
+                        0{index + 1}
                       </span>
-                      <h5 className="text-[13px] font-bold uppercase tracking-[1px] text-[#111]">
-                        {benefit.title}
-                      </h5>
+                      <span
+                        aria-hidden="true"
+                        className="absolute left-4 top-4 z-10 h-[26px] w-[26px] border-l-[3px] border-t-[3px] border-[#ef4545]"
+                      />
+                      <img
+                        src={offer.image}
+                        alt={offer.title}
+                        loading="lazy"
+                        className="mx-auto h-auto max-w-[420px] object-contain transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
                     </div>
-                    <p className="mt-3 text-[13px] leading-relaxed text-[#555]">
-                      {benefit.detail}
+                  </div>
+
+                  {/* Text side */}
+                  <div className={flipped ? "lg:order-1" : ""}>
+                    <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#ef4545]">
+                      Service {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h4
+                      className="mt-2 text-2xl uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
+                      style={{ fontFamily: DISPLAY_FONT }}
+                    >
+                      {offer.title}
+                    </h4>
+                    <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#5c584e]">
+                      {offer.detail}
                     </p>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
+                    <ul className="mt-5 flex flex-col gap-2.5">
+                      {offer.points.map((point) => (
+                        <li key={point} className="flex items-center gap-2.5 text-[13px] text-[#555]">
+                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ef4545]/12">
+                            <Check className="h-3 w-3 text-[#ef4545]" strokeWidth={3} />
+                          </span>
+                          {point}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      to="/schedule-demo"
+                      className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90"
+                    >
+                      Get started
+                      <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                    </Link>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </div>

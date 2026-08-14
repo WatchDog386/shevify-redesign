@@ -21,6 +21,7 @@ const SignUpPage = lazy(() => import("./pages/SignUp"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfService"));
 const ScheduleDemoPage = lazy(() => import("./pages/ScheduleDemo"));
+const GoodsPage = lazy(() => import("./pages/Goods"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const ClientDashboard = lazy(() => import("./pages/dashboard/ClientDashboard"));
 const UsersPage = lazy(() => import("./pages/dashboard/UsersPage"));
@@ -157,6 +158,7 @@ const AnimatedRoutes = () => {
         <Route path="/how-it-works" element={<Suspense fallback={null}><HowItWorksPage /></Suspense>} />
         <Route path="/pricing" element={<Suspense fallback={null}><PricingPage /></Suspense>} />
         <Route path="/portfolio" element={<Suspense fallback={null}><VideoShowcasePage /></Suspense>} />
+        <Route path="/goods" element={<Suspense fallback={null}><GoodsPage /></Suspense>} />
         <Route path="/success-stories" element={<Suspense fallback={null}><WhyPage /></Suspense>} />
         <Route path="/schedule-demo" element={<Suspense fallback={null}><ScheduleDemoPage /></Suspense>} />
         <Route path="/faq" element={<Suspense fallback={null}><FAQPage /></Suspense>} />

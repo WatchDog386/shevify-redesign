@@ -273,7 +273,7 @@ const Navbar = () => {
               {/* Mobile Footer Actions - Fixed at bottom */}
               <div className="flex-shrink-0 p-4 sm:p-5 border-t border-white/10 bg-[#0d0b0b] space-y-3">
                 <NavLink
-                  to="/schedule-demo"
+                  to="/pricing"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-3.5 bg-gradient-to-r from-brand-bright to-brand text-white text-[13px] uppercase tracking-wide font-semibold rounded-full shadow-lg active:scale-[0.98] transition-transform"
                 >

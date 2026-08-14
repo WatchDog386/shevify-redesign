@@ -7,7 +7,7 @@ import WhyShevify from "@/components/WhyShevify";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
-import ShevifyGoods from "@/components/ShevifyGoods";
+import GoodsHero from "@/components/GoodsHero";
 import Careers from "@/components/Careers";
 import ScheduleDemoSection from "@/components/ScheduleDemoSection";
 import Metrics from "@/components/Metrics";
@@ -63,9 +63,9 @@ const Index = () => {
           <VideoLearningShowcase />
         </Reveal>
 
-        {/* Shevify Goods */}
+        {/* Shevify Goods - Hero only */}
         <Reveal delay={0.08}>
-          <ShevifyGoods />
+          <GoodsHero />
         </Reveal>
 
         {/* Careers */}

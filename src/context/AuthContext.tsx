@@ -55,6 +55,7 @@ interface AuthContextValue {
   isClientAwaitingSubscription: boolean;
   signIn: (payload: SignInPayload) => Promise<UserRole>;
   signUp: (payload: SignUpPayload) => Promise<SignUpResult>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   activateSubscription: (payload: ActivateSubscriptionPayload) => Promise<UserProfile>;
@@ -572,6 +573,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [],
   );
 
+  const signInWithGoogle = useCallback(async (): Promise<void> => {
+    setError(null);
+
+    if (!supabase) {
+      throw new Error("Authentication is not configured. Supabase credentials are missing.");
+    }
+
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin + "/login",
+      },
+    });
+
+    if (oauthError) {
+      throw new Error(oauthError.message);
+    }
+  }, []);
+
   const signOut = useCallback(async () => {
     if (!supabase) {
       setSession(null);
@@ -691,6 +711,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       isClientAwaitingSubscription: clientAwaitingSubscription,
       signIn,
       signUp,
+      signInWithGoogle,
       signOut,
       refreshProfile,
       activateSubscription,
@@ -705,6 +726,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       clientAwaitingSubscription,
       signIn,
       signUp,
+      signInWithGoogle,
       signOut,
       refreshProfile,
       activateSubscription,

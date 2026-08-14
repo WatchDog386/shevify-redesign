@@ -1,7 +1,16 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { Play, Check, Clock, ArrowRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  Play,
+  Check,
+  Clock,
+  ArrowRight,
+  Sparkles,
+  Lock,
+  X,
+  Crown,
+} from "lucide-react";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -22,7 +31,7 @@ const lessons: Lesson[] = [
       "The first 3 seconds decide everything. Learn how to open strong before viewers can look away — with words on screen, movement and a promise.",
     duration: "03 min",
     videoId: "YeVm-dg7kx8",
-    image: "https://i.pinimg.com/1200x/9c/00/d2/9c00d2fff400c40d7b05e673146e7757.jpg",
+    image: "https://i.pinimg.com/1200x/25/73/6e/25736e91a4978e30b5e66a59925f6767.jpg",
   },
   {
     number: "02",
@@ -31,7 +40,7 @@ const lessons: Lesson[] = [
       "Retention editing: jump cuts, b-roll, text, sound design and pattern interrupts that hold attention past the 30-second mark.",
     duration: "02 min",
     videoId: "QDwe2RF3n0k",
-    image: "https://i.pinimg.com/736x/85/3d/2c/853d2ca6bfdb00346cec6d824b15a866.jpg",
+    image: "https://i.pinimg.com/1200x/d0/a5/a2/d0a5a2b9a0a3bda5008e34efd013024d.jpg",
   },
   {
     number: "03",
@@ -40,7 +49,7 @@ const lessons: Lesson[] = [
       "Structure the edit to sell. Learn the story beats that move viewers from watching to wanting, and where to place your best moments.",
     duration: "04 min",
     videoId: "LelSMhWCrlA",
-    image: "https://i.pinimg.com/736x/85/3d/2c/853d2ca6bfdb00346cec6d824b15a866.jpg",
+    image: "https://i.pinimg.com/736x/8c/3b/07/8c3b07cd191067e42b160116d1a8f316.jpg",
   },
   {
     number: "04",
@@ -49,186 +58,133 @@ const lessons: Lesson[] = [
       "Strong endings and clear calls to action that convert views into visits, sign-ups and sales. A CTA that actually asks.",
     duration: "02 min",
     videoId: "EoykME_auro",
-    image: "https://i.pinimg.com/1200x/9c/00/d2/9c00d2fff400c40d7b05e673146e7757.jpg",
+    image: "https://i.pinimg.com/736x/46/60/05/466005d5d42d09d74dbd5e17a96015c1.jpg",
   },
 ];
 
 const formula = ["The Hook", "Pattern Interrupt", "Proof", "The Offer", "Call to Action"];
 
-const gallery = [
-  {
-    src: "https://i.pinimg.com/1200x/9c/00/d2/9c00d2fff400c40d7b05e673146e7757.jpg",
-    alt: "Editing a selling video in the timeline",
-  },
-  {
-    src: "https://i.pinimg.com/736x/85/3d/2c/853d2ca6bfdb00346cec6d824b15a866.jpg",
-    alt: "Breakdown of a video that sells",
-  },
-  {
-    src: "https://i.pinimg.com/736x/85/3d/2c/853d2ca6bfdb00346cec6d824b15a866.jpg",
-    alt: "Breakdown of a video that sells",
-  },
-];
-
 const VideoLearningShowcase = () => {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [memberPrompt, setMemberPrompt] = useState(false);
+  const [pendingLesson, setPendingLesson] = useState<number | null>(null);
   const lesson = lessons[active];
+  const navigate = useNavigate();
 
   const selectLesson = (index: number) => {
-    setPlaying(false);
     setActive(index);
+  };
+
+  const handlePlayClick = () => {
+    setMemberPrompt(true);
+  };
+
+  const handleGoToPricing = () => {
+    navigate("/pricing");
   };
 
   return (
     <section
       id="learn-video-selling"
-      className="relative overflow-hidden px-4 py-16 font-sans text-[#161616] md:px-6 md:py-24"
-      style={{
-        background:
-          "radial-gradient(900px 380px at 10% 8%, rgba(240,81,78,0.08), transparent 60%), radial-gradient(800px 420px at 94% 92%, rgba(240,81,78,0.07), transparent 62%), #f2efe7",
-      }}
+      className="relative overflow-hidden bg-white py-16 font-sans text-[#1a1a1a] md:py-24"
     >
-      {/* Editorial texture */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: "radial-gradient(#161616 0.6px, transparent 0.6px)",
-          backgroundSize: "30px 30px",
-          opacity: 0.06,
-        }}
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-[1240px]">
-        {/* Header */}
-        <div className="grid items-end gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease }}
-          >
-            <div className="inline-flex items-center gap-2">
-              <div className="h-[1.5px] w-6 bg-[#f0514e]" />
-              <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#8a8578]">
-                Learn · The Playbook
-              </span>
-            </div>
-            <h2 className="mt-5 text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.02em] md:text-6xl lg:text-[72px]">
-              <span className="font-light normal-case">Learn how to make videos</span>
-              <br />
-              <span className="text-[#f0514e]">THAT SELL</span>
-            </h2>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1, ease }}
-          >
-            <p className="max-w-md text-[15px] leading-relaxed text-[#5c584e]">
-              Selling online comes down to one skill — making people watch until they want to buy.
-              Watch our editors break down the anatomy of a selling video, lesson by lesson.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <Link
-                to="/schedule-demo"
-                className="group inline-flex items-center gap-2 rounded-full bg-[#161616] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#161616]/25 transition hover:bg-[#2b2b2b]"
-              >
-                Get one free lesson
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Course player */}
+      <div className="mx-auto max-w-[1180px] px-4 md:px-6">
+        {/* ===== Header ===== */}
         <motion.div
-          initial={{ opacity: 0, y: 26 }}
+          initial={{ opacity: 0, y: 22 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7, delay: 0.05, ease }}
-          className="mt-12 overflow-hidden rounded-3xl border border-[#161616]/10 bg-white shadow-[0_30px_80px_-30px_rgba(0,0,0,0.25)] md:mt-16"
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="mb-14 text-center"
         >
-          <div className="grid lg:grid-cols-[0.85fr_1.15fr]">
-            {/* Lesson list */}
-            <div className="border-b border-[#161616]/10 lg:border-b-0 lg:border-r">
-              <div className="flex items-center justify-between border-b border-[#161616]/10 px-6 py-4">
-                <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#8a8578]">
-                  4 lessons · The anatomy of a selling video
-                </span>
-              </div>
+          <div className="mb-2 inline-flex items-center gap-2 md:mb-3">
+            <div className="h-[1.5px] w-6 bg-[#eb4537]" />
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[2.5px] text-[#666]">
+              <Sparkles className="h-3 w-3 text-[#eb4537]" />
+              Learn · The Playbook
+            </span>
+            <div className="h-[1.5px] w-6 bg-[#eb4537]" />
+          </div>
+          <h3 className="trusted-display-font text-3xl leading-[1.15] tracking-tight text-[#000] md:text-4xl md:text-[44px]">
+            <span className="font-light">Learn how to create videos </span>
+            <span className="font-bold text-[#eb4537]">that sell</span>
+          </h3>
+          <p className="mx-auto mt-3 max-w-xl text-[13px] leading-relaxed text-[#666]">
+            Selling online comes down to one skill — making people watch until they want to buy.
+            Watch our editors break down the anatomy of a selling video, lesson by lesson.
+          </p>
+        </motion.div>
 
-              <ol className="flex flex-col">
-                {lessons.map((item, index) => {
-                  const isActive = index === active;
-                  return (
-                    <li key={item.number} className="border-b border-[#161616]/10 last:border-b-0">
-                      <button
-                        type="button"
-                        onClick={() => selectLesson(index)}
-                        className={`flex w-full items-center gap-4 px-6 py-5 text-left transition-colors duration-200 ${
-                          isActive ? "bg-[#f0514e]" : "hover:bg-[#161616]/[0.04]"
-                        }`}
-                      >
-                        <span
-                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold ${
-                            isActive
-                              ? "bg-white text-[#f0514e]"
-                              : "border border-[#161616]/15 text-[#161616]"
-                          }`}
-                        >
-                          {isActive && index <= active ? "✓" : item.number}
+        {/* ===== Blog-style layout: post grid + sidebar ===== */}
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-[30px]">
+          {/* Main content — lesson post cards */}
+          <main className="grid flex-[2.2] grid-cols-1 gap-[30px] sm:grid-cols-2">
+            {lessons.map((item, index) => {
+              const isActive = index === active;
+              return (
+                <motion.article
+                  key={item.number}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.55, delay: index * 0.08, ease }}
+                  className="post-card flex flex-col"
+                >
+                  <button
+                    type="button"
+                    onClick={() => selectLesson(index)}
+                    aria-label={`Play lesson ${item.number}: ${item.title}`}
+                    className="group block w-full text-left"
+                  >
+                    <div
+                      className={`relative w-full overflow-hidden rounded-[4px] transition-shadow duration-300 ${
+                        isActive ? "ring-2 ring-[#eb4537] ring-offset-2" : ""
+                      }`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#eb4537] opacity-0 shadow-lg transition-all duration-300 group-hover:opacity-100">
+                          <Play className="ml-0.5 h-6 w-6" fill="currentColor" />
                         </span>
-                        <span className="relative hidden h-12 w-12 shrink-0 overflow-hidden rounded-md sm:block">
-                          <img
-                            src={item.image}
-                            alt=""
-                            loading="lazy"
-                            className="h-full w-full object-cover"
-                          />
-                        </span>
-                        <span className="flex-1">
-                          <span
-                            className={`flex items-center gap-2 text-[13px] font-bold uppercase tracking-[1px] ${
-                              isActive ? "text-white" : "text-[#161616]"
-                            }`}
-                          >
-                            Lesson {item.number}
-                            {index === 0 && !isActive && (
-                              <span className="rounded-full bg-[#f0514e]/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[1px] text-[#f0514e]">
-                                Start here
-                              </span>
-                            )}
-                          </span>
-                          <span
-                            className={`mt-0.5 block text-[15px] font-semibold ${
-                              isActive ? "text-white" : "text-[#161616]"
-                            }`}
-                          >
-                            {item.title}
-                          </span>
-                        </span>
-                        <span
-                          className={`hidden shrink-0 items-center gap-1 text-[10px] font-bold uppercase tracking-[1.5px] sm:flex ${
-                            isActive ? "text-white/80" : "text-[#8a8578]"
-                          }`}
-                        >
-                          <Clock className="h-3 w-3" />
-                          {item.duration}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
+                      </span>
+                      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded bg-[#eb4537] px-2 py-1 text-[9px] font-bold uppercase tracking-[1px] text-white">
+                        <Lock className="h-2.5 w-2.5" />
+                        Lesson {item.number}
+                      </span>
+                    </div>
 
-            {/* Video player */}
-            <div className="flex flex-col">
-              <div className="relative aspect-video w-full overflow-hidden bg-[#080808]">
+                    <div className="post-meta mt-3 text-[0.75rem] font-semibold uppercase tracking-[0.5px] text-[#666]">
+                      12 NOV, 2025 | BY <span className="text-[#eb4537]">SHEVIFY EDITORS</span>
+                    </div>
+                    <h2 className="mt-1 text-[1.1rem] font-bold leading-[1.3] text-[#000]">
+                      {item.title}
+                      <span className="ml-2 hidden items-center gap-1 align-middle text-[10px] font-semibold uppercase tracking-[1px] text-[#666] sm:inline-flex">
+                        <Clock className="h-3 w-3" />
+                        {item.duration}
+                      </span>
+                    </h2>
+                    <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed text-[#555]">
+                      {item.detail}
+                    </p>
+                  </button>
+                </motion.article>
+              );
+            })}
+          </main>
+
+          {/* Sidebar */}
+          <aside className="h-fit flex-1 rounded-[6px] bg-[#f7f7f7] p-6">
+            {/* Video player widget */}
+            <div className="widget mb-[35px]">
+              <h3 className="mb-4 text-[0.95rem] font-bold text-[#000]">Now Playing</h3>
+              <div className="relative aspect-video w-full overflow-hidden rounded-[4px] bg-[#080808]">
                 {playing ? (
                   <iframe
                     src={`https://www.youtube.com/embed/${lesson.videoId}?autoplay=1&rel=0`}
@@ -241,7 +197,7 @@ const VideoLearningShowcase = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setPlaying(true)}
+                    onClick={handlePlayClick}
                     aria-label={`Play lesson ${lesson.number}: ${lesson.title}`}
                     className="group absolute inset-0 block h-full w-full cursor-pointer"
                   >
@@ -249,135 +205,173 @@ const VideoLearningShowcase = () => {
                       src={lesson.image}
                       alt={lesson.title}
                       loading="lazy"
-                      className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-700 group-hover:scale-[1.03]"
+                      className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-700 group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/30" />
-
-                    <span className="absolute left-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full bg-[#f0514e] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[2px] text-white">
-                      <Play className="h-3 w-3" fill="currentColor" />
-                      Lesson {lesson.number} of 4
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/35" />
+                    <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded bg-[#eb4537] px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-[1px] text-white">
+                      <Lock className="h-3 w-3" />
+                      Members only
                     </span>
-
-                    <span className="absolute inset-0 z-10 flex flex-col items-center justify-center">
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white text-[#161616] shadow-[0_16px_40px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110">
-                        <Play className="ml-1 h-6 w-6" fill="currentColor" />
+                    <span className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#eb4537] text-white shadow-[0_10px_30px_rgba(235,69,55,0.5)] transition-transform duration-300 group-hover:scale-110">
+                        <Lock className="h-7 w-7" />
                       </span>
-                      <span className="mt-4 text-[11px] font-bold uppercase tracking-[3px] text-white">
-                        Play lesson
+                      <span className="mt-3 text-[10px] font-bold uppercase tracking-[2px] text-white">
+                        Unlock with a plan
                       </span>
                     </span>
                   </button>
                 )}
               </div>
+              <h4 className="mt-4 text-[1rem] font-bold leading-[1.3] text-[#000]">
+                Lesson {lesson.number} · {lesson.title}
+              </h4>
+              <p className="mt-2 text-[13px] leading-relaxed text-[#555]">{lesson.detail}</p>
+            </div>
 
-              {/* Now playing */}
-              <div className="flex flex-col justify-center px-6 py-6 sm:px-8">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="text-xl font-bold tracking-tight text-[#161616] md:text-2xl">
-                    {lesson.title}
-                  </h4>
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[2px] text-[#8a8578]">
-                    <Clock className="h-3 w-3" />
-                    {lesson.duration}
+            {/* Stats widget */}
+            <div className="widget mb-[35px]">
+              <h3 className="mb-4 text-[0.95rem] font-bold text-[#000]">The Playbook</h3>
+              <ul className="category-list list-none">
+                {formula.map((item) => (
+                  <li key={item} className="mb-3 flex items-center justify-between border-b border-[#e0e0e0] pb-3 text-[0.8rem] text-[#555] last:mb-0 last:border-b-0 last:pb-0">
+                    <span className="flex items-center gap-2">
+                      <span className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#eb4537]" />
+                      {item}
+                    </span>
+                    <span className="text-[10px] font-semibold uppercase tracking-[1px] text-[#666]">
+                      Lesson
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Progress widget */}
+            <div className="widget mb-[35px]">
+              <h3 className="mb-4 text-[0.95rem] font-bold text-[#000]">Your Progress</h3>
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#eb4537] text-sm font-bold text-white">
+                  <Check className="h-5 w-5" strokeWidth={3} />
+                </span>
+                <div className="flex-1">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e0e0e0]">
+                    <motion.div
+                      className="h-full rounded-full bg-[#eb4537]"
+                      animate={{ width: `${((active + 1) / lessons.length) * 100}%` }}
+                      transition={{ duration: 0.5, ease }}
+                    />
+                  </div>
+                  <span className="mt-2 block text-[11px] font-semibold uppercase tracking-[1px] text-[#666]">
+                    Lesson {active + 1} of {lessons.length} · {Math.round(((active + 1) / lessons.length) * 100)}% complete
                   </span>
                 </div>
-                <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-[#5c584e]">
-                  {lesson.detail}
-                </p>
               </div>
             </div>
-          </div>
-        </motion.div>
 
-        {/* Image gallery */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.05, ease }}
-          className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-3"
-        >
-          {gallery.map((img, i) => (
-            <motion.div
-              key={img.src + i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: 0.1 + i * 0.08, ease }}
-              className="group relative overflow-hidden rounded-2xl border border-[#161616]/10 bg-white"
-            >
-              <img
-                src={img.src}
-                alt={img.alt}
-                loading="lazy"
-                className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-              />
-            </motion.div>
-          ))}
-        </motion.div>
-
-        {/* Formula marquee */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mt-10 overflow-hidden rounded-xl bg-[#f0514e] py-2.5"
-        >
-          <div className="marquee-track trusted-marquee-track">
-            {[0, 1].map((copy) => (
-              <span
-                key={copy}
-                className="flex shrink-0 items-center whitespace-nowrap text-[11px] font-bold uppercase tracking-[2px] text-white"
-              >
-                {formula.map((item) => (
-                  <span key={item} className="flex items-center">
-                    <span className="px-5">{item}</span>
-                    <span className="text-[0.7em]">✦</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Course completed CTA band */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.6, ease }}
-          className="relative mt-14 overflow-hidden rounded-3xl bg-[#161616] px-6 py-12 text-white sm:px-12 md:mt-20 md:py-16"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[#f0514e]/25 blur-[110px]"
-          />
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-8">
-            <div className="flex items-center gap-6">
-              <span className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#f0514e] sm:flex">
-                <Check className="h-7 w-7" strokeWidth={2.5} />
-              </span>
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
-                  Finished the playbook?
-                </p>
-                <h3 className="mt-2 max-w-xl text-2xl leading-[1.1] tracking-tight md:text-4xl">
-                  <span className="font-light">Now let us edit, </span>
-                  <span className="font-bold text-[#f0514e]">you sell.</span>
-                </h3>
+            {/* Tags widget */}
+            <div className="widget mb-[35px]">
+              <h3 className="mb-4 text-[0.95rem] font-bold text-[#000]">Skills Covered</h3>
+              <div className="flex flex-wrap gap-2.5">
+                {["Retention editing", "Story structure", "CTA writing", "Pacing", "Sound design"].map(
+                  (tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-[3px] border border-[#ddd] bg-white px-3 py-2 text-[0.75rem] text-[#555] transition-all duration-200 hover:bg-[#eee]"
+                    >
+                      {tag}
+                    </span>
+                  )
+                )}
               </div>
             </div>
+
+            {/* CTA */}
             <Link
               to="/schedule-demo"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#f0514e] px-8 py-4 text-sm font-semibold text-white shadow-lg shadow-[#f0514e]/30 transition hover:opacity-90"
+              className="trusted-display-font inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#eb4537] px-8 text-[1.05rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)]"
             >
-              Start your first video
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              Get one free lesson
+              <ArrowRight className="h-5 w-5" />
             </Link>
-          </div>
-        </motion.div>
+          </aside>
+        </div>
       </div>
+
+      {/* ===== Membership popup ===== */}
+      <AnimatePresence>
+        {memberPrompt && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            onClick={() => setMemberPrompt(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 10 }}
+              transition={{ duration: 0.35, ease }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md overflow-hidden rounded-2xl bg-white p-8 text-center shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setMemberPrompt(false)}
+                aria-label="Close"
+                className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#f1f1f1] text-[#666] transition hover:bg-[#e5e5e5]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#eb4537]/10 text-[#eb4537]">
+                <Crown className="h-8 w-8" />
+              </span>
+
+              <h3 className="trusted-display-font mt-5 text-2xl font-bold leading-tight tracking-tight text-[#000] md:text-3xl">
+                Become a member to{" "}
+                <span className="text-[#eb4537]">unlock this lesson</span>
+              </h3>
+              <p className="mx-auto mt-3 max-w-sm text-[13px] leading-relaxed text-[#666]">
+                Subscribe to one of our packages to get full access to every lesson in the
+                playbook — plus every editing service we offer.
+              </p>
+
+              <ul className="mx-auto mt-5 flex max-w-xs flex-col gap-2.5 text-left">
+                {[
+                  "Full access to all 4 lessons",
+                  "New lessons added monthly",
+                  "Cancel anytime",
+                ].map((point) => (
+                  <li key={point} className="flex items-center gap-2.5 text-[13px] text-[#444]">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#eb4537]/12">
+                      <Check className="h-3 w-3 text-[#eb4537]" strokeWidth={3} />
+                    </span>
+                    {point}
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                to="/pricing"
+                className="trusted-display-font mt-7 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#eb4537] px-8 text-[1.05rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)]"
+              >
+                View plans & pricing
+                <ArrowRight className="h-5 w-5" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMemberPrompt(false)}
+                className="mt-3 text-[11px] font-semibold uppercase tracking-[1.5px] text-[#999] transition hover:text-[#666]"
+              >
+                Maybe later
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
