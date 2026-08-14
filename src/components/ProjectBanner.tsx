@@ -2,8 +2,8 @@ import { Link } from "react-router-dom";
 
 const ProjectBanner = () => {
   return (
-    <section className="bg-white font-sans">
-      <div className="flex w-full flex-col overflow-hidden bg-white shadow-[0_4px_12px_rgba(0,0,0,0.05)] md:flex-row">
+    <section className="bg-[#f2f3f5] font-sans">
+      <div className="flex w-full flex-col overflow-hidden md:flex-row">
         {/* SVG clip-path definition for slanted slices */}
         <svg width="0" height="0" className="absolute" aria-hidden="true">
           <defs>

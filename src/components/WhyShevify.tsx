@@ -143,7 +143,10 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
 
 const WhyShevify = () => {
   return (
-    <section id="why" className="relative overflow-hidden bg-white py-16 md:py-24">
+    <section
+      id="why"
+      className="relative overflow-hidden bg-[#f2f3f5] py-16 md:py-24"
+    >
       <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
         {/* Header Section */}
         <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">

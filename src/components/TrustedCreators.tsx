@@ -51,7 +51,7 @@ const TrustedCreators = () => {
   return (
     <section
       id="trusted-creators"
-      className="relative overflow-hidden bg-white py-16 font-sans text-[#161616] md:py-24"
+      className="relative overflow-hidden bg-[#f2f3f5] py-16 font-sans text-[#161616] md:py-24"
     >
       <div className="pointer-events-none absolute inset-0" aria-hidden="true">
         <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />

@@ -1,10 +1,14 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import SoftwareShowcase from "@/components/SoftwareShowcase";
+import PhotoEditingShowcase from "@/components/PhotoEditingShowcase";
+import VideoLearningShowcase from "@/components/VideoLearningShowcase";
 import WhyShevify from "@/components/WhyShevify";
 import Services from "@/components/Services";
 import HowItWorks from "@/components/HowItWorks";
 import VideoShowcasePreview from "@/components/VideoShowcasePreview";
+import ShevifyGoods from "@/components/ShevifyGoods";
+import Careers from "@/components/Careers";
 import ScheduleDemoSection from "@/components/ScheduleDemoSection";
 import Metrics from "@/components/Metrics";
 import HomePricing from "@/components/HomePricing";
@@ -47,6 +51,26 @@ const Index = () => {
         {/* Portfolio Preview */}
         <Reveal delay={0.08}>
           <VideoShowcasePreview />
+        </Reveal>
+
+        {/* Photo Editing For E-Commerce */}
+        <Reveal delay={0.08}>
+          <PhotoEditingShowcase />
+        </Reveal>
+
+        {/* Learn How To Make Videos That Sell */}
+        <Reveal delay={0.08}>
+          <VideoLearningShowcase />
+        </Reveal>
+
+        {/* Shevify Goods */}
+        <Reveal delay={0.08}>
+          <ShevifyGoods />
+        </Reveal>
+
+        {/* Careers */}
+        <Reveal delay={0.08}>
+          <Careers />
         </Reveal>
 
         {/* Demo Section */}

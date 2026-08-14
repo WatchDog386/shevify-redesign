@@ -73,6 +73,7 @@ export default {
           bright: "#ff6b4a",
         },
         onyx: "#161616",
+        ink: "#0a0a0a",
       },
       borderRadius: {
         lg: "var(--radius)",

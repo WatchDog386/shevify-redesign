@@ -1,12 +1,14 @@
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
+  const isMobile = useIsMobile();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "8%"]);
 
@@ -22,7 +24,7 @@ export function Hero() {
     >
       {/* Giant watermark marquee text */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-[40%] z-[1] -translate-y-1/2 select-none overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-[55%] z-[1] -translate-y-1/2 select-none overflow-hidden"
         aria-hidden="true"
       >
         <motion.div
@@ -43,7 +45,7 @@ export function Hero() {
       {/* Main hero content */}
       <div className="relative z-10 flex flex-grow flex-col justify-start gap-5 pt-[124px] md:justify-between md:gap-10 md:pt-52">
         {/* Top group: mobile stacked + centered, desktop side-by-side columns */}
-        <div className="relative flex flex-col items-center gap-5 text-center md:flex-row md:items-start md:justify-between md:gap-4 md:pl-[75px] md:pr-[75px] md:text-left">
+        <div className="flex flex-col items-center gap-5 text-center md:flex-row md:items-start md:justify-between md:gap-4 md:pl-[75px] md:pr-[75px] md:text-left">
           {/* Left column - hero text */}
           <motion.div
             className="w-full max-w-[320px]"
@@ -71,7 +73,7 @@ export function Hero() {
           {/* Center subject image - in flow on mobile, absolute on desktop */}
           <div className="relative z-[2] w-[190px] max-w-full sm:w-[230px] md:pointer-events-none md:absolute md:left-1/2 md:top-[62%] md:w-[min(56rem,100vw)] md:-translate-x-1/2 md:-translate-y-1/2">
             <motion.div
-              style={{ y }}
+              style={isMobile ? { y } : undefined}
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 1.1, ease }}

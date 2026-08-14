@@ -65,7 +65,7 @@ const CountUp = ({ value, suffix, className }: { value: number; suffix: string; 
 
 const Metrics = () => {
   return (
-    <section className="relative overflow-hidden bg-white py-16 font-sans md:py-24">
+    <section className="relative overflow-hidden bg-[#f2f3f5] py-16 font-sans md:py-24">
       {/* Soft ambient blobs */}
       <div className="pointer-events-none absolute -left-32 top-1/3 h-96 w-96 rounded-full bg-[#3b6cf7]/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />

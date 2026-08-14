@@ -34,7 +34,10 @@ const Services = () => {
   const [active, setActive] = useState<number | null>(null);
 
   return (
-    <section id="services" className="relative overflow-hidden bg-white py-16 font-sans md:py-24">
+    <section
+      id="services"
+      className="relative overflow-hidden bg-[#f2f3f5] py-16 font-sans md:py-24"
+    >
       <div className="mx-auto max-w-[1500px] px-3 md:px-6 lg:px-10">
         <Reveal>
           <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
