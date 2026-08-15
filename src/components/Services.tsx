@@ -57,7 +57,7 @@ const Services = () => {
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className="group relative block overflow-hidden rounded-2xl bg-[#141416] p-6 md:h-[54vh] md:max-h-[560px] md:min-h-[380px] md:p-0"
+                className="group relative flex h-[420px] w-full flex-col overflow-hidden rounded-2xl bg-[#141416] md:h-[54vh] md:max-h-[560px] md:min-h-[380px] md:p-0"
               >
                 <img
                   src={w.image}
