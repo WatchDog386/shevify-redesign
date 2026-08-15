@@ -395,6 +395,32 @@ const GoodsPage = () => {
             </div>
           </motion.div>
 
+          {/* CART ICON — top bar, always visible */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mt-8"
+          >
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => setShowCartReview(true)}
+                className="group relative inline-flex items-center justify-center gap-2.5 rounded-full bg-[#f0514e] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/25 transition-all duration-200 hover:scale-105 hover:opacity-90"
+                aria-label="Review your cart"
+              >
+                <ShoppingCart className="h-5 w-5 transition-transform group-hover:scale-110" />
+                <span className="hidden sm:inline">Review Cart</span>
+                {totalItems > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#f0514e]">
+                    {totalItems}
+                  </span>
+                )}
+              </button>
+            </div>
+          </motion.div>
+
           {/* CART SUMMARY — at top, always visible */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
