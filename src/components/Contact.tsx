@@ -54,7 +54,15 @@ const Contact = () => {
             transition={{ duration: 0.35, ease: "easeOut" }}
           >
             <h2 className="text-4xl md:text-6xl font-semibold tracking-tight">Get in Touch Today</h2>
-            <p className="mt-5 text-base md:text-lg text-muted-foreground">You can reach us by phone at +1 562 784 4966</p>
+            <p className="mt-5 text-base md:text-lg text-muted-foreground">You can reach us on WhatsApp</p>
+            <a
+              href="https://wa.me/message/N2AWPSN2IGVNF1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-2 text-base font-bold text-primary underline decoration-primary/50 underline-offset-4 transition-colors hover:text-primary/80 md:text-lg"
+            >
+              https://wa.me/message/N2AWPSN2IGVNF1
+            </a>
           </motion.div>
         </div>
       </div>

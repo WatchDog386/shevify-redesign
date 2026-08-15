@@ -99,7 +99,7 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
           src={item.img}
           alt={item.title}
           loading="lazy"
-          className="h-full w-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
         />
         <span className={`absolute left-3 top-3 ${getCategoryStyles(item.category)}`}>
           {item.category}

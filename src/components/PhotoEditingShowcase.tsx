@@ -70,7 +70,7 @@ const PhotoEditingShowcase = () => {
             </p>
             <div className="flex flex-wrap justify-center gap-3.5 lg:justify-start">
               <Link
-                to="/schedule-demo"
+                to="/pricing"
                 className="inline-block rounded-[30px] border-2 border-[#ef4545] bg-[#ef4545] px-6 py-3 text-[0.75rem] font-bold uppercase tracking-wide text-white transition-all duration-300 hover:border-[#d13a3a] hover:bg-[#d13a3a]"
               >
                 Get started now
@@ -220,7 +220,7 @@ const PhotoEditingShowcase = () => {
                       ))}
                     </ul>
                     <Link
-                      to="/schedule-demo"
+                      to="/pricing"
                       className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90"
                     >
                       Get started

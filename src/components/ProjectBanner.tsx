@@ -41,7 +41,7 @@ const ProjectBanner = () => {
             production business.
           </p>
           <Link
-            to="/schedule-demo"
+            to="/pricing"
             className="mb-10 w-fit rounded-[25px] bg-[#ef3c3e] px-7 py-3 text-[13px] font-bold tracking-[0.5px] text-white transition-colors hover:bg-[#d63335]"
           >
             GET STARTED
@@ -59,15 +59,15 @@ const ProjectBanner = () => {
               <span className="text-[10px] font-semibold tracking-[0.5px]">CONTACT US</span>
             </Link>
 
-            <a href="tel:8665614250" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
+            <a href="https://wa.me/message/N2AWPSN2IGVNF1" target="_blank" rel="noopener noreferrer" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
               <svg
                 viewBox="0 0 24 24"
                 className="mb-3 h-[26px] w-[26px] fill-[#99a0a5]"
                 aria-hidden="true"
               >
-                <path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z" />
+                <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.62-.93-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.11 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35z" />
               </svg>
-              <span className="text-[10px] font-semibold tracking-[0.5px]">866-561-4250</span>
+              <span className="text-[10px] font-semibold tracking-[0.5px]">WHATSAPP</span>
             </a>
 
             <Link to="/contact" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
@@ -81,7 +81,7 @@ const ProjectBanner = () => {
               <span className="text-[10px] font-semibold tracking-[0.5px]">CHAT</span>
             </Link>
 
-            <a href="mailto:support@shevify.com" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
+            <a href="https://wa.me/message/N2AWPSN2IGVNF1" target="_blank" rel="noopener noreferrer" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
               <svg
                 viewBox="0 0 24 24"
                 className="mb-3 h-[26px] w-[26px] fill-[#99a0a5]"

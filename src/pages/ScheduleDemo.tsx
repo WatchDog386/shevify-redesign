@@ -199,7 +199,7 @@ const ScheduleDemoPage = () => {
                     </li>
                   </ul>
                   <Link
-                    to="/schedule-demo"
+                    to="/pricing"
                     className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90"
                   >
                     Get started

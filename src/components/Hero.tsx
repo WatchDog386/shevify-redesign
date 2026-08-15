@@ -16,7 +16,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[80px] flex min-h-[58svh] w-full flex-col justify-between overflow-hidden px-6 pb-6 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[92px] flex min-h-[58svh] w-full flex-col justify-between overflow-hidden px-6 pb-6 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
