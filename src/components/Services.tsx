@@ -59,12 +59,12 @@ const Services = () => {
                 onBlur={() => setActive(null)}
                 className="group relative flex h-[420px] w-full flex-col overflow-hidden rounded-2xl bg-[#141416]"
               >
-                <div className="relative h-[200px] w-full shrink-0 overflow-hidden">
+                <div className="relative h-[180px] w-full shrink-0 overflow-hidden">
                   <img
                     src={w.image}
                     loading="lazy"
                     alt={w.alt}
-                    className={`block h-full w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out ${
+                    className={`h-full w-full object-contain transition-[transform,opacity] duration-[900ms] ease-out ${
                       active === i ? "scale-105 opacity-90" : "scale-100 opacity-75"
                     }`}
                   />
