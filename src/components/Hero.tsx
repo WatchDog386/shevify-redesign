@@ -102,7 +102,7 @@ export function Hero() {
 
           {/* Right column - expert editors — desktop only */}
           <motion.div
-            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:-mt-[40px] md:ml-auto md:pl-20"
+            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:-mt-[40px] md:ml-auto md:pl-40"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
