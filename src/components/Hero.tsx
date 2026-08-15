@@ -102,12 +102,12 @@ export function Hero() {
 
           {/* Right column - expert editors — desktop only */}
           <motion.div
-            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:ml-auto md:pl-20"
+            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:-mt-[40px] md:ml-auto md:pl-20"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
-            <h2 className="mb-4 whitespace-nowrap text-[3rem] font-extrabold uppercase leading-[0.95] tracking-[-0.5px] text-left">
+            <h2 className="mb-4 whitespace-nowrap text-[1.1rem] font-extrabold uppercase leading-[1.15] tracking-[0.5px] text-left md:text-[2rem] md:leading-[1.1]">
               EXPERT EDITORS
             </h2>
             <p className="mx-auto max-w-[320px] text-[0.95rem] leading-[1.5] text-white/70 md:mx-0 md:text-left">
