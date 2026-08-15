@@ -63,18 +63,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const isMissingSuspendedColumnError = (error: unknown): boolean => {
-  if (!error || typeof error !== "object") {
-    return false;
-  }
-
-  const candidate = error as { code?: unknown; message?: unknown; details?: unknown };
-  const code = typeof candidate.code === "string" ? candidate.code : "";
-  const message = `${typeof candidate.message === "string" ? candidate.message : ""} ${typeof candidate.details === "string" ? candidate.details : ""}`.toLowerCase();
-
-  return code === "42703" || code === "PGRST204" || message.includes("is_suspended");
-};
-
 const isMissingSubscriptionColumnError = (error: unknown): boolean => {
   if (!error || typeof error !== "object") {
     return false;
@@ -219,6 +207,7 @@ const fetchProfile = async (userId: string): Promise<UserProfile | null> => {
 
   const fullSelect =
     "id, email, full_name, role, is_suspended, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at";
+  const minimalSelect = "id, email, full_name, role";
 
   let result: { data: unknown; error: unknown } = await supabase
     .from("profiles")
@@ -229,7 +218,7 @@ const fetchProfile = async (userId: string): Promise<UserProfile | null> => {
   if (result.error && isMissingSubscriptionColumnError(result.error)) {
     result = (await supabase
       .from("profiles")
-      .select("id, email, full_name, role, is_suspended")
+      .select(minimalSelect)
       .eq("id", userId)
       .maybeSingle()) as { data: unknown; error: unknown };
   }
@@ -278,56 +267,57 @@ const ensureProfile = async (
         ? user.user_metadata.name
         : null;
 
-  const payload = {
+  const basePayload = {
     id: user.id,
     email: user.email ?? null,
     full_name: preferredName ?? fullNameFromMetadata,
     role: fallbackRole,
-    subscription_status: "inactive",
   };
+
+  const fullPayload = {
+    ...basePayload,
+    subscription_status: "inactive",
+    is_suspended: false,
+  };
+
+  const midPayload = {
+    ...basePayload,
+    is_suspended: false,
+  };
+
+  const fullSelect =
+    "id, email, full_name, role, is_suspended, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at";
+  const midSelect = "id, email, full_name, role, is_suspended";
+  const minimalSelect = "id, email, full_name, role";
 
   let data: unknown;
   let error: unknown;
 
   const insertWithAll = await supabase
     .from("profiles")
-    .upsert(
-      {
-        ...payload,
-        is_suspended: false,
-      },
-      { onConflict: "id" },
-    )
-    .select(
-      "id, email, full_name, role, is_suspended, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at",
-    )
+    .upsert(fullPayload, { onConflict: "id" })
+    .select(fullSelect)
     .single();
 
   data = insertWithAll.data;
   error = insertWithAll.error;
 
-  if (insertWithAll.error && isMissingSubscriptionColumnError(insertWithAll.error)) {
+  if (error) {
     const fallbackInsert = await supabase
       .from("profiles")
-      .upsert(
-        {
-          ...payload,
-          is_suspended: false,
-        },
-        { onConflict: "id" },
-      )
-      .select("id, email, full_name, role, is_suspended, subscription_status")
+      .upsert(midPayload, { onConflict: "id" })
+      .select(midSelect)
       .single();
 
     data = fallbackInsert.data;
     error = fallbackInsert.error;
   }
 
-  if (insertWithAll.error && isMissingSuspendedColumnError(insertWithAll.error)) {
+  if (error) {
     const minimalInsert = await supabase
       .from("profiles")
-      .upsert(payload, { onConflict: "id" })
-      .select("id, email, full_name, role")
+      .upsert(basePayload, { onConflict: "id" })
+      .select(minimalSelect)
       .single();
 
     data = minimalInsert.data;

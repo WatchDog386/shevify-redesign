@@ -113,6 +113,21 @@ const LoginPage = () => {
     }
   };
 
+  // Session present (e.g. returning from Google OAuth) but the profile is
+  // still loading — show a redirect state instead of flashing the form.
+  if (user && !profile) {
+    return (
+      <section className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#24262c] px-4 text-white">
+        <div className="flex flex-col items-center gap-4 text-center">
+          <Loader2 className="h-8 w-8 animate-spin text-[#18c930]" />
+          <p className="text-[0.95rem] font-medium text-white/80">
+            Signing you in...
+          </p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section
       className="relative min-h-dvh overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-[#24324a] sm:px-6 lg:px-8"

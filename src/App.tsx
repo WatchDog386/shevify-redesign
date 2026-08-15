@@ -47,6 +47,7 @@ const EditorFeedbackPage = lazy(() => import("./pages/dashboard/editor/EditorFee
 import YoutubeAdModal from "./components/YoutubeAdModal";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import { getDashboardPath, isClientAwaitingSubscription } from "@/types/auth";
 
 const queryClient = new QueryClient();
 const appPreloadDurationMs = 900;
@@ -145,6 +146,35 @@ const DashboardRedirect = () => {
     default:
       return <Navigate to="/dashboard/client" replace />;
   }
+};
+
+/**
+ * Catches the OAuth return no matter which page Supabase redirected to
+ * (e.g. the site root with "#access_token=...") and routes the user to
+ * their dashboard, mirroring the email login flow.
+ */
+const OAuthRedirect = () => {
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.includes("access_token=")) return;
+    if (!user || !profile) return;
+
+    // Strip the OAuth tokens from the URL so a refresh can't re-trigger this.
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+
+    if (profile.role === "client" && isClientAwaitingSubscription(profile)) {
+      navigate("/dashboard/client/subscription?reason=subscription_required", { replace: true });
+      return;
+    }
+
+    navigate(getDashboardPath(profile.role), { replace: true });
+  }, [user, profile, navigate, location.pathname, location.search]);
+
+  return null;
 };
 
 const AnimatedRoutes = () => {
@@ -440,6 +470,7 @@ const App = () => {
           <Sonner />
           <BrowserRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
             <AuthProvider>
+              <OAuthRedirect />
               <AnimatedRoutes />
 
               <AnimatePresence mode="wait">
