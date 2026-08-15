@@ -1,15 +1,16 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Check, ShoppingCart, Trash2, Plus, Minus, CreditCard, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
+import { openPaystackCheckout } from "@/lib/paystack";
+import { supabase } from "@/lib/supabase";
 
 const RED = "#f0514e";
 const INK = "#161616";
-const DISPLAY_FONT = "Anton, Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif";
 
 type GoodsVariant = {
   image: string;
@@ -109,13 +110,22 @@ const marqueeItems = [
   "Official merch",
 ];
 
+type CartItem = {
+  id: string;
+  productId: string;
+  productName: string;
+  variant: GoodsVariant;
+  quantity: number;
+};
+
 type ProductCardProps = {
   item: GoodsItem;
   index: number;
   isMember: boolean;
+  onAddToCart: (item: GoodsItem, variant: GoodsVariant) => void;
 };
 
-const ProductCard = ({ item, index, isMember }: ProductCardProps) => {
+const ProductCard = ({ item, index, isMember, onAddToCart }: ProductCardProps) => {
   const [active, setActive] = useState(0);
   const current = item.variants[active];
 
@@ -214,21 +224,13 @@ const ProductCard = ({ item, index, isMember }: ProductCardProps) => {
         </span>
       </div>
 
-      <div className="mt-2 px-0.5">
-        {isMember ? (
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[1.5px] text-[#f0514e]">
-            <Check className="h-3.5 w-3.5" />
-            Free shipping · auto-detected
-          </span>
-        ) : (
-          <span className="text-[11px] font-semibold text-gray-500">
-            + shipping ·{" "}
-            <Link to="/pricing" className="text-[#f0514e] hover:underline">
-              become a member
-            </Link>
-          </span>
-        )}
-      </div>
+      <button
+        type="button"
+        onClick={() => onAddToCart(item, current)}
+        className="mt-2 w-full rounded-full bg-[#161616] py-2.5 text-[11px] font-bold uppercase tracking-[0.5px] text-white transition-opacity duration-200 hover:opacity-90"
+      >
+        Add to Cart
+      </button>
     </motion.article>
   );
 };
@@ -236,6 +238,124 @@ const ProductCard = ({ item, index, isMember }: ProductCardProps) => {
 const GoodsPage = () => {
   const { session, hasActiveSubscription } = useAuth();
   const isMember = hasActiveSubscription;
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const navigate = useNavigate();
+
+  const handleAddToCart = (item: GoodsItem, variant: GoodsVariant) => {
+    setCartItems((prev) => {
+      const existing = prev.find((ci) => ci.productId === item.id && ci.variant.color === variant.color);
+      if (existing) {
+        return prev.map((ci) =>
+          ci.productId === item.id && ci.variant.color === variant.color
+            ? { ...ci, quantity: ci.quantity + 1 }
+            : ci,
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: `${item.id}-${variant.color}-${Date.now()}`,
+          productId: item.id,
+          productName: item.name,
+          variant,
+          quantity: 1,
+        },
+      ];
+    });
+  };
+
+  const updateQuantity = (id: string, delta: number) => {
+    setCartItems((prev) =>
+      prev.map((ci) => (ci.id === id ? { ...ci, quantity: Math.max(1, ci.quantity + delta) } : ci)),
+    );
+  };
+
+  const removeFromCart = (id: string) => {
+    setCartItems((prev) => prev.filter((ci) => ci.id !== id));
+  };
+
+  const totalPrice = cartItems.reduce((sum, ci) => {
+    const priceNum = parseFloat(ci.variant.price.replace(/[^0-9.]/g, ""));
+    return sum + priceNum * ci.quantity;
+  }, 0);
+
+  const totalItems = cartItems.reduce((sum, ci) => sum + ci.quantity, 0);
+
+  const handleCheckout = async () => {
+    if (cartItems.length === 0) return;
+
+    if (!session?.user?.email) {
+      navigate("/signup");
+      return;
+    }
+
+    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
+    if (!publicKey) {
+      alert("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
+      return;
+    }
+
+    const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+    const amountInCents = Math.round(totalPrice * 100);
+    const reference = `shevify_cart_${Date.now()}`;
+
+    setIsProcessing(true);
+    try {
+      await openPaystackCheckout({
+        publicKey,
+        email: session.user.email,
+        amount: amountInCents,
+        currency,
+        reference,
+        metadata: {
+          cart_items: cartItems.map((ci) => ({
+            product_id: ci.productId,
+            product_name: ci.productName,
+            variant_color: ci.variant.color,
+            quantity: ci.quantity,
+            unit_price: ci.variant.price,
+          })),
+          total_items: totalItems,
+          is_member: isMember,
+        },
+        onSuccess: async (paymentReference) => {
+          if (supabase) {
+            const { error: paymentError } = await supabase
+              .from("goods_payments")
+              .insert({
+                client_id: session.user.id,
+                product_id: cartItems.map((ci) => ci.productId).join(","),
+                product_name: `${cartItems.map((ci) => ci.productName).join(", ")} (x${totalItems})`,
+                variant_color: cartItems.map((ci) => ci.variant.color).join(","),
+                amount_cents: amountInCents,
+                currency,
+                status: "paid",
+                provider: "paystack",
+                provider_reference: paymentReference,
+                note: `Cart checkout: ${totalItems} item(s)`,
+                paid_at: new Date().toISOString(),
+              });
+
+            if (paymentError && paymentError.code !== "23503") {
+              console.error("Goods payment record error:", paymentError);
+            }
+          }
+
+          setCartItems([]);
+          alert(`Payment completed! Thank you for your purchase of ${totalItems} item(s).`);
+        },
+        onClose: () => {
+          console.log("Paystack checkout closed by user");
+        },
+      });
+    } catch (err) {
+      console.error("Paystack error:", err);
+      alert("Unable to start Paystack checkout. Please try again.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-white text-[#161616]">
@@ -270,6 +390,89 @@ const GoodsPage = () => {
             </div>
           </motion.div>
 
+          {/* CART SUMMARY — at top, always visible */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="mt-8"
+          >
+            <div className="rounded-2xl border border-gray-200 bg-[#fafafa] p-5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <span className="text-sm font-semibold text-[#161616]">
+                    {totalItems} item{totalItems !== 1 ? "s" : ""} in cart
+                  </span>
+                  {totalItems > 0 && (
+                    <span className="text-sm font-bold text-[#f0514e]">${totalPrice.toFixed(2)}</span>
+                  )}
+                </div>
+
+                {cartItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleCheckout}
+                    disabled={isProcessing}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/20 transition hover:opacity-90 disabled:opacity-60"
+                  >
+                    {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                    Checkout
+                  </button>
+                )}
+              </div>
+
+              {/* Expandable cart items */}
+              {cartItems.length > 0 && (
+                <div className="mt-4 grid gap-3">
+                  {cartItems.map((ci) => (
+                    <div
+                      key={ci.id}
+                      className="flex items-center justify-between rounded-xl border border-white/20 bg-white p-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={ci.variant.image}
+                          alt={ci.productName}
+                          className="h-12 w-12 rounded-lg object-cover"
+                        />
+                        <div>
+                          <p className="text-sm font-semibold text-[#161616]">{ci.productName}</p>
+                          <p className="text-xs text-gray-500">
+                            {ci.variant.price} · Qty:{" "}
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(ci.id, -1)}
+                              className="inline-block w-5 text-center text-[#f0514e]"
+                            >
+                              <Minus className="h-3 w-3" />
+                            </button>
+                            <span className="mx-1">{ci.quantity}</span>
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(ci.id, 1)}
+                              className="inline-block w-5 text-center text-[#f0514e]"
+                            >
+                              <Plus className="h-3 w-3" />
+                            </button>
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(ci.id)}
+                        className="text-gray-400 hover:text-[#f0514e]"
+                        aria-label={`Remove ${ci.productName} from cart`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+
           {/* THE GOODS — featured grid with variant swatches */}
           <div className="mt-14 md:mt-20">
             <motion.div
@@ -294,7 +497,13 @@ const GoodsPage = () => {
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
               {goods.map((item, index) => (
-                <ProductCard key={item.id} item={item} index={index} isMember={isMember} />
+                <ProductCard
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  isMember={isMember}
+                  onAddToCart={handleAddToCart}
+                />
               ))}
 
               <motion.article
@@ -363,8 +572,8 @@ const GoodsPage = () => {
             </div>
 
             <div className="grid grid-cols-2 gap-4 md:gap-5">
-              <ProductCard item={goods[5]} index={0} isMember={isMember} />
-              <ProductCard item={goods[6]} index={1} isMember={isMember} />
+              <ProductCard item={goods[5]} index={0} isMember={isMember} onAddToCart={handleAddToCart} />
+              <ProductCard item={goods[6]} index={1} isMember={isMember} onAddToCart={handleAddToCart} />
             </div>
           </motion.div>
 
