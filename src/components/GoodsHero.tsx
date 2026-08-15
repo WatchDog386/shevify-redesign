@@ -77,7 +77,7 @@ const GoodsHero = () => {
         </div>
 
         {/* Mobile buttons — below image, side by side */}
-        <div className="flex w-full max-w-[650px] justify-center gap-3 lg:hidden">
+        <div className="mt-7 flex w-full max-w-[650px] justify-center gap-3 lg:hidden">
           <Link
             to="/goods"
             className="inline-flex flex-1 items-center justify-center rounded-[50px] border-2 border-[#ef4444] bg-[#ef4444] px-4 py-2.5 text-[0.72rem] font-extrabold uppercase tracking-[0.5px] text-white transition-all duration-300 hover:border-[#dc2626] hover:bg-[#dc2626]"
