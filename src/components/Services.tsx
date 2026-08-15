@@ -65,7 +65,7 @@ const Services = () => {
                   height={1500}
                   loading="lazy"
                   alt={w.alt}
-                  className={`absolute inset-0 h-full w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out ${
+                  className={`absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-[900ms] ease-out md:object-cover ${
                     active === i ? "scale-105 opacity-90" : "scale-100 opacity-75"
                   }`}
                 />

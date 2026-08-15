@@ -55,7 +55,7 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-start gap-3 pt-[84px] md:justify-between md:gap-10 md:pt-52">
+      <div className="relative z-10 flex flex-grow flex-col justify-start gap-3 pt-[110px] md:justify-between md:gap-10 md:pt-52">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
         <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
