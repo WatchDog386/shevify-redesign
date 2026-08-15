@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
@@ -19,11 +19,12 @@ import {
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
+  type SubscriptionPlan,
 } from "@/lib/subscriptionPlans";
 
 const SubscriptionPage = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { profile, session, refreshProfile, activateSubscription, hasActiveSubscription } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -37,33 +38,50 @@ const SubscriptionPage = () => {
   const customAmount = getCustomAmount(customVideoCount);
 
   const selectedPlanId = searchParams.get("plan") ?? profile?.subscriptionPlanId ?? "silver";
-  const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : profile?.subscriptionBillingCycle ?? "yearly") as BillingCycle;
+  const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : (profile?.subscriptionBillingCycle ?? "yearly")) as BillingCycle;
 
-  const selectedPlan = useMemo(() => {
+  const [planId, setPlanId] = useState<string>(selectedPlanId);
+  const [billingCycle, setBillingCycle] = useState<BillingCycle>(selectedBillingCycle);
+
+  const selectedPlan: SubscriptionPlan = useMemo(() => {
     if (isCustomMode) {
       return customPlan;
     }
-    return getSubscriptionPlan(selectedPlanId) ?? subscriptionPlans[1];
-  }, [isCustomMode, selectedPlanId]);
-  const effectiveBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
+    return getSubscriptionPlan(planId) ?? subscriptionPlans[1];
+  }, [isCustomMode, planId]);
+
+  const effectiveBillingCycle: BillingCycle = isCustomMode ? "monthly" : billingCycle;
+
   const selectedAmount = useMemo(() => {
-    return isCustomMode ? customAmount : getCheckoutAmount(selectedPlan, selectedBillingCycle);
-  }, [customAmount, isCustomMode, selectedBillingCycle, selectedPlan]);
+    return isCustomMode ? customAmount : getCheckoutAmount(selectedPlan, billingCycle);
+  }, [customAmount, isCustomMode, billingCycle, selectedPlan]);
 
   useEffect(() => {
-    if (profile?.subscriptionPlanId && !isForcedCheckout) {
-      setMessage(`Loaded your ${profile.subscriptionPlanId} plan from your account profile.`);
-    }
-    if (isForcedCheckout) {
-      setMessage("Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace.");
-    }
-  }, [profile?.subscriptionPlanId, isForcedCheckout]);
+    setPlanId(selectedPlanId);
+    setBillingCycle(selectedBillingCycle);
+  }, [selectedPlanId, selectedBillingCycle]);
 
+  // If the user is switching an active subscription, hide the auto-redirect
+  // so they can actually modify the plan. Only auto-redirect when there is
+  // no active subscription yet (i.e. first-time checkout / forced checkout).
   useEffect(() => {
-    if (hasActiveSubscription) {
+    if (hasActiveSubscription && !isForcedCheckout && !searchParams.get("plan")) {
       navigate("/dashboard/client", { replace: true });
     }
-  }, [hasActiveSubscription, navigate]);
+  }, [hasActiveSubscription, isForcedCheckout, navigate, searchParams]);
+
+  const handleSelectPlan = (id: string) => {
+    if (isCustomMode) return;
+    setPlanId(id);
+    setSearchParams({ plan: id, billing: billingCycle }, { replace: true });
+    setMessage(`Plan switched to ${getSubscriptionPlan(id)?.name ?? id}. Confirm the new amount and continue to Paystack.`);
+    setError(null);
+  };
+
+  const handleSwitchBilling = (cycle: BillingCycle) => {
+    setBillingCycle(cycle);
+    setSearchParams({ plan: planId, billing: cycle }, { replace: true });
+  };
 
   const handleCheckout = async () => {
     if (isProcessing) {
@@ -74,7 +92,7 @@ const SubscriptionPage = () => {
       navigate(
         isCustomMode
           ? `/signup?mode=custom&videos=${customVideoCount}`
-          : `/signup?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`,
+          : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
       );
       return;
     }
@@ -95,10 +113,10 @@ const SubscriptionPage = () => {
       const amountInCents = Math.round(selectedAmount * 100);
       const reference = isCustomMode
         ? `shevify_custom_${customVideoCount}_${Date.now()}`
-        : `shevify_${selectedPlan.id}_${selectedBillingCycle}_${Date.now()}`;
+        : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}`;
       const checkoutNote = isCustomMode
         ? `Custom payment: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-        : `${selectedPlan.name} subscription (${selectedBillingCycle})`;
+        : `${selectedPlan.name} subscription (${billingCycle})`;
 
       if (amountInCents <= 0) {
         throw new Error("Invalid amount. Please check your plan selection.");
@@ -184,17 +202,23 @@ const SubscriptionPage = () => {
     }
   };
 
+  const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
+
   return (
     <DashboardShell role="client" title="Subscription" subtitle="Review your package and complete payment with Paystack">
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
-            {isForcedCheckout ? "Activate your account" : isCustomMode ? "Complete your custom payment" : "Complete your subscription checkout"}
+            {isForcedCheckout ? "Activate your account" : isCustomMode ? "Complete your custom payment" : hasActiveSubscription ? "Change your plan" : "Complete your subscription checkout"}
           </h2>
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
               ? `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
-              : "Your package is selected already. Confirm amount and continue to Paystack."}
+              : isForcedCheckout
+                ? "Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace."
+                : hasActiveSubscription
+                  ? "Select a new package below — the checkout amount will update to the new price."
+                  : "Your package is selected already. Confirm amount and continue to Paystack."}
           </p>
 
           {message && (
@@ -209,6 +233,76 @@ const SubscriptionPage = () => {
             </div>
           )}
 
+          {/* ===== Plan selector — make "Change plan" actually change the price ===== */}
+          {!isCustomMode && (
+            <div className="mt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Choose your package</p>
+                <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-2 py-1">
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBilling("monthly")}
+                    className={`rounded-lg px-3 py-1 text-[12px] font-bold transition ${
+                      billingCycle === "monthly"
+                        ? "bg-[#b7ff4a] text-black"
+                        : "text-white/65 hover:text-white"
+                    }`}
+                  >
+                    Monthly
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchBilling("yearly")}
+                    className={`rounded-lg px-3 py-1 text-[12px] font-bold transition ${
+                      billingCycle === "yearly"
+                        ? "bg-[#b7ff4a] text-black"
+                        : "text-white/65 hover:text-white"
+                    }`}
+                  >
+                    Yearly
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {subscriptionPlans.map((plan) => {
+                  const active = plan.id === planId;
+                  const isCurrentActive = plan.id === (profile?.subscriptionPlanId ?? null);
+                  return (
+                    <button
+                      key={plan.id}
+                      type="button"
+                      onClick={() => handleSelectPlan(plan.id)}
+                      className={`relative rounded-2xl border px-4 py-4 text-left transition ${
+                        active
+                          ? "border-[#b7ff4a]/60 bg-[#b7ff4a]/10 shadow-[0_10px_24px_rgba(183,255,74,0.12)]"
+                          : "border-white/10 bg-white/5 hover:bg-white/10"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-sm font-semibold text-white">{plan.name}</span>
+                        {active && (
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#b7ff4a] text-black">
+                            <Check className="h-3 w-3" strokeWidth={3} />
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 text-2xl font-bold tracking-tight text-white">
+                        ${monthlyAmount(plan)}
+                        <span className="ml-1 text-xs font-normal text-white/50">/mo</span>
+                      </p>
+                      {isCurrentActive && !active && (
+                        <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[1px] text-white/40">
+                          your current plan
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Selected package</p>
@@ -219,7 +313,7 @@ const SubscriptionPage = () => {
                   : `${getBillingCycleLabel(effectiveBillingCycle)} billing`}
               </p>
               <p className="mt-2 text-sm text-white/58">
-                {isCustomMode ? selectedPlan.summary : selectedPlan.summary}
+                {selectedPlan.summary}
               </p>
             </div>
 
@@ -238,7 +332,7 @@ const SubscriptionPage = () => {
           {hasActiveSubscription ? (
             <div className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-100">
               <CheckCircle2 className="h-4 w-4" />
-              Your subscription is active. Redirecting to the dashboard...
+              Your subscription is active. Switching the plan above creates a new payment.
             </div>
           ) : null}
 
@@ -250,7 +344,7 @@ const SubscriptionPage = () => {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {isProcessing ? "Opening Paystack..." : "Continue to Paystack"}
+              {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
               {!isProcessing && <ArrowRight className="h-4 w-4" />}
             </button>
 
@@ -260,7 +354,7 @@ const SubscriptionPage = () => {
               className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               <ArrowLeft className="h-4 w-4" />
-              Change plan
+              Compare all plans
             </button>
           </div>
         </div>

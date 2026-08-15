@@ -10,7 +10,9 @@ import {
   Lock,
   X,
   Crown,
+  Unlock,
 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -68,16 +70,26 @@ const VideoLearningShowcase = () => {
   const [active, setActive] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [memberPrompt, setMemberPrompt] = useState(false);
-  const [pendingLesson, setPendingLesson] = useState<number | null>(null);
   const lesson = lessons[active];
   const navigate = useNavigate();
+  const { hasActiveSubscription } = useAuth();
+  const isMember = hasActiveSubscription;
 
   const selectLesson = (index: number) => {
+    if (!isMember) {
+      setMemberPrompt(true);
+      return;
+    }
     setActive(index);
+    setPlaying(true);
   };
 
   const handlePlayClick = () => {
-    setMemberPrompt(true);
+    if (!isMember) {
+      setMemberPrompt(true);
+      return;
+    }
+    setPlaying(true);
   };
 
   const handleGoToPricing = () => {
@@ -154,9 +166,9 @@ const VideoLearningShowcase = () => {
                           <Play className="ml-0.5 h-6 w-6" fill="currentColor" />
                         </span>
                       </span>
-                      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded bg-[#eb4537] px-2 py-1 text-[9px] font-bold uppercase tracking-[1px] text-white">
-                        <Lock className="h-2.5 w-2.5" />
-                        Lesson {item.number}
+                      <span className={`absolute left-3 top-3 inline-flex items-center gap-1 rounded px-2 py-1 text-[9px] font-bold uppercase tracking-[1px] text-white ${isMember ? "bg-green-600" : "bg-[#eb4537]"}`}>
+                        {isMember ? <Unlock className="h-2.5 w-2.5" /> : <Lock className="h-2.5 w-2.5" />}
+                        {isMember ? "Unlocked" : `Lesson ${item.number}`}
                       </span>
                     </div>
 

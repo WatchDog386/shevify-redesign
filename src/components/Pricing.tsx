@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ChevronLeft } from "lucide-react";
+import { Check, ChevronLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { formatUsd, subscriptionPlans } from "@/lib/subscriptionPlans";
+import { useAuth } from "@/context/AuthContext";
+import {
+  getSubscriptionPlan,
+  type BillingCycle,
+} from "@/lib/subscriptionPlans";
 
 const plans = [
   {
@@ -87,13 +91,36 @@ const Pricing = () => {
 
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { session, profile } = useAuth();
+
+  const currentPlanId = profile?.subscriptionPlanId ?? null;
+  const currentBillingCycle: BillingCycle =
+    profile?.subscriptionBillingCycle ?? "yearly";
+
+  const isChangingPlan = Boolean(profile && profile.role === "client");
 
   const handleSubscribe = (planId: string, price: number, billing: "monthly" | "yearly") => {
-    toast({ title: "Redirecting", description: "Please create your account to continue with your selected plan." });
-    navigate(`/signup?plan=${planId}&billing=${billing}`);
+    const target = session?.user
+      ? `/dashboard/client/subscription?plan=${planId}&billing=${billing}`
+      : `/signup?plan=${planId}&billing=${billing}`;
+
+    toast({
+      title: session?.user ? "Updating your plan" : "Redirecting",
+      description: session?.user
+        ? "Taking you to checkout with your newly selected plan."
+        : "Please create your account to continue with your selected plan.",
+    });
+
+    navigate(target);
   };
 
   const savings = (monthly: number, yearly: number) => Math.round((1 - yearly / monthly) * 100);
+
+  const isCurrentPlan = (planId: string) => {
+    if (!isChangingPlan || !currentPlanId) return false;
+    if (planId !== currentPlanId) return false;
+    return yearly ? currentBillingCycle === "yearly" : currentBillingCycle === "monthly";
+  };
 
   return (
     <div className="min-h-screen bg-[#111111] font-sans">
@@ -104,10 +131,12 @@ const Pricing = () => {
 
         <div className="text-center mb-12">
           <h1 className="text-4xl md:text-[44px] font-light text-white mb-4">
-            Simple, Transparent Pricing
+            {isChangingPlan ? "Change Your Plan" : "Simple, Transparent Pricing"}
           </h1>
           <p className="text-[15px] text-gray-300 mb-6">
-            Choose the plan that fits your project needs
+            {isChangingPlan
+              ? "Select a new package — your checkout will update to the new price."
+              : "Choose the plan that fits your project needs"}
           </p>
 
           <div className="inline-flex items-center gap-3 bg-[#27272a] rounded-xl px-4 py-2">
@@ -141,6 +170,7 @@ const Pricing = () => {
           {plans.map((plan, i) => {
             const price = yearly ? plan.yearly : plan.monthly;
             const save = savings(plan.monthly, plan.yearly);
+            const current = isCurrentPlan(plan.id);
 
             return (
               <motion.div
@@ -148,18 +178,27 @@ const Pricing = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className={`bg-[#27272a] shadow-2xl rounded-2xl flex flex-col border ${
-                  activeIndex === i
-                    ? "shadow-xl scale-[1.02] border-[#f0514e]/40"
-                    : "cursor-pointer hover:border-[#444] border-[#333]"
+                className={`bg-[#27272a] shadow-2xl rounded-2xl flex flex-col relative border ${
+                  current
+                    ? "shadow-xl scale-[1.02] border-[#b7ff4a]/60"
+                    : activeIndex === i
+                      ? "shadow-xl scale-[1.02] border-[#f0514e]/40"
+                      : "cursor-pointer hover:border-[#444] border-[#333]"
                 }`}
                 onClick={() => setActiveIndex(activeIndex === i ? -1 : i)}
               >
+                {current && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[#b7ff4a] px-3 py-1 text-[10px] font-bold uppercase tracking-[1.5px] text-black">
+                    <Check className="h-3 w-3" strokeWidth={3} />
+                    Current plan
+                  </span>
+                )}
+
                 <div className="p-6 flex flex-col h-full">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-bold text-white">{plan.name}</h3>
-                      {plan.popular && (
+                      {plan.popular && !current && (
                         <span className="bg-[#f0514e] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg leading-none">
                           Most Popular
                         </span>
@@ -215,11 +254,20 @@ const Pricing = () => {
                       e.stopPropagation();
                       handleSubscribe(plan.id, price, yearly ? "yearly" : "monthly");
                     }}
-                    className={`w-full bg-[#00d084] text-white text-[11px] font-medium lowercase tracking-wider px-6 py-2.5 rounded-full hover:opacity-90 transition-all duration-200 ${
-                      activeIndex === i ? "opacity-100" : "opacity-70 hover:opacity-100"
+                    disabled={current}
+                    className={`w-full text-white text-[11px] font-medium lowercase tracking-wider px-6 py-2.5 rounded-full transition-all duration-200 ${
+                      current
+                        ? "bg-[#b7ff4a]/20 text-white/50 cursor-not-allowed"
+                        : activeIndex === i
+                          ? "bg-[#00d084] hover:opacity-90 opacity-100"
+                          : "bg-[#00d084] opacity-70 hover:opacity-100"
                     }`}
                   >
-                    subscribe now
+                    {current
+                      ? "your current plan"
+                      : isChangingPlan
+                        ? "switch to this plan"
+                        : "subscribe now"}
                   </motion.button>
                 </div>
               </motion.div>
