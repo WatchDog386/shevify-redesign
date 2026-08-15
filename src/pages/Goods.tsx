@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ArrowRight, Check, ShoppingCart, Trash2, Plus, Minus, CreditCard, Loader2 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
@@ -240,7 +240,7 @@ const GoodsPage = () => {
   const isMember = hasActiveSubscription;
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
-  const navigate = useNavigate();
+  const [showCartReview, setShowCartReview] = useState(false);
 
   const handleAddToCart = (item: GoodsItem, variant: GoodsVariant) => {
     setCartItems((prev) => {
@@ -285,11 +285,6 @@ const GoodsPage = () => {
   const handleCheckout = async () => {
     if (cartItems.length === 0) return;
 
-    if (!session?.user?.email) {
-      navigate("/signup");
-      return;
-    }
-
     const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
     if (!publicKey) {
       alert("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
@@ -300,11 +295,20 @@ const GoodsPage = () => {
     const amountInCents = Math.round(totalPrice * 100);
     const reference = `shevify_cart_${Date.now()}`;
 
+    let email = session?.user?.email ?? "";
+    if (!email) {
+      email = window.prompt("Enter your email to receive your order confirmation:") ?? "";
+      if (!email || !email.includes("@")) {
+        alert("A valid email is required to complete your purchase.");
+        return;
+      }
+    }
+
     setIsProcessing(true);
     try {
       await openPaystackCheckout({
         publicKey,
-        email: session.user.email,
+        email,
         amount: amountInCents,
         currency,
         reference,
@@ -318,13 +322,14 @@ const GoodsPage = () => {
           })),
           total_items: totalItems,
           is_member: isMember,
+          client_id: session?.user?.id ?? null,
         },
         onSuccess: async (paymentReference) => {
           if (supabase) {
             const { error: paymentError } = await supabase
               .from("goods_payments")
               .insert({
-                client_id: session.user.id,
+                client_id: session?.user?.id ?? null,
                 product_id: cartItems.map((ci) => ci.productId).join(","),
                 product_name: `${cartItems.map((ci) => ci.productName).join(", ")} (x${totalItems})`,
                 variant_color: cartItems.map((ci) => ci.variant.color).join(","),
@@ -400,25 +405,37 @@ const GoodsPage = () => {
           >
             <div className="rounded-2xl border border-gray-200 bg-[#fafafa] p-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <span className="text-sm font-semibold text-[#161616]">
-                    {totalItems} item{totalItems !== 1 ? "s" : ""} in cart
-                  </span>
-                  {totalItems > 0 && (
-                    <span className="text-sm font-bold text-[#f0514e]">${totalPrice.toFixed(2)}</span>
-                  )}
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-semibold text-[#161616]">
+                      {totalItems} item{totalItems !== 1 ? "s" : ""} in cart
+                    </span>
+                    {totalItems > 0 && (
+                      <span className="text-sm font-bold text-[#f0514e]">${totalPrice.toFixed(2)}</span>
+                    )}
+                  </div>
                 </div>
 
                 {cartItems.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleCheckout}
-                    disabled={isProcessing}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/20 transition hover:opacity-90 disabled:opacity-60"
-                  >
-                    {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                    Checkout
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowCartReview(true)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] p-2 text-white hover:bg-[#d94a42]"
+                      aria-label="Review cart items"
+                      title="Review cart"
+                    >
+                      <ShoppingCart className="h-5 w-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCheckout}
+                      disabled={isProcessing}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/20 transition hover:opacity-90 disabled:opacity-60"
+                    >
+                      {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                      Checkout
+                    </button>
+                  </>
                 )}
               </div>
 
@@ -470,10 +487,87 @@ const GoodsPage = () => {
                   ))}
                 </div>
               )}
-            </div>
-          </motion.div>
+            </motion.div>
 
-          {/* THE GOODS — featured grid with variant swatches */}
+          {showCartReview && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+              onClick={() => setShowCartReview(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95, y: -20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.95, y: -20 }}
+                transition={{ duration: 0.25, ease }}
+                className="relative w-full max-w-md rounded-2xl border border-gray-700 bg-[#1a1a1a] p-6 text-white shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  onClick={() => setShowCartReview(false)}
+                  className="absolute right-4 top-4 text-gray-400 hover:text-white"
+                  aria-label="Close cart review"
+                >
+                  ✕
+                </button>
+
+                <h3 className="mb-6 text-xl font-bold text-[#f0514e]">Your Cart</h3>
+
+                <div className="space-y-4 max-h-80 overflow-y-auto">
+                  {cartItems.map((ci) => (
+                    <div key={ci.id} className="flex items-center gap-3">
+                      <img
+                        src={ci.variant.image}
+                        alt={ci.productName}
+                        className="h-14 w-14 rounded-lg object-cover"
+                      />
+                      <div className="flex-1">
+                        <p className="font-semibold">{ci.productName}</p>
+                        <p className="text-sm text-gray-400">
+                          {ci.variant.price} · Qty: {ci.quantity}
+                        </p>
+                      </div>
+                      <span className="text-sm font-bold text-white">
+                        ${(parseFloat(ci.variant.price.replace(/[^0-9.]/g, "")) * ci.quantity).toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 border-t border-gray-700 pt-4">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-400">Subtotal</span>
+                    <span>${totalPrice.toFixed(2)}</span>
+                  </div>
+                  {isMember && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-400">Shipping</span>
+                      <span className="text-[#f0514e]">FREE</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between border-t border-gray-700 pt-3 text-lg font-bold">
+                    <span>Total</span>
+                    <span className="text-[#f0514e]">${totalPrice.toFixed(2)}</span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowCartReview(false);
+                    handleCheckout();
+                  }}
+                  disabled={isProcessing}
+                  className="mt-6 w-full rounded-full bg-[#f0514e] py-3 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/30 transition hover:opacity-90 disabled:opacity-60"
+                >
+                  {isProcessing ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Proceed to Paystack"}
+                </button>
+              </motion.div>
+            </motion.div>
+          )}
           <div className="mt-14 md:mt-20">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
