@@ -241,6 +241,9 @@ const GoodsPage = () => {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [showCartReview, setShowCartReview] = useState(false);
+  const [showEmailPopup, setShowEmailPopup] = useState(false);
+  const [checkoutEmail, setCheckoutEmail] = useState("");
+  const [proceedToPaystack, setProceedToPaystack] = useState<((email: string) => void) | null>(null);
 
   const handleAddToCart = (item: GoodsItem, variant: GoodsVariant) => {
     setCartItems((prev) => {
@@ -282,7 +285,7 @@ const GoodsPage = () => {
 
   const totalItems = cartItems.reduce((sum, ci) => sum + ci.quantity, 0);
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (emailOverride?: string) => {
     if (cartItems.length === 0) return;
 
     const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
@@ -291,18 +294,22 @@ const GoodsPage = () => {
       return;
     }
 
+    let email = emailOverride ?? session?.user?.email ?? "";
+    if (!email) {
+      setProceedToPaystack(() => handleCheckout);
+      setCheckoutEmail("");
+      setShowEmailPopup(true);
+      return;
+    }
+
+    if (!email.includes("@")) {
+      alert("Please enter a valid email address.");
+      return;
+    }
+
     const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
     const amountInCents = Math.round(totalPrice * 100);
     const reference = `shevify_cart_${Date.now()}`;
-
-    let email = session?.user?.email ?? "";
-    if (!email) {
-      email = window.prompt("Enter your email to receive your order confirmation:") ?? "";
-      if (!email || !email.includes("@")) {
-        alert("A valid email is required to complete your purchase.");
-        return;
-      }
-    }
 
     setIsProcessing(true);
     try {
@@ -592,9 +599,70 @@ const GoodsPage = () => {
                   {isProcessing ? <Loader2 className="mx-auto h-5 w-5 animate-spin" /> : "Proceed to Paystack"}
                 </button>
               </motion.div>
-            </motion.div>
-          )}
-          <div className="mt-14 md:mt-20">
+              </motion.div>
+            )}
+
+            {showEmailPopup && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
+                onClick={() => setShowEmailPopup(false)}
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95, y: -20 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -20 }}
+                  transition={{ duration: 0.25, ease }}
+                  className="relative w-full max-w-sm rounded-2xl border border-gray-700 bg-[#1a1a1a] p-6 text-white shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setShowEmailPopup(false)}
+                    className="absolute right-4 top-4 text-gray-400 hover:text-white"
+                    aria-label="Close"
+                  >
+                    ✕
+                  </button>
+
+                  <h3 className="mb-2 text-xl font-bold text-[#f0514e]">Enter your email</h3>
+                  <p className="mb-4 text-sm text-gray-400">
+                    We'll use this to send you your order confirmation and receipt.
+                  </p>
+
+                  <input
+                    type="email"
+                    placeholder="you@example.com"
+                    value={checkoutEmail}
+                    onChange={(e) => setCheckoutEmail(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        setShowEmailPopup(false);
+                        handleCheckout(checkoutEmail.trim());
+                      }
+                    }}
+                    className="w-full rounded-lg border border-gray-600 bg-[#2a2a2a] px-4 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition focus:border-[#f0514e]"
+                    autoFocus
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEmailPopup(false);
+                      handleCheckout(checkoutEmail.trim());
+                    }}
+                    disabled={!checkoutEmail.trim() || !checkoutEmail.includes("@")}
+                    className="mt-4 w-full rounded-full bg-[#f0514e] py-2.5 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/30 transition hover:opacity-90 disabled:opacity-60"
+                  >
+                    Continue to Paystack
+                  </button>
+                </motion.div>
+              </motion.div>
+            )}
+            <div className="mt-14 md:mt-20">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
