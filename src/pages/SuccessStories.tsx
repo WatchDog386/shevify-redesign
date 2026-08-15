@@ -10,6 +10,7 @@ import {
   Check,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -212,7 +213,10 @@ const CaseStudyCard = ({ item, index }: { item: (typeof caseStudies)[number]; in
 const SuccessStoriesPage = () => {
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden bg-white transition-colors dark:bg-[#05070c]">
-      <Navbar />
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+      <BackToHome />
       <main className="flex-1">
         {/* ===== CASE STUDIES SECTION ===== */}
         <section className="pb-14">
@@ -301,7 +305,9 @@ const SuccessStoriesPage = () => {
           </div>
         </section>
       </main>
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 };

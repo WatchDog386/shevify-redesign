@@ -8,7 +8,7 @@ const FaqHero = () => {
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,12,23,0.82)_0%,rgba(8,12,23,0.6)_48%,rgba(8,12,23,0.7)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,88,72,0.16),transparent_45%)]" />
 
-      <div className="relative mx-auto flex min-h-[520px] w-full max-w-[1280px] items-start px-6 pb-10 pt-32 md:px-10 md:pt-36 lg:min-h-[540px]">
+      <div className="relative mx-auto flex min-h-[520px] w-full max-w-[1280px] items-start px-6 pb-10 pt-10 md:px-10 md:pt-36 lg:min-h-[540px]">
         <div className="mx-auto w-full max-w-[840px] text-center text-white">
           <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-[#ff5a4d] md:text-[12px]">
             Support Center

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useLayoutEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 interface PageTransitionProps {
@@ -9,8 +9,8 @@ const PageTransition = ({ children }: PageTransitionProps) => {
   const shouldReduceMotion = useReducedMotion();
   const movecoEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
 
   if (shouldReduceMotion) {

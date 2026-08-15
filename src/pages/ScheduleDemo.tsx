@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
+import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/motion/Reveal";
 import ScheduleDemoForm from "@/components/ScheduleDemoForm";
@@ -13,7 +14,10 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const ScheduleDemoPage = () => {
   return (
     <div className="min-h-dvh overflow-x-hidden bg-white transition-colors">
-      <Navbar />
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+      <BackToHome />
       <main>
         {/* ============ HERO BANNER — white ============ */}
         <section className="relative overflow-hidden font-sans">
@@ -213,7 +217,9 @@ const ScheduleDemoPage = () => {
           </div>
         </section>
       </main>
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import GoodsHero from "@/components/GoodsHero";
 import { useAuth } from "@/context/AuthContext";
@@ -239,7 +240,10 @@ const GoodsPage = () => {
 
   return (
     <div className="min-h-dvh overflow-x-hidden bg-white text-[#161616]">
-      <Navbar />
+      <div className="hidden md:block">
+        <Navbar />
+      </div>
+      <BackToHome />
       <main>
         <GoodsHero />
 
@@ -486,7 +490,9 @@ const GoodsPage = () => {
           </motion.div>
         </div>
       </main>
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 };
