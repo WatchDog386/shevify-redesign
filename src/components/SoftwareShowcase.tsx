@@ -1,6 +1,20 @@
-import { motion } from "framer-motion";
+import { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const slides = ["/software.png", "/softwares2.png"];
 
 const SoftwareShowcase = () => {
+  const [index, setIndex] = useState(0);
+
+  const next = useCallback(() => {
+    setIndex((prev) => (prev + 1) % slides.length);
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(next, 3500);
+    return () => clearInterval(timer);
+  }, [next]);
+
   return (
     <section
       className="relative overflow-hidden py-3 md:py-8"
@@ -35,37 +49,37 @@ const SoftwareShowcase = () => {
           </h2>
         </motion.div>
 
-        {/* Mobile: stacked layout — first software top, person center, second software bottom */}
-        <div className="flex flex-col gap-1.5 md:hidden">
-          <motion.img
-            src="/software.png"
-            alt="Video editing software"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="block w-full object-contain"
-          />
+        {/* Mobile: slideshow — software.png then softwares2.png */}
+        <div className="relative md:hidden">
+          <div className="relative overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={index}
+                src={slides[index]}
+                alt="Video editing software"
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -40 }}
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="block h-auto w-full object-contain"
+              />
+            </AnimatePresence>
+          </div>
 
-          <motion.img
-            initial={{ opacity: 0, scale: 0.92 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-            src="/back.png"
-            alt="Video Editor"
-            className="block -mt-20 max-h-[380px] w-full object-cover object-top"
-          />
-
-          <motion.img
-            src="/softwares2.png"
-            alt="Video editing software"
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="block w-full object-contain"
-          />
+          {/* Slideshow dots */}
+          <div className="mt-3 flex items-center justify-center gap-2">
+            {slides.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                onClick={() => setIndex(i)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  i === index ? "w-6 bg-white" : "w-2 bg-white/30"
+                }`}
+              />
+            ))}
+          </div>
         </div>
 
         {/* Desktop: original 3 columns */}

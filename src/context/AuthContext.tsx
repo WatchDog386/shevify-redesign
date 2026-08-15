@@ -55,7 +55,7 @@ interface AuthContextValue {
   isClientAwaitingSubscription: boolean;
   signIn: (payload: SignInPayload) => Promise<UserRole>;
   signUp: (payload: SignUpPayload) => Promise<SignUpResult>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithGoogle: (redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   activateSubscription: (payload: ActivateSubscriptionPayload) => Promise<UserProfile>;
@@ -573,7 +573,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [],
   );
 
-  const signInWithGoogle = useCallback(async (): Promise<void> => {
+  const signInWithGoogle = useCallback(async (redirectTo?: string): Promise<void> => {
     setError(null);
 
     if (!supabase) {
@@ -583,7 +583,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: window.location.origin + "/login",
+        redirectTo: redirectTo ?? window.location.origin + "/login",
       },
     });
 
