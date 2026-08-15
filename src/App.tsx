@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import OpeningSplash from "@/components/OpeningSplash";
+import PageTransition from "@/components/PageTransition";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { ThemeProvider } from "next-themes";
@@ -152,23 +153,23 @@ const AnimatedRoutes = () => {
   return (
     <AnimatePresence mode="wait" initial={false}>
       <Routes location={location} key={location.pathname}>
-        <Route path="/" element={<Index />} />
-        <Route path="/services" element={<Suspense fallback={null}><ServicesPage /></Suspense>} />
+        <Route path="/" element={<PageTransition><Index /></PageTransition>} />
+        <Route path="/services" element={<PageTransition><Suspense fallback={null}><ServicesPage /></Suspense></PageTransition>} />
         <Route path="/service" element={<Navigate to="/services" replace />} />
         <Route path="/our-services" element={<Navigate to="/services" replace />} />
-        <Route path="/how-it-works" element={<Suspense fallback={null}><HowItWorksPage /></Suspense>} />
-        <Route path="/pricing" element={<Suspense fallback={null}><PricingPage /></Suspense>} />
-        <Route path="/portfolio" element={<Suspense fallback={null}><VideoShowcasePage /></Suspense>} />
-        <Route path="/goods" element={<Suspense fallback={null}><GoodsPage /></Suspense>} />
-        <Route path="/success-stories" element={<Suspense fallback={null}><WhyPage /></Suspense>} />
-        <Route path="/success-stories/all" element={<Suspense fallback={null}><SuccessStoriesPage /></Suspense>} />
-        <Route path="/schedule-demo" element={<Suspense fallback={null}><ScheduleDemoPage /></Suspense>} />
-        <Route path="/faq" element={<Suspense fallback={null}><FAQPage /></Suspense>} />
-        <Route path="/contact" element={<Suspense fallback={null}><ContactPage /></Suspense>} />
-        <Route path="/login" element={<Suspense fallback={null}><LoginPage /></Suspense>} />
-        <Route path="/signup" element={<Suspense fallback={null}><SignUpPage /></Suspense>} />
-        <Route path="/privacy-policy" element={<Suspense fallback={null}><PrivacyPolicyPage /></Suspense>} />
-        <Route path="/terms" element={<Suspense fallback={null}><TermsOfServicePage /></Suspense>} />
+        <Route path="/how-it-works" element={<PageTransition><Suspense fallback={null}><HowItWorksPage /></Suspense></PageTransition>} />
+        <Route path="/pricing" element={<PageTransition><Suspense fallback={null}><PricingPage /></Suspense></PageTransition>} />
+        <Route path="/portfolio" element={<PageTransition><Suspense fallback={null}><VideoShowcasePage /></Suspense></PageTransition>} />
+        <Route path="/goods" element={<PageTransition><Suspense fallback={null}><GoodsPage /></Suspense></PageTransition>} />
+        <Route path="/success-stories" element={<PageTransition><Suspense fallback={null}><WhyPage /></Suspense></PageTransition>} />
+        <Route path="/success-stories/all" element={<PageTransition><Suspense fallback={null}><SuccessStoriesPage /></Suspense></PageTransition>} />
+        <Route path="/schedule-demo" element={<PageTransition><Suspense fallback={null}><ScheduleDemoPage /></Suspense></PageTransition>} />
+        <Route path="/faq" element={<PageTransition><Suspense fallback={null}><FAQPage /></Suspense></PageTransition>} />
+        <Route path="/contact" element={<PageTransition><Suspense fallback={null}><ContactPage /></Suspense></PageTransition>} />
+        <Route path="/login" element={<PageTransition><Suspense fallback={null}><LoginPage /></Suspense></PageTransition>} />
+        <Route path="/signup" element={<PageTransition><Suspense fallback={null}><SignUpPage /></Suspense></PageTransition>} />
+        <Route path="/privacy-policy" element={<PageTransition><Suspense fallback={null}><PrivacyPolicyPage /></Suspense></PageTransition>} />
+        <Route path="/terms" element={<PageTransition><Suspense fallback={null}><TermsOfServicePage /></Suspense></PageTransition>} />
           <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
           <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
           <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
@@ -185,7 +186,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/client/subscription"
             element={
               <ProtectedRoute role="client" requireSubscription={false}>
-                <Suspense fallback={null}><SubscriptionPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><SubscriptionPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -202,7 +203,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/users"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><UsersPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><UsersPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -210,7 +211,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/billing"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><BillingPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><BillingPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -218,7 +219,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/requests"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><RequestsPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><RequestsPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -226,7 +227,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/analytics"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><AnalyticsPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><AnalyticsPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -242,7 +243,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/client/messages"
             element={
               <ProtectedRoute role="client">
-                <Suspense fallback={null}><ClientMessagesPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ClientMessagesPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -250,7 +251,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/client/feedback"
             element={
               <ProtectedRoute role="client">
-                <Suspense fallback={null}><ClientFeedbackPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ClientFeedbackPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -258,7 +259,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/client/upload"
             element={
               <ProtectedRoute role="client">
-                <Suspense fallback={null}><ClientUploadFootagePage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ClientUploadFootagePage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -266,7 +267,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/client/reports"
             element={
               <ProtectedRoute role="client">
-                <Suspense fallback={null}><ClientProgressPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ClientProgressPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -290,7 +291,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/account"
             element={
               <ProtectedRoute>
-                <Suspense fallback={null}><ProfilePage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ProfilePage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -330,7 +331,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/reviewer/users"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><ReviewerUsersPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ReviewerUsersPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -346,7 +347,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/reviewer/projects"
             element={
               <ProtectedRoute role="reviewer">
-                <Suspense fallback={null}><ReviewerProjectsPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><ReviewerProjectsPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -362,7 +363,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/editor/overview"
             element={
               <ProtectedRoute role="editor">
-                <Suspense fallback={null}><EditorOverviewPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><EditorOverviewPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -370,7 +371,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/editor/assignments"
             element={
               <ProtectedRoute role="editor">
-                <Suspense fallback={null}><EditorAssignmentsPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><EditorAssignmentsPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -378,7 +379,7 @@ const AnimatedRoutes = () => {
             path="/dashboard/editor/messages"
             element={
               <ProtectedRoute role="editor">
-                <Suspense fallback={null}><EditorMessagesPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><EditorMessagesPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
@@ -402,11 +403,11 @@ const AnimatedRoutes = () => {
             path="/dashboard/editor/feedback"
             element={
               <ProtectedRoute role="editor">
-                <Suspense fallback={null}><EditorFeedbackPage /></Suspense>
+                <PageTransition><Suspense fallback={null}><EditorFeedbackPage /></Suspense></PageTransition>
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<Suspense fallback={null}><NotFound /></Suspense>} />
+          <Route path="*" element={<PageTransition><Suspense fallback={null}><NotFound /></Suspense></PageTransition>} />
         </Routes>
       </AnimatePresence>
   );
