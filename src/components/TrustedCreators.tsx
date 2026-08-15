@@ -8,43 +8,43 @@ const arcCards = [
     image:
       "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80",
     className:
-      "h-[80px] w-[55px] rotate-[-12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
+      "h-[105px] w-[72px] rotate-[-12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80",
     className:
-      "h-[100px] w-[75px] rotate-[-8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
+      "h-[130px] w-[95px] rotate-[-8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80",
     className:
-      "h-[110px] w-[85px] rotate-[-4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
+      "h-[145px] w-[110px] rotate-[-4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1557862921-37829c790f19?w=600&q=80",
     className:
-      "h-[120px] w-[130px] -translate-y-2 scale-[1.2] z-[4] md:h-[350px] md:w-[540px]",
+      "h-[160px] w-[165px] -translate-y-2 scale-[1.2] z-[4] md:h-[350px] md:w-[540px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80",
     className:
-      "h-[110px] w-[85px] rotate-[4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
+      "h-[145px] w-[110px] rotate-[4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1528892952291-009c663ce843?w=400&q=80",
     className:
-      "h-[100px] w-[75px] rotate-[8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
+      "h-[130px] w-[95px] rotate-[8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
   },
   {
     image:
       "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400&q=80",
     className:
-      "h-[80px] w-[55px] rotate-[12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
+      "h-[105px] w-[72px] rotate-[12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
   },
 ];
 

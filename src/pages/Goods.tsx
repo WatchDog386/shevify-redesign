@@ -238,7 +238,7 @@ const GoodsPage = () => {
   const isMember = hasActiveSubscription;
 
   return (
-    <div className="min-h-screen bg-white text-[#161616]">
+    <div className="min-h-dvh overflow-x-hidden bg-white text-[#161616]">
       <Navbar />
       <main>
         <GoodsHero />

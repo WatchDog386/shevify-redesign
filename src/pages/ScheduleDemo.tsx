@@ -12,7 +12,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 const ScheduleDemoPage = () => {
   return (
-    <div className="min-h-screen bg-white transition-colors">
+    <div className="min-h-dvh overflow-x-hidden bg-white transition-colors">
       <Navbar />
       <main>
         {/* ============ HERO BANNER — white ============ */}

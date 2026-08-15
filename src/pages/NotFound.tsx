@@ -9,7 +9,7 @@ const NotFound = () => {
   }, [location.pathname]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
+    <div className="flex min-h-dvh items-center justify-center bg-background">
       <div className="text-center border border-border bg-card rounded-xl px-10 py-12">
         <h1 className="mb-4 text-4xl font-black">404</h1>
         <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>

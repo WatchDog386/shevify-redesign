@@ -1,6 +1,6 @@
 const PrivacyPolicyPage = () => {
   return (
-    <section className="min-h-screen bg-[radial-gradient(circle_at_top,#101827_0%,#070b12_48%,#03050a_100%)] px-4 py-10 text-white sm:px-6 lg:px-8">
+    <section className="min-h-dvh overflow-x-hidden bg-[radial-gradient(circle_at_top,#101827_0%,#070b12_48%,#03050a_100%)] px-4 py-10 text-white sm:px-6 lg:px-8">
       <div className="mx-auto w-full max-w-5xl">
         <div className="rounded-[28px] border border-white/10 bg-white/5 p-5 shadow-[0_24px_48px_rgba(0,0,0,0.28)] sm:p-7 lg:p-10">
           <div className="max-w-3xl">

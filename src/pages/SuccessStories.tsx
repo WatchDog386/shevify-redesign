@@ -211,7 +211,7 @@ const CaseStudyCard = ({ item, index }: { item: (typeof caseStudies)[number]; in
 
 const SuccessStoriesPage = () => {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white transition-colors dark:bg-[#05070c]">
+    <div className="flex min-h-dvh flex-col overflow-x-hidden bg-white transition-colors dark:bg-[#05070c]">
       <Navbar />
       <main className="flex-1">
         {/* ===== CASE STUDIES SECTION ===== */}

@@ -77,7 +77,7 @@ const LoginPage = () => {
 
   return (
     <section
-      className="relative min-h-screen overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-[#24324a] sm:px-6 lg:px-8"
+      className="relative min-h-dvh overflow-hidden bg-cover bg-center bg-no-repeat px-4 py-8 text-[#24324a] sm:px-6 lg:px-8"
       style={{ backgroundImage: "url('/video.png')" }}
     >
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.58)_0%,rgba(255,255,255,0.35)_45%,rgba(255,255,255,0.52)_100%)] backdrop-blur-[1px]" />

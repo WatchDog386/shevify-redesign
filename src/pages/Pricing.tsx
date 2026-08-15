@@ -4,7 +4,7 @@ import Footer from "@/components/Footer";
 
 const PricingPage = () => {
   return (
-    <div className="min-h-screen bg-[#111111] transition-colors">
+    <div className="min-h-dvh overflow-x-hidden bg-[#111111] transition-colors">
       <Navbar />
       <main className="relative w-full overflow-x-clip">
         <Pricing />
