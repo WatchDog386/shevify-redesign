@@ -35,10 +35,43 @@ const SoftwareShowcase = () => {
           </h2>
         </motion.div>
 
-        {/* Content row: desktop-style 3 columns. Mobile keeps same layout but height-clipped */}
-        <div className="relative grid h-[120px] grid-cols-3 gap-2 overflow-hidden md:h-auto md:grid-cols-12 md:items-center md:gap-6 md:overflow-visible">
+        {/* Mobile: stacked layout — first software top, person center, second software bottom */}
+        <div className="flex flex-col gap-1.5 md:hidden">
+          <motion.img
+            src="/software.png"
+            alt="Video editing software"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="block w-full object-contain"
+          />
+
+          <motion.img
+            initial={{ opacity: 0, scale: 0.92 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+            src="/back.png"
+            alt="Video Editor"
+            className="block -mt-20 max-h-[380px] w-full object-cover object-top"
+          />
+
+          <motion.img
+            src="/softwares2.png"
+            alt="Video editing software"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="block w-full object-contain"
+          />
+        </div>
+
+        {/* Desktop: original 3 columns */}
+        <div className="relative hidden h-auto grid-cols-12 items-center gap-6 md:grid">
           {/* Left: software banner image */}
-          <div className="relative md:col-span-4">
+          <div className="relative col-span-4">
             <div className="md:scale-110">
               <motion.img
                 src="/software.png"
@@ -47,7 +80,7 @@ const SoftwareShowcase = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
-                className="h-[104px] w-full self-center object-cover md:h-auto md:w-full"
+                className="h-auto w-full self-center object-cover"
               />
             </div>
 
@@ -65,8 +98,8 @@ const SoftwareShowcase = () => {
             />
           </div>
 
-          {/* Center: person image — clipped top on mobile, full on desktop */}
-          <div className="md:col-span-4 md:flex md:items-center">
+          {/* Center: person image */}
+          <div className="col-span-4 flex items-center">
             <motion.img
               initial={{ opacity: 0, scale: 0.92 }}
               whileInView={{ opacity: 1, scale: 1 }}
@@ -74,12 +107,12 @@ const SoftwareShowcase = () => {
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
               src="/back.png"
               alt="Video Editor"
-              className="h-full w-full object-cover object-top md:mx-auto md:h-auto md:max-h-[420px] md:w-full md:object-contain md:-mb-[3cm] md:drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+              className="mx-auto h-auto max-h-[420px] w-full object-contain -mb-[3cm] drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
             />
           </div>
 
           {/* Right: software2 image */}
-          <div className="md:col-span-4">
+          <div className="col-span-4">
             <div className="md:scale-110">
               <motion.img
                 src="/softwares2.png"
@@ -88,7 +121,7 @@ const SoftwareShowcase = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5 }}
-                className="h-[104px] w-full self-center object-cover md:h-auto md:w-full"
+                className="h-auto w-full self-center object-cover"
               />
             </div>
           </div>

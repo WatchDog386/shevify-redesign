@@ -241,7 +241,7 @@ const Navbar = () => {
 
                 {/* Create Account Link */}
                 <NavLink
-                  to="/signup"
+                  to="/pricing"
                   onClick={() => setIsOpen(false)}
                   className="flex items-center gap-3 p-3 sm:p-3.5 rounded-xl text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white transition-colors"
                 >

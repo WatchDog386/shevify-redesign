@@ -81,7 +81,7 @@ const ProjectBanner = () => {
               <span className="text-[10px] font-semibold tracking-[0.5px]">CHAT</span>
             </Link>
 
-            <a href="https://wa.me/message/N2AWPSN2IGVNF1" target="_blank" rel="noopener noreferrer" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
+            <a href="mailto:support@shevify.com" className="flex h-[95px] w-[95px] flex-col items-center justify-center bg-gradient-to-b from-[#141414] to-[#050505] text-center text-white transition-colors hover:from-[#2a2a2a] hover:to-[#0a0a0a]">
               <svg
                 viewBox="0 0 24 24"
                 className="mb-3 h-[26px] w-[26px] fill-[#99a0a5]"

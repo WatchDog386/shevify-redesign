@@ -49,7 +49,7 @@ const lessons: Lesson[] = [
       "Structure the edit to sell. Learn the story beats that move viewers from watching to wanting, and where to place your best moments.",
     duration: "04 min",
     videoId: "LelSMhWCrlA",
-    image: "https://i.pinimg.com/736x/8c/3b/07/8c3b07cd191067e42b160116d1a8f316.jpg",
+    image: "/lead.png",
   },
   {
     number: "04",

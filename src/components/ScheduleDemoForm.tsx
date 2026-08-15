@@ -13,6 +13,18 @@ const videoCategories = [
   "Not Sure Yet",
 ];
 
+const budgetRanges = [
+  "$500 - $1,000",
+  "$1,000 - $5,000",
+  "$5,000 - $10,000",
+  "$10,000 - $25,000",
+  "$25,000 - $50,000",
+  "$50,000 - $100,000",
+  "$100,000 - $250,000",
+  "$250,000 - $500,000",
+  "$500,000 - $1,000,000",
+];
+
 const ScheduleDemoForm = () => {
   const [form, setForm] = useState({
     name: "",
@@ -20,6 +32,7 @@ const ScheduleDemoForm = () => {
     phone: "",
     company: "",
     category: "",
+    budget: "",
     message: "",
   });
 
@@ -38,6 +51,7 @@ const ScheduleDemoForm = () => {
       `Phone: ${form.phone.trim() || "N/A"}`,
       `Company: ${form.company.trim() || "N/A"}`,
       `Video Category Interested In: ${form.category}`,
+      `Budget: ${form.budget || "N/A"}`,
       "",
       form.message.trim() || "No additional message.",
     ];
@@ -127,6 +141,22 @@ const ScheduleDemoForm = () => {
               {videoCategories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className={labelClass}>
+            Budget
+            <select
+              value={form.budget}
+              onChange={(e) => setForm({ ...form, budget: e.target.value })}
+              className={`${selectClass} mt-1.5`}
+            >
+              <option value="">Select your budget range</option>
+              {budgetRanges.map((range) => (
+                <option key={range} value={range}>
+                  {range}
                 </option>
               ))}
             </select>

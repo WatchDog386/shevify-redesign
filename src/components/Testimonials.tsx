@@ -4,6 +4,48 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const testimonials = [
   {
+    name: "Sophia Turner",
+    role: "TikTok Creator",
+    company: "TikTok · 1.2M followers",
+    review:
+      "My edits finally match the energy of my content. Every video comes back punchy, trendy, and ready to post. My engagement has never been better!",
+  },
+  {
+    name: "Marcus Reid",
+    role: "Instagram Creator",
+    company: "Instagram · 850K followers",
+    review:
+      "Reels have become my biggest growth driver since teaming up with Shevify. They nail hooks, pacing, and captions — my followers noticed the difference instantly.",
+  },
+  {
+    name: "Elena Kovač",
+    role: "Twitch Creator",
+    company: "Twitch · 320K followers",
+    review:
+      "Highlights, clips, stream trailers — everything comes back clean and fast. They understand the streaming audience and always deliver the hype moments.",
+  },
+  {
+    name: "Liam Chen",
+    role: "Rednote Creator",
+    company: "Rednote · 210K followers",
+    review:
+      "My Rednote posts look polished and authentic at the same time. Shevify understands the platform's vibe and helps me stay consistent every week.",
+  },
+  {
+    name: "Ava Brooks",
+    role: "YouTube Creator",
+    company: "YouTube · 2.4M subscribers",
+    review:
+      "Long-form editing, thumbnails, retention cuts — they handle it all. My upload schedule is steadier than ever and watch time keeps climbing.",
+  },
+  {
+    name: "Jordan Miles",
+    role: "TikTok Shop Creator",
+    company: "TikTok Shop · 90K followers",
+    review:
+      "Product videos that actually convert. Shevify makes my drops look irresistible and my shop keeps growing every single week.",
+  },
+  {
     role: "Marketing Head",
     company: "Fashion Retail Brand, USA",
     review:
@@ -32,8 +74,12 @@ const TestimonialCard = ({ item }: { item: (typeof testimonials)[number] }) => (
     </div>
     <p className="mb-11 flex-1 text-[0.95rem] leading-[1.7] text-[#f1f1f1]">{item.review}</p>
     <div className="mt-auto">
-      <h4 className="mb-1.5 text-[0.85rem] font-bold uppercase tracking-[0.5px]">{item.role}</h4>
-      <p className="m-0 text-[0.8rem] text-[#8b8b98]">{item.company}</p>
+      <h4 className="mb-1.5 text-[0.85rem] font-bold uppercase tracking-[0.5px]">
+        {item.name ?? item.role}
+      </h4>
+      <p className="m-0 text-[0.8rem] text-[#8b8b98]">
+        {item.role} · {item.company}
+      </p>
     </div>
   </article>
 );
