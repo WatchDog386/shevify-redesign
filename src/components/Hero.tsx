@@ -57,7 +57,7 @@ export function Hero() {
       {/* Main hero content */}
       <div className="relative z-10 flex flex-grow flex-col justify-start gap-3 pt-[110px] md:justify-between md:gap-10 md:pt-52">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
-        <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
+        <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
           <motion.div
             className="relative z-10 w-full max-w-[320px] md:max-w-[520px]"
@@ -102,10 +102,10 @@ export function Hero() {
 
           {/* Right column - expert editors — desktop only */}
           <motion.div
-            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] mt-20"
+            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:ml-auto md:pl-20"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease }}
+            transition={{ duration: 0.8, delay: 0.15, ease }}
           >
             <h2 className="mb-4 whitespace-nowrap text-[3rem] font-extrabold uppercase leading-[0.95] tracking-[-0.5px] text-left">
               EXPERT EDITORS
