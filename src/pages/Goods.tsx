@@ -5,7 +5,6 @@ import { ArrowRight, Check } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
-import GoodsHero from "@/components/GoodsHero";
 import { useAuth } from "@/context/AuthContext";
 
 const RED = "#f0514e";
@@ -245,8 +244,6 @@ const GoodsPage = () => {
       </div>
       <BackToHome />
       <main>
-        <GoodsHero />
-
         <div className="relative mx-auto w-full max-w-[1240px] px-4 md:px-6">
           {/* MARQUEE TICKER */}
           <motion.div

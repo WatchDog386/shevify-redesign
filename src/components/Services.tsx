@@ -57,21 +57,19 @@ const Services = () => {
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className="group relative block overflow-hidden rounded-2xl bg-[#141416] p-4 md:h-[54vh] md:max-h-[560px] md:min-h-[380px] md:p-0"
+                className="group relative block overflow-hidden rounded-2xl bg-[#141416]"
               >
                 <img
                   src={w.image}
-                  width={1200}
-                  height={1500}
                   loading="lazy"
                   alt={w.alt}
-                  className={`absolute inset-0 h-full w-full object-contain transition-[transform,opacity] duration-[900ms] ease-out md:object-cover ${
+                  className={`block max-h-[420px] w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out md:max-h-none md:h-auto ${
                     active === i ? "scale-105 opacity-90" : "scale-100 opacity-75"
                   }`}
                 />
                 <div className="bg-gradient-to-t from-[#141416]/90 via-[#141416]/30 to-transparent absolute inset-0" />
 
-                <div className="relative flex h-full min-h-[260px] flex-col justify-end gap-0 text-white p-4 md:min-h-0 md:p-8">
+                <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end gap-0 text-white p-4 md:p-8">
                   <h3 className="text-lg font-bold leading-snug md:text-2xl">{w.title}</h3>
                   <ul className="mt-3 flex flex-col gap-1 text-sm text-white/70">
                     {w.tags.map((t) => (
