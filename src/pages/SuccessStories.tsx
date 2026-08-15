@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -6,6 +7,7 @@ import {
   Gem,
   Hourglass,
   ShieldCheck,
+  Check,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -17,34 +19,93 @@ const caseStudies = [
     image:
       "https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=400&q=80",
     title: "Live Video Editing for a Swedish Film Production House",
+    category: "Live Editing",
+    summary:
+      "A fast-moving production house needed real-time editing support for daily broadcast deliverables.",
+    detail:
+      "Shevify embedded a dedicated editor into their live workflow, syncing multi-camera feeds and cutting highlights as the shoot happened. We delivered broadcast-ready packages within minutes of wrap, keeping their post-production on schedule with zero drop in quality.",
+    results: [
+      "Same-day delivery of highlight reels",
+      "Zero missed broadcast deadlines",
+      "Multi-camera sync across 4+ angles",
+    ],
   },
   {
     image:
       "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=400&q=80",
     title: "YouTube Video Editing for American Digital Media Company",
+    category: "YouTube",
+    summary:
+      "A growing media company needed consistent long-form edits that kept viewers watching.",
+    detail:
+      "We took over the full post-production pipeline — from rough cuts to final exports. Our team optimized pacing, added dynamic captions and motion graphics, and tuned every upload for retention. The channel saw steadier watch time and a professional look across every video.",
+    results: [
+      "Consistent 2–3 uploads per week",
+      "Higher average watch time",
+      "Fully branded, retention-focused edits",
+    ],
   },
   {
     image:
       "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=400&q=80",
     title:
       "Destination Content Video Editing for a US-Based Travel and Tourism Company",
+    category: "Travel",
+    summary:
+      "A tourism brand needed scrolling-stopping vertical content from hours of travel footage.",
+    detail:
+      "We turned raw destination footage into a library of short-form clips — vertical crops, snappy hooks, and evocative color grading that made every location feel cinematic. The brand reused the same assets across TikTok, Reels and Shorts.",
+    results: [
+      "30+ platform-ready vertical clips",
+      "Cinematic color grading throughout",
+      "Assets repurposed across 3 platforms",
+    ],
   },
   {
     image:
       "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=400&q=80",
-    title:
-      "Norwegian Company Outsources Explainer Video Animation to Shevify",
+    title: "Norwegian Company Outsources Explainer Video Animation to Shevify",
+    category: "Animation",
+    summary:
+      "A tech company needed a polished animated explainer that made a complex product simple.",
+    detail:
+      "Our motion design team scripted, storyboarded and animated a full explainer video. We handled custom 2D animation, voiceover syncing and sound design, turning a dense product story into a clear 90-second narrative that converts.",
+    results: [
+      "90-second polished explainer",
+      "Custom 2D animation + sound design",
+      "Clear, conversion-focused storytelling",
+    ],
   },
   {
     image:
       "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&w=400&q=80",
     title: "Video Production and Editing Support for Travel Tech Firm",
+    category: "Brand Content",
+    summary:
+      "A travel tech firm needed ongoing editing support across webinars, ads and brand films.",
+    detail:
+      "We became their dedicated post-production partner — cutting webinars, repurposing ads and polishing brand films. Flexible bandwidth meant they could scale up during launches and scale down between campaigns, all under one consistent editing style.",
+    results: [
+      "Unlimited monthly edits",
+      "Webinar to short-form repurposing",
+      "Consistent brand style across formats",
+    ],
   },
   {
     image:
       "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?auto=format&fit=crop&w=400&q=80",
     title:
       "Audio Editing of 8400 Clinical Files for Leading Digital Speech Therapy Specialist",
+    category: "Audio",
+    summary:
+      "A speech therapy specialist needed 8,400 clinical audio files cleaned and normalized.",
+    detail:
+      "We built a scalable audio pipeline that removed background noise, equalized levels and delivered files in the exact format clinicians needed. Tight turnaround and strict confidentiality were handled under NDA with secure transfers throughout.",
+    results: [
+      "8,400 files processed",
+      "Noise removed, levels normalized",
+      "Handled securely under NDA",
+    ],
   },
 ];
 
@@ -75,11 +136,84 @@ const features = [
   },
 ];
 
+const CaseStudyCard = ({ item, index }: { item: (typeof caseStudies)[number]; index: number }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.6, delay: (index % 2) * 0.1, ease }}
+      className="flex flex-col"
+    >
+      <div className="flex items-center gap-5">
+        <img
+          src={item.image}
+          alt={item.title}
+          loading="lazy"
+          className="h-[140px] w-[140px] shrink-0 rounded-xl object-cover"
+        />
+        <div className="flex flex-col gap-2">
+          <span className="text-[11px] font-bold uppercase tracking-wide text-[#666]">
+            {item.category}
+          </span>
+          <h3 className="text-[15px] font-extrabold leading-[1.4] text-[#111] dark:text-white md:text-[16px]">
+            {item.title}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="mt-1 flex items-center gap-2.5 text-left text-[12px] font-bold text-black transition-colors hover:text-[#ef4537] dark:text-white"
+          >
+            <span
+              className={`flex h-6 w-6 items-center justify-center rounded-full bg-black text-white transition-transform duration-300 dark:bg-white dark:text-black ${
+                expanded ? "rotate-90" : ""
+              }`}
+            >
+              <ChevronRight className="h-3 w-3" />
+            </span>
+            {expanded ? "SHOW LESS" : "LEARN MORE"}
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          transition={{ duration: 0.35, ease }}
+          className="mt-5 overflow-hidden"
+        >
+          <div className="rounded-xl border border-black/10 bg-[#f4f5f7] p-5 dark:border-white/10 dark:bg-white/5">
+            <p className="text-[13px] font-bold leading-relaxed text-[#333] dark:text-gray-200">
+              {item.summary}
+            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-[#555] dark:text-gray-400">
+              {item.detail}
+            </p>
+            <ul className="mt-4 space-y-2">
+              {item.results.map((result) => (
+                <li key={result} className="flex items-start gap-2 text-[13px] font-semibold text-[#333] dark:text-gray-200">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#ef4537] text-white">
+                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                  </span>
+                  {result}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </motion.div>
+      )}
+    </motion.div>
+  );
+};
+
 const SuccessStoriesPage = () => {
   return (
-    <div className="min-h-screen bg-white dark:bg-[#05070c] transition-colors">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-white transition-colors dark:bg-[#05070c]">
       <Navbar />
-      <main>
+      <main className="flex-1">
         {/* ===== CASE STUDIES SECTION ===== */}
         <section className="pb-14">
           {/* Hero banner */}
@@ -114,38 +248,7 @@ const SuccessStoriesPage = () => {
           {/* Case study cards */}
           <div className="mx-auto my-14 grid max-w-[1000px] grid-cols-1 gap-10 px-5 sm:grid-cols-2">
             {caseStudies.map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: (index % 2) * 0.1, ease }}
-                className="flex items-center gap-5"
-              >
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  loading="lazy"
-                  className="h-[140px] w-[140px] shrink-0 rounded-xl object-cover"
-                />
-                <div className="flex flex-col gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-wide text-[#666]">
-                    Video Editing
-                  </span>
-                  <h3 className="text-[15px] font-extrabold leading-[1.4] text-[#111] dark:text-white md:text-[16px]">
-                    {item.title}
-                  </h3>
-                  <Link
-                    to="/portfolio"
-                    className="mt-1 flex items-center gap-2.5 text-[12px] font-bold text-black transition-colors hover:text-[#ef4537] dark:text-white"
-                  >
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black text-white dark:bg-white dark:text-black">
-                      <ChevronRight className="h-3 w-3" />
-                    </span>
-                    READ MORE
-                  </Link>
-                </div>
-              </motion.div>
+              <CaseStudyCard key={item.title} item={item} index={index} />
             ))}
           </div>
 
