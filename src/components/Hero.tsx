@@ -16,7 +16,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[84px] flex min-h-[58svh] w-full flex-col justify-between overflow-hidden px-6 pb-6 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[80px] flex min-h-[58svh] w-full flex-col justify-between overflow-hidden px-6 pb-6 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
@@ -66,13 +66,6 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
             {/* Mobile: compact trust pill above headline */}
-            <div className="mb-3 flex items-center justify-center md:hidden">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[0.6rem] font-bold uppercase tracking-[2px] text-white/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1fc341]" />
-                Trusted by 2,000+ creators
-              </span>
-            </div>
-
             <h1 className="mb-2 text-[1.1rem] font-extrabold uppercase leading-[1.15] tracking-[0.5px] md:mb-4 md:text-[2rem] md:leading-[1.1]">
               Professional Editors
               <br />
@@ -134,7 +127,7 @@ export function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
           >
-            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl border border-white/10 bg-[#3a2222] px-4 py-3 backdrop-blur-[12px] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl border border-white/10 bg-black px-4 py-3 backdrop-blur-[12px] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
               <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#a39595] md:text-[0.75rem] md:opacity-80">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1d1d1] md:h-[7px] md:w-[7px]" />
                 Projects Delivered
@@ -142,8 +135,8 @@ export function Hero() {
               <div className="text-[1.25rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">2K+</div>
             </div>
 
-            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl bg-white px-4 py-3 text-[#111111] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
-              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#555555] md:text-[0.75rem] md:opacity-80">
+            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl bg-shevify-green px-4 py-3 text-[#111111] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#0b3d14] md:text-[0.75rem] md:opacity-80">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black md:h-[7px] md:w-[7px]" />
                 Success Rate
               </div>
