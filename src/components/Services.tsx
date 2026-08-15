@@ -57,17 +57,19 @@ const Services = () => {
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(i)}
                 onBlur={() => setActive(null)}
-                className="group relative block overflow-hidden rounded-2xl bg-[#141416]"
+                className="group relative flex h-[420px] w-full flex-col overflow-hidden rounded-2xl bg-[#141416]"
               >
-                <img
-                  src={w.image}
-                  loading="lazy"
-                  alt={w.alt}
-                  className={`block max-h-[420px] w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out md:max-h-none md:h-auto ${
-                    active === i ? "scale-105 opacity-90" : "scale-100 opacity-75"
-                  }`}
-                />
-                <div className="bg-gradient-to-t from-[#141416]/90 via-[#141416]/30 to-transparent absolute inset-0" />
+                <div className="relative h-[200px] w-full shrink-0 overflow-hidden">
+                  <img
+                    src={w.image}
+                    loading="lazy"
+                    alt={w.alt}
+                    className={`block h-full w-full object-cover transition-[transform,opacity] duration-[900ms] ease-out ${
+                      active === i ? "scale-105 opacity-90" : "scale-100 opacity-75"
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141416]/90 via-[#141416]/30 to-transparent" />
+                </div>
 
                 <div className="absolute inset-x-0 bottom-0 flex flex-col justify-end gap-0 text-white p-4 md:p-8">
                   <h3 className="text-lg font-bold leading-snug md:text-2xl">{w.title}</h3>
