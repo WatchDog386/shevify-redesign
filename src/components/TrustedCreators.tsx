@@ -1,127 +1,166 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 
-const testimonials = [
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const arcCards = [
   {
-    name: "Ava Thompson",
-    role: "Beauty Creator",
-    quote: "Shevify keeps my uploads consistent and my edits polished.",
     image:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&q=80",
+    className:
+      "h-[80px] w-[55px] rotate-[-12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
   },
   {
-    name: "Marcus Reed",
-    role: "Fitness Coach",
-    quote: "The turnaround is fast, and the final videos always feel premium.",
     image:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80",
+    className:
+      "h-[100px] w-[75px] rotate-[-8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
   },
   {
-    name: "Nina Patel",
-    role: "Brand Strategist",
-    quote: "My content looks sharper, cleaner, and much more brand-ready.",
     image:
-      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400&q=80",
+    className:
+      "h-[110px] w-[85px] rotate-[-4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
   },
   {
-    name: "Jordan Lee",
-    role: "YouTube Educator",
-    quote: "They make long-form footage feel engaging in every format.",
     image:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1557862921-37829c790f19?w=600&q=80",
+    className:
+      "h-[120px] w-[130px] -translate-y-2 scale-[1.2] z-[4] md:h-[350px] md:w-[540px]",
   },
   {
-    name: "Sofia Martinez",
-    role: "Lifestyle Creator",
-    quote: "Shevify gave my videos a more polished, trustworthy look.",
     image:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80",
+    className:
+      "h-[110px] w-[85px] rotate-[4deg] translate-y-1 scale-[1.1] z-[3] md:h-[300px] md:w-[210px]",
   },
   {
-    name: "Daniel Okafor",
-    role: "Agency Founder",
-    quote: "The quality stays consistent even when the workload gets heavy.",
     image:
-      "https://images.unsplash.com/photo-1507591064344-4c6ce005b128?auto=format&fit=crop&w=600&q=80",
+      "https://images.unsplash.com/photo-1528892952291-009c663ce843?w=400&q=80",
+    className:
+      "h-[100px] w-[75px] rotate-[8deg] translate-y-5 scale-[1.0] z-[2] md:h-[260px] md:w-[180px]",
+  },
+  {
+    image:
+      "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400&q=80",
+    className:
+      "h-[80px] w-[55px] rotate-[12deg] translate-y-10 scale-[0.9] z-[1] md:h-[180px] md:w-[140px]",
   },
 ];
-
-const marqueeGroups = [0, 1];
 
 const TrustedCreators = () => {
   return (
     <section
       id="trusted-creators"
-      className="relative overflow-hidden bg-[#f2f3f5] py-16 font-sans text-[#161616] md:py-24"
+      className="relative flex min-h-[80vh] flex-col items-center justify-center overflow-hidden bg-[#0a0a0a] px-4 py-10 text-center text-white md:px-6 md:py-16"
     >
-      <div className="pointer-events-none absolute inset-0" aria-hidden="true">
-        <div className="absolute -left-32 top-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
-        <div className="absolute -right-32 bottom-10 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
-      </div>
+      {/* Ambient glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[-10%] h-[50vh] w-[70vw] blur-[60px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(168,38,26,0.45) 0%, rgba(10,10,10,0) 70%)",
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[-20%] h-[50vh] w-[70vw] blur-[60px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(168,38,26,0.35) 0%, rgba(10,10,10,0) 70%)",
+        }}
+      />
 
-      <div className="relative z-10 mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
+      <div className="relative z-[1] flex w-full flex-col items-center">
+        {/* Eyebrow - matches ScheduleDemoSection */}
+        <motion.span
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.45 }}
-          className="mx-auto mb-10 max-w-[760px] text-center md:mb-14"
+          transition={{ duration: 0.5, ease }}
+          className="mb-4 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500 md:text-[11px]"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-2 mb-2 md:mb-3"
-          >
-            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
-            <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
-              Trusted by Creators
-            </span>
-            <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
-          </motion.div>
-          <h2 className="text-3xl md:text-4xl leading-[1.15] mb-2 tracking-tight text-[#161616]">
-            <span className="font-light">Creators who move with </span>
-            <span className="font-bold text-[#f0514e]">Shevify</span>
-          </h2>
-          <p className="mx-auto mt-3 max-w-[680px] text-sm font-medium text-gray-600 sm:text-base">
-            Real creators, real feedback, and a smooth workflow that keeps content moving.
-          </p>
+          <span className="h-[1.5px] w-6 bg-[#f0514e]" />
+          Creators who move with Shevify
+          <span className="h-[1.5px] w-6 bg-[#f0514e]" />
+        </motion.span>
+
+        {/* Main headline - matches ScheduleDemoSection h3 style */}
+        <motion.h1
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease }}
+          className="mb-6 text-2xl md:text-4xl leading-[1.15] tracking-tight text-white md:text-[44px]"
+        >
+          <span className="font-light">Hire your professional </span>
+          <span className="font-bold text-[#f0514e]">video editor</span>{" "}
+          today!
+        </motion.h1>
+
+        {/* Fanned image arc */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.9, delay: 0.1, ease }}
+          className="perspective-[1200px] mb-6 flex w-full max-w-[1300px] items-center justify-center scale-[0.72] md:mb-8 md:scale-120"
+        >
+          {arcCards.map((card, index) => (
+            <motion.div
+              key={index}
+              initial={{ opacity: 0, scale: 0.5 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.15 + index * 0.08, ease }}
+              className={`-mx-[4%] rounded-2xl bg-[#222] bg-cover bg-center shadow-[0_15px_35px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:scale-[1.02] ${card.className}`}
+              style={{ backgroundImage: `url(${card.image})` }}
+            />
+          ))}
         </motion.div>
 
-        <div className="relative overflow-hidden py-3 md:py-4">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white via-white/85 to-transparent md:w-24" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white via-white/85 to-transparent md:w-24" />
+        {/* Sub-headline - matches ScheduleDemoSection */}
+        <motion.p
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.2, ease }}
+          className="mb-4 text-[12px] md:text-[13px] text-gray-400 leading-relaxed"
+        >
+          Join thousands of top creators!
+        </motion.p>
 
-          <div className="trusted-marquee-track marquee-track flex w-max items-stretch gap-0 will-change-transform">
-            {marqueeGroups.map((groupIndex) => (
-              <div key={groupIndex} className="flex shrink-0 items-stretch gap-6 pr-6 md:gap-8 md:pr-8">
-                {testimonials.map((item, index) => (
-                  <article
-                    key={`${groupIndex}-${item.name}-${index}`}
-                    className="flex w-[250px] shrink-0 flex-col items-center py-4 text-center md:w-[300px]"
-                  >
-                    <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#f0514e]/40 bg-[#1a1a1a] p-1 shadow-[0_8px_18px_rgba(0,0,0,0.4)] md:h-24 md:w-24">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="h-full w-full rounded-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-
-                    <p className="mt-3 text-[0.9rem] font-medium leading-[1.55] text-gray-600 md:text-[0.98rem]">
-                      "{item.quote}"
-                    </p>
-                    <p className="mt-2 text-[0.8rem] font-bold uppercase tracking-[0.06em] text-[#f0514e]">
-                      {item.name} · {item.role}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* CTA buttons - match ScheduleDemoSection button style */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.25, ease }}
+          className="flex w-full max-w-md flex-row items-center justify-center gap-3 md:w-auto md:max-w-none md:gap-6"
+        >
+          <Link
+            to="/pricing"
+            className="trusted-display-font inline-flex h-[48px] flex-1 items-center justify-center rounded-full bg-[#eb4537] px-4 text-[0.95rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
+          >
+            Get Started
+          </Link>
+          <Link
+            to="/schedule-demo"
+            className="trusted-display-font inline-flex h-[48px] flex-1 items-center justify-center rounded-full border-2 border-[#f0514e] bg-transparent px-4 text-[0.95rem] font-bold text-white transition-all duration-200 hover:bg-[#f0514e] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
+          >
+            Book a Call
+          </Link>
+        </motion.div>
       </div>
+
+      {/* Floating help button */}
+      <Link
+        to="/schedule-demo"
+        className="fixed bottom-8 right-8 z-[100] flex items-center gap-2 rounded-[30px] bg-[#ff0000] px-6 py-3 text-[0.9rem] font-bold text-white shadow-[0_5px_15px_rgba(255,0,0,0.4)] transition-transform hover:scale-105"
+      >
+        <span aria-hidden="true">&#10024;</span> Questions? Get answers
+      </Link>
     </section>
   );
 };

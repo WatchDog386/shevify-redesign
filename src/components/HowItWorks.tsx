@@ -106,7 +106,7 @@ const HowItWorks = () => {
   return (
     <section
       id="how-it-works"
-      className="relative overflow-hidden px-6 py-16 font-sans text-white md:py-24"
+      className="relative overflow-hidden px-6 py-10 font-sans text-white md:py-24"
       style={{
         background: "radial-gradient(circle at center, #151515 0%, #000000 80%)",
       }}
@@ -136,7 +136,7 @@ const HowItWorks = () => {
 
       <div className="relative z-10 mx-auto max-w-[1300px]">
         {/* Header */}
-        <div className="mb-[50px] xl:ml-[310px]">
+        <div className="mb-[30px] xl:ml-[310px]">
           <div className="mb-5 hidden items-center xl:flex xl:-ml-[50px]">
             <div className="h-1.5 w-1.5 rounded-full bg-[#999]" />
             <div className="mx-2.5 w-[100px] border-t-2 border-dashed border-[#777]" />
@@ -151,7 +151,7 @@ const HowItWorks = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
           </div>
-          <h1 className="text-3xl md:text-4xl leading-[1.15] tracking-tight text-white xl:text-[44px]">
+          <h1 className="text-2xl md:text-4xl leading-[1.15] tracking-tight text-white xl:text-[44px]">
             <span className="font-light">How does this </span>
             <span className="font-bold text-[#f0514e]">work?</span>
           </h1>
@@ -214,7 +214,7 @@ const HowItWorks = () => {
             {steps.map((step, index) => {
               const isLeft = index % 2 === 0;
               return (
-                <div key={step.id} className="relative h-[200px] w-full">
+                <div key={step.id} className="relative h-[150px] w-full">
                   {isLeft ? (
                     <>
                       <span className="absolute left-[30%] top-7 h-4 w-4 rounded-full bg-[#E52421]" />

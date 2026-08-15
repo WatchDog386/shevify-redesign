@@ -2,39 +2,9 @@ import { motion } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { successStories } from "@/data/successStories";
 
-const carouselSlides = [
-  {
-    title: (
-      <>
-        YouTube Video Editing for American Digital Media
-        <br />
-        Company
-      </>
-    ),
-    image: "/story.png",
-  },
-  {
-    title: (
-      <>
-        Short-Form Content Strategy for a Global
-        <br />
-        Creator Agency
-      </>
-    ),
-    image: "/story.png",
-  },
-  {
-    title: (
-      <>
-        Podcast Post-Production for a Leading
-        <br />
-        Media Studio
-      </>
-    ),
-    image: "/story.png",
-  },
-];
+const carouselSlides = successStories;
 
 const CtaBanner = () => {
   const navigate = useNavigate();
@@ -55,20 +25,25 @@ const CtaBanner = () => {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#111111] px-4 py-12 font-sans md:px-6 md:py-16"
+      className="relative overflow-hidden bg-[#111111] px-4 py-8 font-sans md:px-6 md:py-16"
     >
       <div className="relative mx-auto w-full max-w-[1200px]">
         {/* Header */}
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <span className="text-[13px] font-bold uppercase tracking-[1px] text-white">
+            <span className="trusted-display-font text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
               Shevify
             </span>
-            <h2 className="text-4xl font-medium uppercase tracking-[2px] text-transparent md:text-[48px]"
-              style={{ WebkitTextStroke: "1px #ffffff" }}>
+            <h2 className="trusted-display-font text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-[48px]">
               Success Stories
             </h2>
           </div>
+          <Link
+            to="/success-stories/all"
+            className="trusted-display-font inline-flex items-center gap-2 rounded-full bg-[#db3333] px-6 py-3 text-sm font-bold uppercase tracking-[1px] text-white transition-colors hover:bg-[#f7453b]"
+          >
+            View All
+          </Link>
         </div>
 
         {/* Carousel */}
@@ -119,7 +94,7 @@ const CtaBanner = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="text-xl font-semibold text-white md:text-[26px]"
+              className="trusted-display-font text-xl font-bold uppercase tracking-[0.5px] text-white md:text-[26px]"
             >
               {carouselSlides[activeIndex].title}
             </motion.h3>

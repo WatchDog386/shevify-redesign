@@ -14,7 +14,7 @@ const offers = [
     points: ["White & brand backgrounds", "Fine-edge retention"],
   },
   {
-    image: "https://i.pinimg.com/1200x/6d/71/16/6d711673e979af118466db854bf94a2b.jpg",
+    image: "/color.png",
     title: "Color Correction & Grading",
     detail: "Balanced tones and true-to-life color across your entire catalog.",
     points: ["White balance fixes", "Catalog-wide consistency"],
@@ -47,17 +47,17 @@ const PhotoEditingShowcase = () => {
           15 YEARS
         </div>
 
-        <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-col items-center justify-between py-16 lg:flex-row lg:py-20">
+        <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-col items-center justify-between py-10 lg:flex-row lg:py-20">
           {/* Left: text content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease }}
-            className="flex flex-1 flex-col items-center pb-12 text-center lg:items-start lg:pb-0 lg:pl-20 lg:pr-10 lg:text-left"
+            className="flex flex-1 flex-col items-center pb-8 text-center lg:items-start lg:pb-0 lg:pl-20 lg:pr-10 lg:text-left"
           >
             <h2
-              className="text-[2.6rem] uppercase leading-[1.05] tracking-[1px] text-[#111] md:text-[3.5rem]"
+              className="text-[2.2rem] uppercase leading-[1.05] tracking-[1px] text-[#111] md:text-[3.5rem]"
               style={{ fontFamily: DISPLAY_FONT }}
             >
               E-COMMERCE PHOTO
@@ -123,7 +123,7 @@ const PhotoEditingShowcase = () => {
       </div>
 
       {/* ============ WHAT CAN WE DO FOR YOUR BUSINESS? — feature grid ============ */}
-      <div className="relative overflow-hidden bg-white px-4 py-16 md:px-6 md:py-24">
+      <div className="relative overflow-hidden bg-white px-4 py-10 md:px-6 md:py-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-40 top-0 h-[420px] w-[420px] rounded-full bg-[#ef4545]/[0.05] blur-[120px]"
@@ -148,7 +148,7 @@ const PhotoEditingShowcase = () => {
               </span>
             </div>
             <h3
-              className="mt-4 text-4xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
+              className="mt-4 text-3xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
               style={{ fontFamily: DISPLAY_FONT }}
             >
               What can we do <span className="text-[#ef4545]">for your business?</span>
@@ -160,7 +160,7 @@ const PhotoEditingShowcase = () => {
           </motion.div>
 
           {/* Service detail blocks — alternating */}
-          <div className="mt-16 md:mt-20">
+          <div className="mt-10 md:mt-20">
             {offers.map((offer, index) => {
               const flipped = index % 2 === 1;
               return (
@@ -170,7 +170,7 @@ const PhotoEditingShowcase = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.6, delay: 0.05, ease }}
-                  className="grid items-center gap-8 border-b border-[#161616]/10 py-12 last:border-b-0 md:py-14 lg:grid-cols-2 lg:gap-14"
+                  className="grid items-center gap-6 border-b border-[#161616]/10 py-8 last:border-b-0 md:py-14 lg:grid-cols-2 lg:gap-14"
                 >
                   {/* Image side */}
                   <div className={flipped ? "lg:order-2" : ""}>
@@ -201,7 +201,7 @@ const PhotoEditingShowcase = () => {
                       Service {String(index + 1).padStart(2, "0")}
                     </span>
                     <h4
-                      className="mt-2 text-2xl uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
+                      className="mt-2 text-xl uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
                       style={{ fontFamily: DISPLAY_FONT }}
                     >
                       {offer.title}

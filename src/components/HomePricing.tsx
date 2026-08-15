@@ -73,8 +73,13 @@ const HomePricing = () => {
                 </p>
 
                 <ul className="mt-5 space-y-2.5 md:space-y-3.5">
-                  {customPlan.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-[13px] leading-[1.45] text-gray-200">
+                  {customPlan.features.map((feature, index) => (
+                    <li
+                      key={feature}
+                      className={`flex items-start gap-2.5 text-[13px] leading-[1.45] text-gray-200 ${
+                        index >= 4 ? "hidden md:flex" : ""
+                      }`}
+                    >
                       <span className="mt-2 h-2 w-2 rounded-full bg-[#f0514e]" />
                       <span>{feature}</span>
                     </li>

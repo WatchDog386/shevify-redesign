@@ -3,20 +3,20 @@ export type BillingCycle = "monthly" | "yearly";
 export type SubscriptionPlanId = "bronze" | "silver" | "gold" | "custom";
 
 export const CUSTOM_PLAN_ID = "custom" as const;
-export const CUSTOM_PRICE_PER_VIDEO = 5;
-export const CUSTOM_MIN_VIDEO_COUNT = 50;
+export const CUSTOM_PRICE_PER_VIDEO = 10;
+export const CUSTOM_MIN_VIDEO_COUNT = 30;
 export const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
 export const customPlan: SubscriptionPlan = {
   id: CUSTOM_PLAN_ID,
   name: "Custom",
-  summary: "Pay-as-you-go for short form videos — $5 per video, minimum 50 short videos per order.",
+  summary: "Pay-as-you-go for short form videos — $10 per video, minimum 30 short videos per order.",
   teamLine: "Custom package",
   monthlyPrice: CUSTOM_PRICE_PER_VIDEO,
   yearlyPrice: CUSTOM_PRICE_PER_VIDEO,
   features: [
-    "Short form videos edited at $5 per video",
-    "Minimum of 50 short videos per order",
+    "Short form videos edited at $10 per video",
+    "Minimum of 30 short videos per order",
     "No subscription commitment or hidden fees",
     "Core short form editing: cuts, transitions, captions and music",
     "Simple color correction and audio cleanup",

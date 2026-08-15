@@ -65,7 +65,7 @@ const CountUp = ({ value, suffix, className }: { value: number; suffix: string; 
 
 const Metrics = () => {
   return (
-    <section className="relative overflow-hidden bg-[#f2f3f5] py-16 font-sans md:py-24">
+    <section className="relative overflow-hidden bg-[#f2f3f5] py-10 font-sans md:py-24">
       {/* Soft ambient blobs */}
       <div className="pointer-events-none absolute -left-32 top-1/3 h-96 w-96 rounded-full bg-[#3b6cf7]/10 blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#f0514e]/10 blur-3xl" />
@@ -77,7 +77,7 @@ const Metrics = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.5 }}
-          className="mx-auto mb-12 max-w-[720px] text-center md:mb-16"
+          className="mx-auto mb-8 max-w-[720px] text-center md:mb-16"
         >
           <div className="mb-4 inline-flex items-center gap-2">
             <div className="h-[1.5px] w-6 bg-[#e53935]" />
@@ -86,7 +86,7 @@ const Metrics = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#e53935]" />
           </div>
-          <h2 className="text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#111] md:text-[46px]">
+          <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#111] md:text-[46px]">
             Numbers that <span className="text-[#e53935]">speak</span> for themselves
           </h2>
           <p className="mt-4 text-[15px] font-medium leading-relaxed text-gray-500">
@@ -96,7 +96,7 @@ const Metrics = () => {
         </motion.div>
 
         {/* Stat band */}
-        <div className="grid grid-cols-1 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-y-0">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-6 lg:grid-cols-4 lg:gap-y-0">
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
@@ -104,7 +104,7 @@ const Metrics = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.5, delay: index * 0.12 }}
-              className="relative px-4 py-2 text-center lg:border-l lg:border-black/10 lg:first:border-l-0"
+              className="relative px-1 py-2 text-center lg:px-4 lg:border-l lg:border-black/10 lg:first:border-l-0"
             >
               {/* Top accent line */}
               <motion.div
@@ -118,12 +118,12 @@ const Metrics = () => {
               <CountUp
                 value={stat.value}
                 suffix={stat.suffix}
-                className={`block text-[44px] font-extrabold leading-none tracking-[-0.03em] md:text-[60px] lg:text-[64px] ${stat.color}`}
+                className={`block text-[22px] font-extrabold leading-none tracking-[-0.03em] sm:text-[28px] md:text-[60px] lg:text-[64px] ${stat.color}`}
               />
-              <p className="mt-3 text-[12px] font-bold uppercase tracking-[0.1em] text-[#111] md:text-[13px]">
+              <p className="mt-2 text-[9px] font-bold uppercase tracking-[0.08em] text-[#111] md:mt-3 md:text-[13px]">
                 {stat.label}
               </p>
-              <p className="mx-auto mt-2 max-w-[200px] text-[12px] font-medium leading-relaxed text-gray-500">
+              <p className="mx-auto mt-2 hidden max-w-[200px] text-[12px] font-medium leading-relaxed text-gray-500 lg:block">
                 {stat.description}
               </p>
             </motion.div>

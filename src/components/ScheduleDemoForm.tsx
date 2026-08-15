@@ -48,115 +48,112 @@ const ScheduleDemoForm = () => {
     toast.success("Demo request submitted! We'll be in touch shortly.");
   };
 
-  const labelClass = "text-sm font-semibold text-[#11131a]";
+  const labelClass = "text-sm font-bold text-[#111]";
   const inputClass =
-    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30";
+    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#111] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#ef4545] focus:ring-1 focus:ring-[#ef4545]/30";
   const selectClass =
-    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#11131a] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30";
+    "h-11 w-full rounded-lg border border-[#d1d5db] bg-white px-4 text-sm font-medium text-[#111] outline-none transition-colors focus:border-[#ef4545] focus:ring-1 focus:ring-[#ef4545]/30";
 
   return (
-    <section className="relative overflow-hidden bg-[#001747]">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_15%,rgba(31,195,65,0.16)_0%,transparent_45%)]" />
-      <div className="relative z-10 mx-auto max-w-[640px] px-4 py-16 md:py-24">
-        <div className="rounded-2xl border border-[#d1d5db] bg-white p-6 shadow-lg md:p-10">
-          <h2 className="trusted-display-font text-center text-2xl font-extrabold leading-[1.1] tracking-tight text-[#11131a] md:text-3xl">
-            Schedule a Demo
-          </h2>
-          <p className="mt-2 text-center text-sm text-[#6b7280]">
-            Fill in your details and we'll show you what Shevify can do.
-          </p>
+    <div className="w-full">
+      <div className="rounded-2xl border border-[#e5e5e5] bg-white p-6 shadow-lg md:p-10">
+        <h2 className="trusted-display-font text-center text-2xl font-extrabold leading-[1.1] tracking-tight text-[#111] md:text-3xl">
+          Schedule a Demo
+        </h2>
+        <p className="mt-2 text-center text-sm text-[#6b7280]">
+          Fill in your details and we'll show you what Shevify can do.
+        </p>
 
-          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <label className={labelClass}>
-                Full Name <span className="text-[#ef4444]">*</span>
-                <input
-                  type="text"
-                  placeholder="John Doe"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className={`${inputClass} mt-1.5`}
-                  required
-                />
-              </label>
-
-              <label className={labelClass}>
-                Email <span className="text-[#ef4444]">*</span>
-                <input
-                  type="email"
-                  placeholder="john@example.com"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className={`${inputClass} mt-1.5`}
-                  required
-                />
-              </label>
-            </div>
-
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <label className={labelClass}>
-                Phone
-                <input
-                  type="tel"
-                  placeholder="123-456-7890"
-                  value={form.phone}
-                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                  className={`${inputClass} mt-1.5`}
-                />
-              </label>
-
-              <label className={labelClass}>
-                Company
-                <input
-                  type="text"
-                  placeholder="Your Company Inc."
-                  value={form.company}
-                  onChange={(e) => setForm({ ...form, company: e.target.value })}
-                  className={`${inputClass} mt-1.5`}
-                />
-              </label>
-            </div>
-
+        <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <label className={labelClass}>
-              Video Category Interested In <span className="text-[#ef4444]">*</span>
-              <select
-                value={form.category}
-                onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className={`${selectClass} mt-1.5`}
+              Full Name <span className="text-[#ef4545]">*</span>
+              <input
+                type="text"
+                placeholder="John Doe"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className={`${inputClass} mt-1.5`}
                 required
-              >
-                <option value="">Select a category</option>
-                {videoCategories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={labelClass}>
-              Additional Message
-              <textarea
-                rows={4}
-                placeholder="Tell us about your project or any questions..."
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-                className={`mt-1.5 min-h-[100px] w-full resize-none rounded-lg border border-[#d1d5db] bg-white px-4 py-3 text-sm font-medium text-[#11131a] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#001747] focus:ring-1 focus:ring-[#001747]/30`}
               />
             </label>
 
-            <div className="flex justify-center pt-2">
-              <button
-                type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-full bg-[#1fc341] px-10 text-base font-bold text-white shadow-[0_10px_20px_rgba(31,195,65,0.3)] transition-all duration-200 hover:bg-[#1aa83a] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(31,195,65,0.4)]"
-              >
-                Submit Demo Request
-              </button>
-            </div>
-          </form>
-        </div>
+            <label className={labelClass}>
+              Email <span className="text-[#ef4545]">*</span>
+              <input
+                type="email"
+                placeholder="john@example.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={`${inputClass} mt-1.5`}
+                required
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <label className={labelClass}>
+              Phone
+              <input
+                type="tel"
+                placeholder="123-456-7890"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className={`${inputClass} mt-1.5`}
+              />
+            </label>
+
+            <label className={labelClass}>
+              Company
+              <input
+                type="text"
+                placeholder="Your Company Inc."
+                value={form.company}
+                onChange={(e) => setForm({ ...form, company: e.target.value })}
+                className={`${inputClass} mt-1.5`}
+              />
+            </label>
+          </div>
+
+          <label className={labelClass}>
+            Video Category Interested In <span className="text-[#ef4545]">*</span>
+            <select
+              value={form.category}
+              onChange={(e) => setForm({ ...form, category: e.target.value })}
+              className={`${selectClass} mt-1.5`}
+              required
+            >
+              <option value="">Select a category</option>
+              {videoCategories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className={labelClass}>
+            Additional Message
+            <textarea
+              rows={4}
+              placeholder="Tell us about your project or any questions..."
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              className={`mt-1.5 min-h-[100px] w-full resize-none rounded-lg border border-[#d1d5db] bg-white px-4 py-3 text-sm font-medium text-[#111] placeholder:text-[#9ca3af] outline-none transition-colors focus:border-[#ef4545] focus:ring-1 focus:ring-[#ef4545]/30`}
+            />
+          </label>
+
+          <div className="flex justify-center pt-2">
+            <button
+              type="submit"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-[#ef4545] px-10 text-base font-bold text-white shadow-lg shadow-[#ef4545]/30 transition-all duration-200 hover:bg-[#d13a3a] hover:-translate-y-0.5 hover:shadow-[0_15px_25px_rgba(239,69,69,0.4)]"
+            >
+              Submit Demo Request
+            </button>
+          </div>
+        </form>
       </div>
-    </section>
+    </div>
   );
 };
 

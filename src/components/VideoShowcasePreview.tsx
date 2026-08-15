@@ -116,13 +116,13 @@ const VideoShowcasePreview = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.45 }}
-            className="mb-6 md:mb-8 lg:mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+            className="mb-4 md:mb-8 lg:mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
           >
             <div className="max-w-[760px]">
               <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-400">
                 Recent Work
               </p>
-              <h2 className="mt-4 text-3xl leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[44px]">
+              <h2 className="mt-3 text-2xl leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[44px]">
                 <span className="font-light">A curated slice of </span>
                 <span className="font-bold text-[#f0514e]">real campaigns</span>
               </h2>

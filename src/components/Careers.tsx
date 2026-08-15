@@ -24,8 +24,8 @@ const perks = [
 
 const Careers = () => {
   return (
-    <section id="careers" className="relative overflow-hidden bg-white py-16 font-sans md:py-24">
-      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-12 px-4 md:px-6 md:gap-[60px]">
+    <section id="careers" className="relative overflow-hidden bg-white py-10 font-sans md:py-24">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-wrap gap-10 px-4 md:px-6 md:gap-[60px]">
         {/* Left column */}
         <div className="min-w-[300px] flex-1">
           <motion.h2
@@ -33,7 +33,7 @@ const Careers = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="max-w-[20ch] text-[2.2rem] uppercase leading-[1.05] tracking-[-0.5px] text-black md:text-[2.5rem]"
+            className="max-w-[20ch] text-[1.8rem] uppercase leading-[1.05] tracking-[-0.5px] text-black md:text-[2.5rem]"
             style={{ fontFamily: DISPLAY_FONT }}
           >
             Why choose a career at Shevify
@@ -43,7 +43,7 @@ const Careers = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-10 max-w-[560px] text-[0.95rem] leading-[1.6] text-[#444]"
+            className="mb-6 max-w-[560px] text-[0.9rem] leading-[1.6] text-[#444]"
           >
             We're growing a team of editors, motion designers, and creative operators who care
             about craft. Open roles come with clear responsibilities, structured onboarding

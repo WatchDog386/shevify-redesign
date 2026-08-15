@@ -1,24 +1,219 @@
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import ScheduleDemoForm from "@/components/ScheduleDemoForm";
-import CtaBanner from "@/components/CtaBanner";
 import Footer from "@/components/Footer";
 import { Reveal } from "@/components/motion/Reveal";
+import ScheduleDemoForm from "@/components/ScheduleDemoForm";
+
+const DISPLAY_FONT =
+  "Anton, Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 const ScheduleDemoPage = () => {
   return (
-    <div className="min-h-screen bg-white transition-colors dark:bg-[#05070c]">
+    <div className="min-h-screen bg-white transition-colors">
       <Navbar />
-      <main className="pt-20">
-        <Reveal>
-          <ScheduleDemoForm />
-        </Reveal>
+      <main>
+        {/* ============ HERO BANNER — white ============ */}
+        <section className="relative overflow-hidden font-sans">
+          <div
+            className="relative overflow-hidden"
+            style={{ background: "#ffffff" }}
+          >
+            {/* Vertical watermark text */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[-80px] top-1/2 z-[1] hidden select-none whitespace-nowrap text-[130px] tracking-[4px] text-[#dcdcdf] lg:block"
+              style={{
+                transform: "translateY(-50%) rotate(-90deg)",
+                fontFamily: DISPLAY_FONT,
+              }}
+            >
+              BOOK A DEMO
+            </div>
+
+            <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-col items-center justify-between py-16 lg:flex-row lg:py-20">
+              {/* Left: text content */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, ease }}
+                className="flex flex-1 flex-col items-center pb-12 text-center lg:items-start lg:pb-0 lg:pl-20 lg:pr-10 lg:text-left"
+              >
+                <h2
+                  className="text-[2.6rem] uppercase leading-[1.05] tracking-[1px] text-[#111] md:text-[3.5rem]"
+                  style={{ fontFamily: DISPLAY_FONT }}
+                >
+                  Schedule
+                  <br />
+                  a Demo
+                </h2>
+                <p className="mt-5 mb-8 max-w-[480px] text-[0.9rem] font-bold leading-[1.5] text-[#222]">
+                  Book a walkthrough and we'll map the best services for your goals.
+                </p>
+                <div className="flex flex-wrap justify-center gap-3.5 lg:justify-start">
+                  <Link
+                    to="/pricing"
+                    className="inline-block rounded-[30px] border-2 border-[#ef4545] bg-[#ef4545] px-6 py-3 text-[0.75rem] font-bold uppercase tracking-wide text-white transition-all duration-300 hover:border-[#d13a3a] hover:bg-[#d13a3a]"
+                  >
+                    View Pricing
+                  </Link>
+                  <Link
+                    to="/portfolio"
+                    className="inline-block rounded-[30px] border-2 border-[#ef4545] bg-transparent px-6 py-3 text-[0.75rem] font-bold uppercase tracking-wide text-[#ef4545] transition-all duration-300 hover:bg-[#ef4545] hover:text-white"
+                  >
+                    Portfolio
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Right: image content */}
+              <motion.div
+                initial={{ opacity: 0, x: 24 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: 0.15, ease }}
+                className="flex flex-1 justify-center"
+              >
+                <div className="relative inline-block shadow-[0_15px_40px_rgba(0,0,0,0.45)] lg:mr-8">
+                  <img
+                    src="https://i.pinimg.com/736x/d4/62/99/d46299615f20adcc474d7066f8f1e747.jpg"
+                    alt="Schedule demo with Shevify"
+                    loading="lazy"
+                    className="block w-full max-w-[300px] object-contain sm:max-w-[380px]"
+                  />
+                  {/* Top-left red corner */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-0 z-10 h-[35px] w-[35px] border-l-4 border-t-4 border-[#ef4545]"
+                  />
+                  {/* Bottom-right white corner */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 right-0 z-10 h-[35px] w-[35px] border-b-4 border-r-4 border-white"
+                  />
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Right edge slider arrow */}
+            <div className="absolute right-0 top-1/2 z-10 hidden h-[50px] w-[25px] -translate-y-1/2 items-center justify-center rounded-l-[50px] bg-white shadow-[-2px_0_5px_rgba(0,0,0,0.1)] lg:flex">
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block rotate-[-45deg] border-b-2 border-r-2 border-[#888] p-[4px]"
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* ============ FORM SECTION — white with red accents ============ */}
+        <section className="relative overflow-hidden bg-white px-4 py-16 md:px-6 md:py-24">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-40 top-0 h-[420px] w-[420px] rounded-full bg-[#ef4545]/[0.05] blur-[120px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-40 bottom-0 h-[380px] w-[380px] rounded-full bg-[#ef4545]/[0.05] blur-[120px]"
+          />
+
+          <div className="relative z-10 mx-auto w-full max-w-[1240px]">
+            {/* Header */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="inline-flex items-center gap-2">
+                <div className="h-[1.5px] w-6 bg-[#ef4545]" />
+                <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#8a8578]">
+                  Schedule a Demo
+                </span>
+              </div>
+              <h3
+                className="mt-4 text-4xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
+                style={{ fontFamily: DISPLAY_FONT }}
+              >
+                What can we do <span className="text-[#ef4545]">for your business?</span>
+              </h3>
+              <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#5c584e]">
+                Book a walkthrough and we'll map the best services for your goals.
+              </p>
+            </motion.div>
+
+            {/* Form */}
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.6, delay: 0.05, ease }}
+              className="mt-16 md:mt-20"
+            >
+              <div className="grid items-center gap-8 border-b border-[#161616]/10 py-12 last:border-b-0 md:py-14 lg:grid-cols-2 lg:gap-14">
+                {/* Form side */}
+                <div>
+                  <ScheduleDemoForm />
+                </div>
+
+                {/* Info side */}
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-[2.5px] text-[#ef4545]">
+                    Service 01
+                  </span>
+                  <h4
+                    className="mt-2 text-2xl uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
+                    style={{ fontFamily: DISPLAY_FONT }}
+                  >
+                    Schedule a Demo
+                  </h4>
+                  <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#5c584e]">
+                    Fill in your details and we'll show you what Shevify can do.
+                  </p>
+                  <ul className="mt-5 flex flex-col gap-2.5">
+                    <li className="flex items-center gap-2.5 text-[13px] text-[#555]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ef4545]/12">
+                        <svg className="h-3 w-3 text-[#ef4545]" strokeWidth={3} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                      Quick 15-min walkthrough
+                    </li>
+                    <li className="flex items-center gap-2.5 text-[13px] text-[#555]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ef4545]/12">
+                        <svg className="h-3 w-3 text-[#ef4545]" strokeWidth={3} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                      Custom plan for your goals
+                    </li>
+                    <li className="flex items-center gap-2.5 text-[13px] text-[#555]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ef4545]/12">
+                        <svg className="h-3 w-3 text-[#ef4545]" strokeWidth={3} viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      </span>
+                      No commitment required
+                    </li>
+                  </ul>
+                  <Link
+                    to="/schedule-demo"
+                    className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90"
+                  >
+                    Get started
+                    <svg className="h-4 w-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12h14M12 5l7 7-7 7" />
+                    </svg>
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </section>
       </main>
-      <Reveal delay={0.06}>
-        <CtaBanner />
-      </Reveal>
-      <Reveal delay={0.02}>
-        <Footer />
-      </Reveal>
+      <Footer />
     </div>
   );
 };

@@ -87,7 +87,7 @@ const VideoLearningShowcase = () => {
   return (
     <section
       id="learn-video-selling"
-      className="relative overflow-hidden bg-white py-16 font-sans text-[#1a1a1a] md:py-24"
+      className="relative overflow-hidden bg-white py-10 font-sans text-[#1a1a1a] md:py-24"
     >
       <div className="mx-auto max-w-[1180px] px-4 md:px-6">
         {/* ===== Header ===== */}
@@ -96,7 +96,7 @@ const VideoLearningShowcase = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
-          className="mb-14 text-center"
+          className="mb-8 text-center md:mb-14"
         >
           <div className="mb-2 inline-flex items-center gap-2 md:mb-3">
             <div className="h-[1.5px] w-6 bg-[#eb4537]" />
@@ -106,7 +106,7 @@ const VideoLearningShowcase = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#eb4537]" />
           </div>
-          <h3 className="trusted-display-font text-3xl leading-[1.15] tracking-tight text-[#000] md:text-4xl md:text-[44px]">
+          <h3 className="trusted-display-font text-2xl leading-[1.15] tracking-tight text-[#000] md:text-4xl md:text-[44px]">
             <span className="font-light">Learn how to create videos </span>
             <span className="font-bold text-[#eb4537]">that sell</span>
           </h3>

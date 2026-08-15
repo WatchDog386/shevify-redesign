@@ -29,7 +29,7 @@ const features: Feature[] = [
     title: "Comprehensive Color Grading and Correction",
     description:
       "Our experts use industry-standard tools like DaVinci Resolve and Adobe Premiere Pro for sophisticated color grading and correction. By fine-tuning color palettes, we enhance mood, maintain consistency, and match your creative vision, ensuring each frame looks polished and professional.",
-    img: "https://i.pinimg.com/1200x/b8/53/c8/b853c86498c130b0d7a72804bb3171b8.jpg",
+    img: "/color.png",
   },
   {
     category: "Custom",
@@ -94,7 +94,7 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
       transition={{ duration: 0.45, delay: index * 0.08 }}
       className="group flex h-full flex-col"
     >
-      <div className="relative h-[220px] shrink-0 overflow-hidden rounded-[2px] bg-black md:h-[250px]">
+      <div className="relative h-[180px] shrink-0 overflow-hidden rounded-[2px] bg-black md:h-[250px]">
         <img
           src={item.img}
           alt={item.title}
@@ -145,17 +145,17 @@ const WhyShevify = () => {
   return (
     <section
       id="why"
-      className="relative overflow-hidden bg-[#f2f3f5] py-16 md:py-24"
+      className="relative overflow-hidden bg-[#f2f3f5] py-10 md:py-24"
     >
       <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
         {/* Header Section */}
-        <div className="mb-8 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">
+        <div className="mb-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">
           <motion.h2
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-4xl font-light leading-[1.1] text-[#111] md:text-[44px]"
+            className="text-3xl font-light leading-[1.1] text-[#111] md:text-[44px]"
           >
             Why <span className="font-semibold text-[#e53935]">Shevify</span>?
           </motion.h2>
