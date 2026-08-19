@@ -92,44 +92,29 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      className="group flex h-full flex-col"
+      className="group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-[2px] bg-black sm:min-h-[400px]"
     >
-      <div className="relative h-[140px] shrink-0 overflow-hidden rounded-[2px] bg-black md:h-[250px]">
-        <img
-          src={item.img}
-          alt={item.title}
-          loading="lazy"
-          className="h-full w-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105"
-        />
-        <span className={`absolute left-3 top-3 ${getCategoryStyles(item.category)}`}>
-          {item.category}
-        </span>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
-      </div>
-
-      <div className="pt-3">
-        <div className="mb-2.5 flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e53935] text-sm font-bold text-white">
-            {item.title.charAt(0)}
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold leading-tight text-[#111] transition-colors group-hover:text-[#e53935] md:text-[18px]">
-              {item.title}
-            </h3>
-            <p className="text-[10px] font-medium uppercase tracking-wider text-[#e53935]">
-              {item.category}
-            </p>
-          </div>
-        </div>
-
-        <p className={`text-[12px] font-medium leading-relaxed text-gray-600 ${expanded ? "" : "line-clamp-2"}`}>
-          &ldquo;{item.description}&rdquo;
+      <img
+        src={item.img}
+        alt={item.title}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover object-[center_35%] transition-transform duration-500 group-hover:scale-105"
+      />
+      <span className={`absolute left-3 top-3 z-10 ${getCategoryStyles(item.category)}`}>
+        {item.category}
+      </span>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
+      <div className="relative z-10 p-4 md:p-5">
+        <h3 className="text-base font-semibold leading-tight text-white md:text-xl">
+          {item.title}
+        </h3>
+        <p className={`mt-2 text-[12px] font-medium leading-relaxed text-white/80 ${expanded ? "" : "line-clamp-2"}`}>
+          {item.description}
         </p>
-
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="mt-1.5 inline-flex items-center gap-1 self-start text-[9px] font-semibold uppercase tracking-widest text-[#e53935] transition hover:opacity-80 sm:text-[10px]"
+          className="mt-2 inline-flex items-center gap-1 self-start text-[10px] font-semibold uppercase tracking-widest text-white transition hover:opacity-80"
         >
           <span>{expanded ? "Show less" : "Show more"}</span>
           <ChevronDown
@@ -161,19 +146,11 @@ const WhyShevify = () => {
           </motion.h2>
         </div>
 
-        {/* Features Grid - rows of 3, last two centered */}
-        <div className="flex flex-col gap-3 sm:gap-6 lg:grid lg:grid-cols-3">
-          {features.slice(0, 6).map((item, idx) => (
+        {/* Features Grid - rows of 2 */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
+          {features.map((item, idx) => (
             <FeatureCard key={item.title} item={item} index={idx} />
           ))}
-
-          <div className="flex flex-col gap-3 sm:gap-6 lg:col-span-3 lg:flex lg:flex-row lg:justify-center lg:gap-6">
-            {features.slice(6).map((item, idx) => (
-              <div key={item.title} className="lg:w-[calc(33.333%_-_1rem)]">
-                <FeatureCard item={item} index={idx + 6} />
-              </div>
-            ))}
-          </div>
         </div>
       </div>
     </section>

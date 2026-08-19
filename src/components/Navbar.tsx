@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import { ChevronRight, Globe, LogIn, Mail, Menu, Play, User, X } from "lucide-react";
+import { ChevronRight, Globe, Mail, Menu, User, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type NavItem = {
@@ -35,7 +35,6 @@ const MobileNavItems: NavItem[] = [
   { label: "Pricing", route: "/", id: "pricing", sectionId: "pricing" },
   { label: "Why Us", route: "/", id: "why", sectionId: "why" },
   { label: "FAQ", route: "/", id: "faq", sectionId: "faq" },
-  { label: "Contact Us", route: "/contact", id: "contact" },
 ];
 
 const Navbar = () => {
@@ -268,26 +267,6 @@ const Navbar = () => {
                     <span>We operate remotely</span>
                   </div>
                 </div>
-              </div>
-
-              {/* Mobile Footer Actions - Fixed at bottom */}
-              <div className="flex-shrink-0 p-4 sm:p-5 border-t border-white/10 bg-[#0d0b0b] space-y-3">
-                <NavLink
-                  to="/pricing"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-3.5 bg-gradient-to-r from-brand-bright to-brand text-white text-[13px] uppercase tracking-wide font-semibold rounded-full shadow-lg active:scale-[0.98] transition-transform"
-                >
-                  <Play size={16} />
-                  Get Started
-                </NavLink>
-
-                <NavLink
-                  to="/login"
-                  onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-3 border-2 border-brand rounded-full text-[13px] font-semibold text-brand-bright hover:bg-brand hover:text-white active:scale-[0.98] transition-all"
-                >
-                  <LogIn size={16} /> Sign In
-                </NavLink>
               </div>
             </motion.div>
           </>
