@@ -68,11 +68,11 @@ const testimonials = [
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const TestimonialCard = ({ item }: { item: (typeof testimonials)[number] }) => (
-  <article className="flex flex-col rounded-[2px] bg-[#21212c] px-[35px] py-10">
+  <article className="flex flex-col rounded-[2px] bg-[#21212c] px-5 py-6 md:px-[35px] md:py-10">
     <div className="mb-6 text-[#f1b373] tracking-[3px]" aria-label="5 out of 5 stars">
       ★★★★★
     </div>
-    <p className="mb-11 flex-1 text-[0.95rem] leading-[1.7] text-[#f1f1f1]">{item.review}</p>
+    <p className="mb-11 flex-1 text-[0.85rem] leading-[1.7] text-[#f1f1f1] md:text-[0.95rem]">{item.review}</p>
     <div className="mt-auto">
       <h4 className="mb-1.5 text-[0.85rem] font-bold uppercase tracking-[0.5px]">
         {item.name ?? item.role}
@@ -135,7 +135,7 @@ const Testimonials = () => {
             <p className="mb-2.5 text-[0.85rem] font-semibold uppercase tracking-[1px] text-[#f1b373]">
               Clients Feedback
             </p>
-            <h2 className="m-0 text-2xl font-light leading-[1.2] tracking-tight text-white md:text-[44px]">
+            <h2 className="m-0 text-xl font-light leading-[1.2] tracking-tight text-white md:text-[44px]">
               What Our Clients <span className="font-bold text-[#f0514e]">Say About Shevify</span>
             </h2>
           </div>

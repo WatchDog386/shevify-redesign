@@ -26,7 +26,7 @@ const arcCards = [
     image:
       "https://images.unsplash.com/photo-1557862921-37829c790f19?w=600&q=80",
     className:
-      "h-[160px] w-[165px] -translate-y-2 scale-[1.2] z-[4] md:h-[350px] md:w-[540px]",
+      "h-[160px] w-[165px] -translate-y-2 scale-[1.2] z-[4] md:h-[300px] md:w-[420px]",
   },
   {
     image:
@@ -92,7 +92,7 @@ const TrustedCreators = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease }}
-          className="mb-6 text-2xl md:text-4xl leading-[1.15] tracking-tight text-white md:text-[44px]"
+          className="mb-6 text-xl md:text-4xl leading-[1.15] tracking-tight text-white md:text-[44px]"
         >
           <span className="font-light">Hire your professional </span>
           <span className="font-bold text-[#f0514e]">video editor</span>{" "}
@@ -141,13 +141,13 @@ const TrustedCreators = () => {
         >
           <Link
             to="/pricing"
-            className="trusted-display-font inline-flex h-[48px] flex-1 items-center justify-center rounded-full bg-[#eb4537] px-4 text-[0.95rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
+            className="trusted-display-font inline-flex h-11 flex-1 items-center justify-center rounded-full bg-[#eb4537] px-3 text-[0.8rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
           >
             Get Started
           </Link>
           <Link
             to="/schedule-demo"
-            className="trusted-display-font inline-flex h-[48px] flex-1 items-center justify-center rounded-full border-2 border-[#f0514e] bg-transparent px-4 text-[0.95rem] font-bold text-white transition-all duration-200 hover:bg-[#f0514e] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
+            className="trusted-display-font inline-flex h-11 flex-1 items-center justify-center rounded-full border-2 border-[#f0514e] bg-transparent px-3 text-[0.8rem] font-bold text-white transition-all duration-200 hover:bg-[#f0514e] md:h-[60px] md:flex-none md:px-14 md:text-[1.25rem]"
           >
             Book a Call
           </Link>

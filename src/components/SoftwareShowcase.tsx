@@ -41,10 +41,10 @@ const SoftwareShowcase = () => {
           transition={{ duration: 0.5 }}
           className="mb-2 text-center md:mb-6 md:text-left"
         >
-          <div className="h5 mb-1 text-[12px] font-medium text-white md:text-[20px]">
+          <div className="h5 mb-1 text-[11px] font-medium text-white md:text-[20px]">
             WE USE THE LATEST
           </div>
-          <h2 className="text-[18px] font-semibold uppercase leading-tight text-white md:text-[40px]">
+          <h2 className="text-base font-semibold uppercase leading-tight text-white md:text-[40px]">
             Video Editing Software
           </h2>
         </motion.div>

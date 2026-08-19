@@ -122,7 +122,7 @@ const Navbar = () => {
 
           <div className="hidden xl:flex items-center gap-3">
             <NavLink
-              to="/login"
+              to="/pricing"
               className="flex items-center justify-center gap-2 rounded-full border-2 border-brand bg-transparent px-5 py-2.5 text-[12px] font-bold uppercase tracking-[0.5px] text-brand transition hover:bg-brand/10"
               aria-label="Account"
             >

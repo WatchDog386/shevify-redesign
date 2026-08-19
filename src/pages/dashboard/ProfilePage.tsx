@@ -45,18 +45,24 @@ const ProfilePage = () => {
       ? getCheckoutAmount(subscriptionPlan, profile.subscriptionBillingCycle)
       : null;
 
+  const isSubscriptionHolder = role === "client";
+
   const stats = useMemo(
     () => [
       { label: "Role", value: roleLabelMap[role], change: "Access tier" },
       { label: "Account", value: profile?.id ? "Active" : "Pending", change: "Profile status" },
       { label: "Email", value: email ? "Verified" : "Missing", change: "Contact health" },
-      {
-        label: "Subscription",
-        value: profile?.subscriptionPlanId ? subscriptionPlan.name : "Unassigned",
-        change: profile?.subscriptionBillingCycle ? `${getBillingCycleLabel(profile.subscriptionBillingCycle)} plan` : "Auth profile",
-      },
+      ...(isSubscriptionHolder
+        ? [
+            {
+              label: "Subscription",
+              value: profile?.subscriptionPlanId ? subscriptionPlan.name : "Unassigned",
+              change: profile?.subscriptionBillingCycle ? `${getBillingCycleLabel(profile.subscriptionBillingCycle)} plan` : "Auth profile",
+            },
+          ]
+        : []),
     ],
-    [email, profile?.id, role],
+    [email, isSubscriptionHolder, profile?.id, profile?.subscriptionBillingCycle, profile?.subscriptionPlanId, role],
   );
 
   const handleSave = async () => {
@@ -161,15 +167,23 @@ const ProfilePage = () => {
               <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
                 Status: <span className="text-white">{profile?.is_suspended ? "Suspended" : "Active"}</span>
               </div>
-              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
-                Package: <span className="text-white">{profile?.subscriptionPlanId ? subscriptionPlan.name : "Not selected"}</span>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
-                Billing: <span className="text-white">{profile?.subscriptionBillingCycle ? getBillingCycleLabel(profile.subscriptionBillingCycle) : "Monthly"}</span>
-              </div>
-              <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
-                Amount: <span className="text-white">{subscriptionAmount ? formatUsd(subscriptionAmount) : "Pending"}</span>
-              </div>
+              {isSubscriptionHolder ? (
+                <>
+                  <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                    Package: <span className="text-white">{profile?.subscriptionPlanId ? subscriptionPlan.name : "Not selected"}</span>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                    Billing: <span className="text-white">{profile?.subscriptionBillingCycle ? getBillingCycleLabel(profile.subscriptionBillingCycle) : "Monthly"}</span>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                    Amount: <span className="text-white">{subscriptionAmount ? formatUsd(subscriptionAmount) : "Pending"}</span>
+                  </div>
+                </>
+              ) : (
+                <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
+                  Subscription: <span className="text-white">Not required</span>
+                </div>
+              )}
             </div>
           </aside>
         </section>

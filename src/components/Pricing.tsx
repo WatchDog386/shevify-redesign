@@ -102,13 +102,13 @@ const Pricing = () => {
   const handleSubscribe = (planId: string, price: number, billing: "monthly" | "yearly") => {
     const target = session?.user
       ? `/dashboard/client/subscription?plan=${planId}&billing=${billing}`
-      : `/signup?plan=${planId}&billing=${billing}`;
+      : `/login?plan=${planId}&billing=${billing}`;
 
     toast({
       title: session?.user ? "Updating your plan" : "Redirecting",
       description: session?.user
         ? "Taking you to checkout with your newly selected plan."
-        : "Please create your account to continue with your selected plan.",
+        : "Please sign in to continue with your selected plan.",
     });
 
     navigate(target);

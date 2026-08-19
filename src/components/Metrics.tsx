@@ -86,7 +86,7 @@ const Metrics = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#e53935]" />
           </div>
-          <h2 className="text-3xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#111] md:text-[46px]">
+          <h2 className="text-2xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#111] md:text-[46px]">
             Numbers that <span className="text-[#e53935]">speak</span> for themselves
           </h2>
           <p className="mt-4 text-[15px] font-medium leading-relaxed text-gray-500">

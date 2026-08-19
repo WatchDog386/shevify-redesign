@@ -33,7 +33,7 @@ const Careers = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="max-w-[20ch] text-[1.8rem] uppercase leading-[1.05] tracking-[-0.5px] text-black md:text-[2.5rem]"
+            className="max-w-[20ch] text-[1.5rem] uppercase leading-[1.05] tracking-[-0.5px] text-black md:text-[2.5rem]"
             style={{ fontFamily: DISPLAY_FONT }}
           >
             Why choose a career at Shevify
@@ -43,7 +43,7 @@ const Careers = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="mb-6 max-w-[560px] text-[0.9rem] leading-[1.6] text-[#444]"
+            className="mb-6 max-w-[560px] text-[0.85rem] leading-[1.6] text-[#444]"
           >
             We're growing a team of editors, motion designers, and creative operators who care
             about craft. Open roles come with clear responsibilities, structured onboarding
@@ -96,8 +96,8 @@ const Careers = () => {
                 />
               </div>
               <div>
-                <h3 className="mb-2 text-[1.1rem] font-bold text-[#111]">{perk.title}</h3>
-                <p className="text-[0.9rem] leading-[1.5] text-[#555]">{perk.body}</p>
+                <h3 className="mb-2 text-base font-bold text-[#111]">{perk.title}</h3>
+                <p className="text-[0.85rem] leading-[1.5] text-[#555]">{perk.body}</p>
               </div>
             </motion.div>
           ))}

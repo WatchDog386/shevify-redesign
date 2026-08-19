@@ -144,7 +144,27 @@ const toUserProfile = (row: unknown): UserProfile | null => {
 
 const getAvatarUrl = (user: User): string | undefined => {
   const metadata = user.user_metadata as Record<string, unknown> | undefined;
-  return normalizeAvatarUrl(typeof metadata?.avatar_url === "string" ? metadata.avatar_url : undefined);
+  const avatar =
+    typeof metadata?.avatar_url === "string"
+      ? metadata.avatar_url
+      : typeof metadata?.picture === "string"
+        ? metadata.picture
+        : undefined;
+  return normalizeAvatarUrl(avatar);
+};
+
+const getFullNameFromMetadata = (user: User): string | null => {
+  const metadata = user.user_metadata as Record<string, unknown> | undefined;
+
+  if (typeof metadata?.full_name === "string" && metadata.full_name.trim()) {
+    return metadata.full_name.trim();
+  }
+
+  if (typeof metadata?.name === "string" && metadata.name.trim()) {
+    return metadata.name.trim();
+  }
+
+  return null;
 };
 
 const getSubscriptionPlanId = (value: unknown): SubscriptionPlanId | null => {
@@ -277,16 +297,31 @@ const ensureProfile = async (
   const existingProfile = await fetchProfile(user.id);
 
   if (existingProfile) {
+    const providerName = getFullNameFromMetadata(user);
+
+    // When a provider (e.g. Google) supplies a full name and the profile
+    // has none yet, sync it so the user sees and can edit their name in
+    // the profile page.
+    if (providerName && !existingProfile.full_name?.trim()) {
+      try {
+        const { error: updateError } = await supabase
+          .from("profiles")
+          .update({ full_name: providerName, updated_at: new Date().toISOString() })
+          .eq("id", user.id);
+
+        if (!updateError) {
+          return { ...existingProfile, full_name: providerName };
+        }
+      } catch {
+        // Ignore sync failures; the profile still works as-is.
+      }
+    }
+
     return existingProfile;
   }
 
   const fallbackRole = normalizeUserRole(preferredRole ?? user.user_metadata?.role);
-  const fullNameFromMetadata =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name
-      : typeof user.user_metadata?.name === "string"
-        ? user.user_metadata.name
-        : null;
+  const fullNameFromMetadata = getFullNameFromMetadata(user);
 
   const basePayload = {
     id: user.id,

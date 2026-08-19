@@ -3,6 +3,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { type UserRole } from "@/types/auth";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Search,
   Bell,
   Menu,
@@ -19,6 +27,8 @@ import {
   Users,
   ShieldCheck,
   UserCog,
+  LogOut,
+  ChevronDown,
 } from "lucide-react";
 
 interface DashboardShellProps {
@@ -105,12 +115,9 @@ const DashboardShell = ({
     navigate("/login?mode=signin", { replace: true });
   };
 
-  // Sidebar, Overview, and Messages are hidden
-  const showSidebar = false;
-  const showMobileMenu = false;
-  const navItems = showSidebar
-    ? navByRole[role].filter((item) => item.label !== "Overview" && item.label !== "Messages")
-    : [];
+  const showSidebar = true;
+  const showMobileMenu = true;
+  const navItems = showSidebar ? navByRole[role] : [];
 
   const isActivePath = (path: string) => {
     const current = location.pathname;
@@ -149,6 +156,16 @@ const DashboardShell = ({
               );
             })}
           </nav>
+          <div className="border-t border-white/10 p-4">
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              className="w-full flex items-center justify-start gap-3 rounded-xl px-4 py-2.5 text-left text-[15px] font-semibold text-white/70 transition hover:bg-red-500/10 hover:text-red-300"
+            >
+              <LogOut className="h-5 w-5 shrink-0 text-red-400" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </aside>
       )}
 
@@ -157,9 +174,19 @@ const DashboardShell = ({
           <div className="sticky top-0 z-30 border-b px-3 py-3 md:hidden border-white/10 bg-[#090f1c]/95 backdrop-blur">
             <div className="flex items-center justify-between gap-3">
               <span className="text-lg font-bold tracking-tight text-white">Shevify</span>
-              <button className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#122944] text-white/80">
-                <Bell className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#122944] text-red-400"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-4 w-4" />
+                </button>
+                <button className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#122944] text-white/80">
+                  <Bell className="h-4 w-4" />
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -177,18 +204,45 @@ const DashboardShell = ({
               <button className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-[#122944] text-white/80">
                 <Bell className="h-4 w-4" />
               </button>
-              <div className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-[#b7ff4a] text-[11px] font-semibold text-black">{initials}</div>
-                <div className="hidden sm:block leading-tight">
-                  <div className="text-[13px] font-medium truncate max-w-[160px] text-white">{displayName}</div>
-                  <div className="text-[11px] text-white/45">{roleLabel[role]}</div>
-                </div>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button type="button" className="flex items-center gap-3 rounded-xl outline-none">
+                    <div className="grid h-10 w-10 place-items-center rounded-full bg-[#b7ff4a] text-[11px] font-semibold text-black">{initials}</div>
+                    <div className="hidden sm:block leading-tight text-left">
+                      <div className="text-[13px] font-medium truncate max-w-[160px] text-white">{displayName}</div>
+                      <div className="text-[11px] text-white/45">{roleLabel[role]}</div>
+                    </div>
+                    <ChevronDown className="hidden sm:block h-4 w-4 text-white/50" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56 border-white/10 bg-[#0e1524] text-white shadow-[0_16px_40px_rgba(0,0,0,0.5)]">
+                  <DropdownMenuLabel className="text-xs text-white/60">{displayName}</DropdownMenuLabel>
+                  <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuItem onClick={() => navigate("/dashboard/account")} className="cursor-pointer focus:bg-white/5 focus:text-white">
+                    <User className="mr-2 h-4 w-4" />
+                    Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/10" />
+                  <DropdownMenuItem onClick={() => void handleSignOut()} className="cursor-pointer text-red-400 focus:bg-red-500/10 focus:text-red-400">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </header>
         )}
 
         <div className={contentPaddingClass}>
+          <section className="mb-6">
+            <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-tight bg-gradient-to-r from-[#b7ff4a] to-[#27d17f] bg-clip-text text-transparent">
+              Welcome back, {displayName}
+            </h2>
+            <p className="mt-1 text-[13px] text-[#8da0b3]">
+              You're in your {roleLabel[role].toLowerCase()} workspace. Here's what's waiting for you today.
+            </p>
+          </section>
+
           {showPageHeader && (
             <section className="mb-6">
               {(title || subtitle) && (

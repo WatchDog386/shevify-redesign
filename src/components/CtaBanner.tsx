@@ -16,13 +16,13 @@ const CtaBanner = () => {
             <span className="trusted-display-font text-[10px] font-bold uppercase tracking-[2.5px] text-gray-500">
               Shevify
             </span>
-            <h2 className="trusted-display-font text-3xl font-bold leading-[1.15] tracking-tight text-white md:text-[48px]">
+            <h2 className="trusted-display-font text-2xl font-bold leading-[1.15] tracking-tight text-white md:text-[48px]">
               Success Stories
             </h2>
           </div>
           <Link
             to="/success-stories/all"
-            className="trusted-display-font inline-flex items-center gap-2 rounded-full bg-[#db3333] px-6 py-3 text-sm font-bold uppercase tracking-[1px] text-white transition-colors hover:bg-[#f7453b]"
+            className="trusted-display-font inline-flex items-center gap-2 rounded-full bg-[#db3333] px-4 py-2 text-[11px] font-bold uppercase tracking-[1px] text-white transition-colors hover:bg-[#f7453b] md:px-6 md:py-3 md:text-sm"
           >
             View All
           </Link>
@@ -46,18 +46,18 @@ const CtaBanner = () => {
           />
 
           {/* Overlay content */}
-          <div className="absolute inset-x-0 bottom-10 z-10 text-center">
+          <div className="absolute inset-x-0 bottom-6 z-10 text-center md:bottom-10">
             <motion.h3
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
-              className="trusted-display-font text-xl font-bold uppercase tracking-[0.5px] text-white md:text-[26px]"
+              className="trusted-display-font text-lg font-bold uppercase tracking-[0.5px] text-white md:text-[26px]"
             >
               {story.title}
             </motion.h3>
             <Link
               to="/success-stories/all"
-              className="mt-1.5 inline-block text-sm text-white hover:underline"
+              className="mt-1.5 inline-block text-[11px] text-white hover:underline md:text-sm"
             >
               View more details
             </Link>

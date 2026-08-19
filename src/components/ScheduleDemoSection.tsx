@@ -103,7 +103,7 @@ const ScheduleDemoSection = () => {
 							</span>
 							<div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
 						</div>
-						<h3 className="text-2xl md:text-4xl leading-[1.15] tracking-tight text-white md:text-[44px]">
+						<h3 className="text-xl md:text-4xl leading-[1.15] tracking-tight text-white md:text-[44px]">
 							<span className="font-light">Schedule </span>
 							<span className="font-bold text-[#f0514e]">a demo</span>
 						</h3>
@@ -192,7 +192,7 @@ const ScheduleDemoSection = () => {
 					<div className="mt-8 flex justify-center md:mt-14">
 						<Link
 							to="/schedule-demo"
-							className="trusted-display-font inline-flex h-[60px] items-center justify-center rounded-full bg-[#eb4537] px-14 text-[1.25rem] font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)]"
+							className="trusted-display-font inline-flex h-12 items-center justify-center rounded-full bg-[#eb4537] px-8 text-base font-bold text-white shadow-[0_10px_20px_rgba(235,69,55,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#d13c30] hover:shadow-[0_15px_25px_rgba(235,69,55,0.4)] md:h-[60px] md:px-14 md:text-[1.25rem]"
 						>
 							Schedule A Demo
 						</Link>

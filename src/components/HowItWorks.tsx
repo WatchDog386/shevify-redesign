@@ -151,7 +151,7 @@ const HowItWorks = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
           </div>
-          <h1 className="text-2xl md:text-4xl leading-[1.15] tracking-tight text-white xl:text-[44px]">
+          <h1 className="text-xl md:text-4xl leading-[1.15] tracking-tight text-white xl:text-[44px]">
             <span className="font-light">How does this </span>
             <span className="font-bold text-[#f0514e]">work?</span>
           </h1>

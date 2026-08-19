@@ -118,7 +118,7 @@ const VideoLearningShowcase = () => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#eb4537]" />
           </div>
-          <h3 className="trusted-display-font text-2xl leading-[1.15] tracking-tight text-[#000] md:text-4xl md:text-[44px]">
+          <h3 className="trusted-display-font text-xl leading-[1.15] tracking-tight text-[#000] md:text-4xl md:text-[44px]">
             <span className="font-light">Learn how to create videos </span>
             <span className="font-bold text-[#eb4537]">that sell</span>
           </h3>
@@ -175,7 +175,7 @@ const VideoLearningShowcase = () => {
                     <div className="post-meta mt-3 text-[0.75rem] font-semibold uppercase tracking-[0.5px] text-[#666]">
                       12 NOV, 2025 | BY <span className="text-[#eb4537]">SHEVIFY EDITORS</span>
                     </div>
-                    <h2 className="mt-1 text-[1.1rem] font-bold leading-[1.3] text-[#000]">
+                    <h2 className="mt-1 text-base font-bold leading-[1.3] text-[#000]">
                       {item.title}
                       <span className="ml-2 hidden items-center gap-1 align-middle text-[10px] font-semibold uppercase tracking-[1px] text-[#666] sm:inline-flex">
                         <Clock className="h-3 w-3" />

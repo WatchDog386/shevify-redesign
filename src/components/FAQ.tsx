@@ -55,7 +55,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
             </span>
             <div className="h-[1.5px] w-6 bg-[#f0514e]"></div>
           </div>
-          <h2 className="mt-4 text-2xl md:text-4xl leading-[1.15] tracking-tight text-[#161616]">
+          <h2 className="mt-4 text-xl md:text-4xl leading-[1.15] tracking-tight text-[#161616]">
             <span className="font-light">Video Editing </span>
             <span className="font-bold text-[#f0514e]">Studio</span>
           </h2>
@@ -75,7 +75,7 @@ const FAQ = ({ sectionClassName }: FAQProps) => {
 
         {/* Right Column - FAQs */}
         <div className="w-full md:w-7/12">
-          <h2 className="mb-6 text-2xl md:text-4xl leading-[1.15] tracking-tight text-[#161616] md:pl-6">
+          <h2 className="mb-6 text-xl md:text-4xl leading-[1.15] tracking-tight text-[#161616] md:pl-6">
             <span className="font-light">Frequently Asked </span>
             <span className="font-bold text-[#f0514e]">Questions</span>
           </h2>

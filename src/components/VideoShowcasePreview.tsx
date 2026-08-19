@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 
 type PreviewVideo = {
@@ -21,8 +21,6 @@ const previewVideos: PreviewVideo[] = [
 
   // UPDATED SLOT 10
   { id: "preview-10", title: "Shevify", videoId: "3unpwlgHQ-8" },
-
-  { id: "preview-11", title: "Shevify", videoId: "D4uKEh0m8ZQ" },
 ];
 
 const previewChips = [
@@ -75,28 +73,9 @@ const cardVariants = {
 };
 
 const VideoShowcasePreview = () => {
-  const [showAllMobileVideos, setShowAllMobileVideos] = useState(false);
   const [failedVideos, setFailedVideos] = useState<Set<string>>(new Set());
 
-  const [windowWidth, setWindowWidth] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 768
-  );
-
-  useEffect(() => {
-    const handleResize = () => setWindowWidth(window.innerWidth);
-
-    window.addEventListener("resize", handleResize);
-
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  const isDesktop = windowWidth >= 768;
-
-  const mobileVisibleVideos = showAllMobileVideos
-    ? previewVideos
-    : previewVideos.slice(0, 4);
-
-  const visibleVideos = isDesktop ? previewVideos : mobileVisibleVideos;
+  const visibleVideos = previewVideos;
 
   return (
     <div className="flex flex-col">
@@ -122,7 +101,7 @@ const VideoShowcasePreview = () => {
               <p className="text-[10px] font-bold uppercase tracking-[2.5px] text-gray-400">
                 Recent Work
               </p>
-              <h2 className="mt-3 text-2xl leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[44px]">
+              <h2 className="mt-3 text-xl leading-[1.15] tracking-tight text-white md:text-4xl lg:text-[44px]">
                 <span className="font-light">A curated slice of </span>
                 <span className="font-bold text-[#f0514e]">real campaigns</span>
               </h2>
@@ -170,9 +149,9 @@ const VideoShowcasePreview = () => {
                   stiffness: 260,
                   damping: 22,
                 }}
-                className="w-[calc(50%-4px)] sm:w-[calc(33.333%-10.667px)] md:w-[calc(25%-12px)] lg:w-[calc(16.667%-13.333px)] group flex flex-col gap-2 will-change-transform"
+                className="w-[calc(33.333%-5.5px)] sm:w-[calc(33.333%-10.667px)] md:w-[calc(25%-12px)] lg:w-[calc(16.667%-13.333px)] group flex flex-col gap-1.5 will-change-transform"
               >
-                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl bg-[#141416]">
+                <div className="relative aspect-[9/16] w-full overflow-hidden rounded-xl bg-[#141416] md:rounded-2xl">
                   {!failedVideos.has(video.videoId) ? (
                     <iframe
                       src={`https://www.youtube.com/embed/${video.videoId}?autoplay=1&mute=1&loop=1&playlist=${video.videoId}&controls=0&modestbranding=1&playsinline=1&rel=0`}
@@ -207,8 +186,8 @@ const VideoShowcasePreview = () => {
 
                   <div className="bg-gradient-to-t from-[#141416]/90 via-[#141416]/30 to-transparent absolute inset-0" />
 
-                  <div className="absolute bottom-0 left-0 right-0 p-4 text-white md:p-5">
-                    <h3 className="text-sm font-bold leading-snug line-clamp-2 md:text-base">
+                  <div className="absolute bottom-0 left-0 right-0 p-2 text-white md:p-5">
+                    <h3 className="text-[11px] font-bold leading-snug line-clamp-2 md:text-base">
                       {video.title}
                     </h3>
                   </div>
@@ -216,17 +195,6 @@ const VideoShowcasePreview = () => {
               </motion.div>
             ))}
           </motion.div>
-
-          {/* MOBILE BUTTON */}
-          <div className="mt-6 flex justify-center md:hidden">
-            <button
-              type="button"
-              onClick={() => setShowAllMobileVideos((current) => !current)}
-              className="inline-flex items-center justify-center rounded-full border border-green-600/20 bg-[#16a34a] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#15803d]"
-            >
-              {showAllMobileVideos ? "View Less" : "View All"}
-            </button>
-          </div>
         </div>
       </section>
     </div>

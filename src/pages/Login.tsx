@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboardPath, isClientAwaitingSubscription } from "@/types/auth";
 
@@ -27,7 +27,17 @@ const GoogleIcon = () => (
 
 const LoginPage = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { signIn, signInWithGoogle, profile, user } = useAuth();
+
+  const checkoutParams = () => {
+    const params = new URLSearchParams({ reason: "subscription_required" });
+    const plan = searchParams.get("plan");
+    const billing = searchParams.get("billing");
+    if (plan) params.set("plan", plan);
+    if (billing) params.set("billing", billing);
+    return params.toString();
+  };
 
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
@@ -48,12 +58,12 @@ const LoginPage = () => {
   useEffect(() => {
     if (user && profile) {
       if (profile.role === "client" && isClientAwaitingSubscription(profile)) {
-        navigate("/dashboard/client/subscription?reason=subscription_required", { replace: true });
+        navigate(`/dashboard/client/subscription?${checkoutParams()}`, { replace: true });
         return;
       }
       navigate(getDashboardPath(profile.role), { replace: true });
     }
-  }, [user, profile, navigate]);
+  }, [user, profile, navigate, searchParams]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -83,7 +93,7 @@ const LoginPage = () => {
       // active subscription must complete checkout before they can use
       // the dashboard.
       if (role === "client" && isClientAwaitingSubscription(profile)) {
-        navigate("/dashboard/client/subscription?reason=subscription_required", { replace: true });
+        navigate(`/dashboard/client/subscription?${checkoutParams()}`, { replace: true });
         return;
       }
 

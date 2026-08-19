@@ -47,28 +47,28 @@ const PhotoEditingShowcase = () => {
           15 YEARS
         </div>
 
-        <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-col items-center justify-between py-10 lg:flex-row lg:py-20">
+        <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-row items-center justify-between gap-5 py-16 lg:gap-0 lg:py-20">
           {/* Left: text content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, ease }}
-            className="flex flex-1 flex-col items-center pb-8 text-center lg:items-start lg:pb-0 lg:pl-20 lg:pr-10 lg:text-left"
+            className="flex flex-1 flex-col items-start self-stretch pb-0 text-left lg:pl-20 lg:pr-10"
           >
             <h2
-              className="text-[2.2rem] uppercase leading-[1.05] tracking-[1px] text-[#111] md:text-[3.5rem]"
+              className="text-[1.1rem] uppercase leading-[1.05] tracking-[1px] text-[#111] md:text-[3.5rem]"
               style={{ fontFamily: DISPLAY_FONT }}
             >
               E-COMMERCE PHOTO
               <br />
               EDITING
             </h2>
-            <p className="mt-5 mb-8 max-w-[480px] text-[0.9rem] font-bold leading-[1.5] text-[#222]">
+            <p className="mt-3 mb-5 max-w-[480px] text-[0.7rem] font-bold leading-[1.5] text-[#222] md:text-[0.9rem]">
               Your product photos are your storefront. Our editors turn flat, unedited shots into
               polished, consistent images that stop the scroll — and turn interest into cart.
             </p>
-            <div className="flex flex-wrap justify-center gap-3.5 lg:justify-start">
+            <div className="mt-auto hidden flex-row items-center gap-2 lg:flex">
               <Link
                 to="/pricing"
                 className="inline-block rounded-[30px] border-2 border-[#ef4545] bg-[#ef4545] px-6 py-3 text-[0.75rem] font-bold uppercase tracking-wide text-white transition-all duration-300 hover:border-[#d13a3a] hover:bg-[#d13a3a]"
@@ -97,7 +97,7 @@ const PhotoEditingShowcase = () => {
                 src="https://i.pinimg.com/736x/d4/62/99/d46299615f20adcc474d7066f8f1e747.jpg"
                 alt="Shevify product photo editing"
                 loading="lazy"
-                className="block w-full max-w-[300px] object-contain sm:max-w-[380px]"
+                className="block w-full max-w-[150px] object-contain sm:max-w-[220px] md:max-w-[300px] lg:max-w-[380px]"
               />
               {/* Top-left red corner */}
               <span
@@ -111,6 +111,22 @@ const PhotoEditingShowcase = () => {
               />
             </div>
           </motion.div>
+        </div>
+
+        {/* Mobile: buttons below the image, side by side */}
+        <div className="relative z-[2] mx-auto flex w-[90%] max-w-[1200px] flex-row items-center justify-center gap-3 pt-4 md:hidden">
+          <Link
+            to="/pricing"
+            className="inline-block flex-1 rounded-[30px] border-2 border-[#ef4545] bg-[#ef4545] px-3 py-2 text-center text-[0.7rem] font-bold uppercase tracking-wide text-white transition-all duration-300 hover:border-[#d13a3a] hover:bg-[#d13a3a]"
+          >
+            Get started now
+          </Link>
+          <Link
+            to="/portfolio"
+            className="inline-block flex-1 rounded-[30px] border-2 border-[#ef4545] bg-transparent px-3 py-2 text-center text-[0.7rem] font-bold uppercase tracking-wide text-[#ef4545] transition-all duration-300 hover:bg-[#ef4545] hover:text-white"
+          >
+            Portfolio
+          </Link>
         </div>
 
         {/* Right edge slider arrow */}
@@ -148,12 +164,12 @@ const PhotoEditingShowcase = () => {
               </span>
             </div>
             <h3
-              className="mt-4 text-3xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
+              className="mt-4 text-xl uppercase leading-[1.05] tracking-tight text-[#111] md:text-5xl"
               style={{ fontFamily: DISPLAY_FONT }}
             >
               What can we do <span className="text-[#ef4545]">for your business?</span>
             </h3>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#5c584e]">
+            <p className="mt-5 max-w-xl text-[13px] leading-relaxed text-[#5c584e] md:text-[15px]">
               From clean cutouts to catalog-wide color — every image that leaves our studio is
               polished, consistent and built to sell.
             </p>
@@ -190,7 +206,7 @@ const PhotoEditingShowcase = () => {
                         src={offer.image}
                         alt={offer.title}
                         loading="lazy"
-                        className="mx-auto h-auto max-w-[420px] object-contain transition-transform duration-700 group-hover:scale-[1.04]"
+                        className="mx-auto h-auto w-full max-w-[420px] object-contain transition-transform duration-700 group-hover:scale-[1.04]"
                       />
                     </div>
                   </div>
@@ -201,17 +217,17 @@ const PhotoEditingShowcase = () => {
                       Service {String(index + 1).padStart(2, "0")}
                     </span>
                     <h4
-                      className="mt-2 text-xl uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
+                      className="mt-2 text-base uppercase leading-[1.1] tracking-tight text-[#111] md:text-3xl"
                       style={{ fontFamily: DISPLAY_FONT }}
                     >
                       {offer.title}
                     </h4>
-                    <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-[#5c584e]">
+                    <p className="mt-3 max-w-lg text-[13px] leading-relaxed text-[#5c584e] md:text-[15px]">
                       {offer.detail}
                     </p>
                     <ul className="mt-5 flex flex-col gap-2.5">
                       {offer.points.map((point) => (
-                        <li key={point} className="flex items-center gap-2.5 text-[13px] text-[#555]">
+                        <li key={point} className="flex items-center gap-2.5 text-[12px] text-[#555] md:text-[13px]">
                           <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#ef4545]/12">
                             <Check className="h-3 w-3 text-[#ef4545]" strokeWidth={3} />
                           </span>
@@ -221,7 +237,7 @@ const PhotoEditingShowcase = () => {
                     </ul>
                     <Link
                       to="/pricing"
-                      className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90"
+                      className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#ef4545] px-4 py-2.5 text-[12px] font-semibold text-white shadow-lg shadow-[#ef4545]/30 transition hover:opacity-90 md:px-5 md:py-3 md:text-[13px]"
                     >
                       Get started
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />

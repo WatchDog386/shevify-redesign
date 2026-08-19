@@ -66,8 +66,8 @@ const getReviewerSection = (pathname: string): ReviewerSection => {
 
 const reviewerSectionMeta: Record<ReviewerSection, { title: string; subtitle: string }> = {
   queue: {
-    title: "Reviewer Dashboard",
-    subtitle: "Manage incoming requests and triage active production flow",
+    title: "",
+    subtitle: "",
   },
   assign: {
     title: "Assign Requests",
@@ -334,11 +334,7 @@ const ReviewerDashboard = () => {
           <div className="w-full space-y-8">
             {/* Header Area */}
             <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="text-2xl font-semibold tracking-tight text-white">Overview</h2>
-                <p className="mt-1 text-xs text-[#7f8a97]">Real-time insights into your review pipeline.</p>
-              </div>
-              <div className="flex w-full items-center gap-2 sm:w-auto">
+              <div className="flex w-full items-center gap-2 sm:w-auto sm:ml-auto">
                 <button
                   type="button"
                   onClick={() => navigate("/dashboard/reviewer/users")}

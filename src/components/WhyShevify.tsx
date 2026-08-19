@@ -71,7 +71,7 @@ const features: Feature[] = [
 const getCategoryStyles = (category: string) => {
   const cat = category.toLowerCase();
   const base =
-    "px-4 py-1.5 text-[10px] font-bold uppercase tracking-wider rounded-r-full rounded-bl-full rounded-tl-none";
+    "px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-r-full rounded-bl-full rounded-tl-none";
   if (cat.includes("editing")) return `${base} bg-[#e53935] text-white`;
   if (cat.includes("workflow") || cat.includes("team")) return `${base} bg-[#7c3aed] text-white`;
   if (cat.includes("color") || cat.includes("grading")) return `${base} bg-[#f59e0b] text-black`;
@@ -94,7 +94,7 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
       transition={{ duration: 0.45, delay: index * 0.08 }}
       className="group flex h-full flex-col"
     >
-      <div className="relative h-[180px] shrink-0 overflow-hidden rounded-[2px] bg-black md:h-[250px]">
+      <div className="relative h-[140px] shrink-0 overflow-hidden rounded-[2px] bg-black md:h-[250px]">
         <img
           src={item.img}
           alt={item.title}
@@ -107,22 +107,22 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent" />
       </div>
 
-      <div className="pt-4">
-        <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e53935] text-sm font-bold text-white">
+      <div className="pt-3">
+        <div className="mb-2.5 flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e53935] text-sm font-bold text-white">
             {item.title.charAt(0)}
           </div>
           <div>
-            <h3 className="text-[16px] font-semibold leading-tight text-[#111] transition-colors group-hover:text-[#e53935] md:text-[18px]">
+            <h3 className="text-sm font-semibold leading-tight text-[#111] transition-colors group-hover:text-[#e53935] md:text-[18px]">
               {item.title}
             </h3>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#e53935]">
+            <p className="text-[10px] font-medium uppercase tracking-wider text-[#e53935]">
               {item.category}
             </p>
           </div>
         </div>
 
-        <p className={`text-[13px] font-medium leading-relaxed text-gray-600 ${expanded ? "" : "line-clamp-2"}`}>
+        <p className={`text-[12px] font-medium leading-relaxed text-gray-600 ${expanded ? "" : "line-clamp-2"}`}>
           &ldquo;{item.description}&rdquo;
         </p>
 
@@ -155,7 +155,7 @@ const WhyShevify = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-3xl font-light leading-[1.1] text-[#111] md:text-[44px]"
+            className="text-xl font-light leading-[1.1] text-[#111] md:text-[44px]"
           >
             Why <span className="font-semibold text-[#e53935]">Shevify</span>?
           </motion.h2>

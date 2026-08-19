@@ -32,14 +32,14 @@ const GoodsHero = () => {
             {isMember ? "Members ship free" : "Member perks"}
           </span>
           <h2
-            className="text-[1.7rem] uppercase leading-[1.05] tracking-[-0.5px] text-[#0b0c10] md:text-[2.2rem] lg:text-[4rem]"
+            className="text-[1.4rem] uppercase leading-[1.05] tracking-[-0.5px] text-[#0b0c10] md:text-[2.2rem] lg:text-[4rem]"
             style={{ fontFamily: DISPLAY_FONT }}
           >
             Free shipment goodies
             <br />
             for members
           </h2>
-          <p className="mb-0 max-w-[580px] text-[0.85rem] font-bold leading-[1.5] text-[#111] lg:mb-6 lg:text-[1rem] lg:leading-[1.6]">
+          <p className="mb-0 max-w-[580px] text-[0.8rem] font-bold leading-[1.5] text-[#111] lg:mb-6 lg:text-[1rem] lg:leading-[1.6]">
             Hoodies, tees, caps and cups — shipped free to your door, every drop, just for being a
             member.
           </p>

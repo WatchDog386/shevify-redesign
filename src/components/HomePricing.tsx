@@ -60,15 +60,15 @@ const HomePricing = () => {
             <div className="grid grid-cols-1 gap-6 md:gap-9 lg:grid-cols-[1.35fr_1fr] lg:gap-12">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-2xl font-bold text-white">Custom</h3>
+                  <h3 className="text-xl font-bold text-white">Custom</h3>
                   <span className="rounded-full bg-[#f0514e] px-2.5 py-1 text-[10px] font-bold leading-none text-white">
                     Pay as you go
                   </span>
                 </div>
-                <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-gray-300">
+                <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-gray-300">
                   Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription commitment. Orders start at {CUSTOM_MIN_VIDEO_COUNT} short videos.
                 </p>
-                <p className="mt-4 text-lg font-semibold leading-tight text-[#f0514e] md:text-xl">
+                <p className="mt-4 text-base font-semibold leading-tight text-[#f0514e] md:text-xl">
                   {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited
                 </p>
 
@@ -88,10 +88,10 @@ const HomePricing = () => {
               </div>
 
               <div className="lg:border-l lg:border-[#333] lg:pl-11">
-                <p className="mt-2 text-[44px] font-light leading-none text-[#f97316]">
+                <p className="mt-2 text-[32px] font-light leading-none text-[#f97316] md:text-[44px]">
                   {formatUsd(customAmount)}
                 </p>
-                <p className="mt-3 text-base text-gray-300">
+                <p className="mt-3 text-sm text-gray-300">
                   total for {customVideoCount} video{customVideoCount > 1 ? "s" : ""}
                 </p>
 
@@ -133,7 +133,7 @@ const HomePricing = () => {
                   <span className="text-[13px] font-medium text-gray-300">
                     {customVideoCount} video{customVideoCount > 1 ? "s" : ""} × {formatUsd(CUSTOM_PRICE_PER_VIDEO)}
                   </span>
-                  <span className="text-[20px] font-light text-[#f97316] md:text-[24px]">{formatUsd(customAmount)}</span>
+                  <span className="text-[16px] font-light text-[#f97316] md:text-[24px]">{formatUsd(customAmount)}</span>
                 </div>
 
                 <button
