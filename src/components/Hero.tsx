@@ -43,7 +43,7 @@ export function Hero() {
         aria-hidden="true"
         style={{
           background:
-            "linear-gradient(180deg, #330c0c 0%, #160404 45%, #0a0101 100%)",
+            "linear-gradient(180deg, #8b1818 0%, #160404 45%, #0a0101 100%)",
         }}
       />
 
@@ -57,10 +57,9 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.15, ease }}
             className="mb-4 text-[30px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white sm:text-[36px]"
           >
-            Professional
-            <br />
-            Editors for{" "}
-            <span className="relative whitespace-nowrap">
+            <span className="block whitespace-nowrap">Professional Editors</span>
+            <span className="block">for</span>
+            <span className="relative block whitespace-nowrap">
               <span className="bg-gradient-to-r from-[#ff7a5c] to-[#f0514e] bg-clip-text text-transparent">
                 Content That Sells
               </span>
@@ -97,12 +96,18 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.35, ease }}
             className="mb-9 flex w-full max-w-[340px] items-center justify-center gap-2.5"
           >
-            <Link
-              to="/services"
-              className="flex-1 rounded-full bg-[#eb4537] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#d13c30]"
+            <a
+              href="#services"
+              onClick={(e) => {
+                e.preventDefault();
+                document
+                  .getElementById("services")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="flex-1 cursor-pointer rounded-full bg-[#eb4537] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#d13c30]"
             >
               View Services
-            </Link>
+            </a>
             <Link
               to="/pricing"
               className="flex-1 rounded-full bg-[#1fc341] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#1aa83a]"
@@ -116,25 +121,25 @@ export function Hero() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
-            className="flex w-full max-w-[340px] items-center justify-between rounded-full border border-white/15 bg-white/[0.06] px-5 py-3 backdrop-blur-[8px]"
+            className="flex w-full max-w-[340px] items-center justify-between rounded-full border border-black/10 bg-white px-5 py-3"
           >
             <div className="flex flex-1 flex-col items-center">
               <span className="text-sm font-extrabold leading-none text-[#ff6b5e]">2K+</span>
-              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.1em] text-white/60">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
                 Projects
               </span>
             </div>
-            <span className="h-6 w-px bg-white/15" />
+            <span className="h-6 w-px bg-black/10" />
             <div className="flex flex-1 flex-col items-center">
               <span className="text-sm font-extrabold leading-none text-[#1fc341]">96%</span>
-              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.1em] text-white/60">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
                 Success
               </span>
             </div>
-            <span className="h-6 w-px bg-white/15" />
+            <span className="h-6 w-px bg-black/10" />
             <div className="flex flex-1 flex-col items-center">
               <span className="text-sm font-extrabold leading-none text-[#ffd166]">1K+</span>
-              <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.1em] text-white/60">
+              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
                 Clients
               </span>
             </div>
