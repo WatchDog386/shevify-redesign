@@ -31,8 +31,8 @@ import {
   formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
-  getCustomAmount,
   getCustomVideoCount,
+  getSampleVideoCount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -59,9 +59,13 @@ const SignUpPage = () => {
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : "yearly") as BillingCycle;
   const selectedAmount = useMemo(() => getCheckoutAmount(selectedPlan, selectedBillingCycle), [selectedBillingCycle, selectedPlan]);
 
-  const isCustomMode = searchParams.get("mode") === "custom";
-  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
-  const customAmount = getCustomAmount(customVideoCount);
+  const rawCheckoutMode = searchParams.get("mode");
+  const isSampleMode = rawCheckoutMode === "sample";
+  const isCustomMode = rawCheckoutMode === "custom" || isSampleMode;
+  const customVideoCount = isSampleMode
+    ? getSampleVideoCount(searchParams.get("videos"))
+    : getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
+  const customAmount = customVideoCount * CUSTOM_PRICE_PER_VIDEO;
   const checkoutPlan = isCustomMode ? customPlan : selectedPlan;
   const checkoutBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
   const checkoutAmount = isCustomMode ? customAmount : selectedAmount;
@@ -134,7 +138,7 @@ const SignUpPage = () => {
 
       navigate(
         isCustomMode
-          ? `/subscription?mode=custom&videos=${customVideoCount}`
+          ? `/subscription?mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}`
           : `/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`,
         { replace: true },
       );

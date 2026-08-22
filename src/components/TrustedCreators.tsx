@@ -105,7 +105,7 @@ const TrustedCreators = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.9, delay: 0.1, ease }}
-          className="perspective-[1200px] mb-6 flex w-full max-w-[1300px] items-center justify-center scale-[0.72] md:mb-8 md:scale-120"
+          className="perspective-[1200px] mb-6 flex w-full max-w-[1300px] items-center justify-center scale-[0.72] md:mb-16 md:mt-12 md:scale-120"
         >
           {arcCards.map((card, index) => (
             <motion.div

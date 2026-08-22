@@ -16,6 +16,8 @@ import {
   getCheckoutAmount,
   getCustomAmount,
   getCustomVideoCount,
+  getSampleAmount,
+  getSampleVideoCount,
   getSubscriptionPlan,
   subscriptionPlans,
   type BillingCycle,
@@ -33,9 +35,13 @@ const SubscriptionPage = () => {
   const reason = searchParams.get("reason");
   const isForcedCheckout = reason === "subscription_required";
 
-  const isCustomMode = searchParams.get("mode") === "custom" || profile?.subscriptionPlanId === CUSTOM_PLAN_ID;
-  const customVideoCount = getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
-  const customAmount = getCustomAmount(customVideoCount);
+  const rawCheckoutMode = searchParams.get("mode");
+  const isSampleMode = rawCheckoutMode === "sample";
+  const isCustomMode = rawCheckoutMode === "custom" || isSampleMode || profile?.subscriptionPlanId === CUSTOM_PLAN_ID;
+  const customVideoCount = isSampleMode
+    ? getSampleVideoCount(searchParams.get("videos"))
+    : getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
+  const customAmount = isSampleMode ? getSampleAmount(customVideoCount) : getCustomAmount(customVideoCount);
 
   const selectedPlanId = searchParams.get("plan") ?? profile?.subscriptionPlanId ?? "silver";
   const selectedBillingCycle = (searchParams.get("billing") === "monthly" ? "monthly" : (profile?.subscriptionBillingCycle ?? "yearly")) as BillingCycle;
@@ -112,10 +118,10 @@ const SubscriptionPage = () => {
       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
       const amountInCents = Math.round(selectedAmount * 100);
       const reference = isCustomMode
-        ? `shevify_custom_${customVideoCount}_${Date.now()}`
+        ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}`
         : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}`;
       const checkoutNote = isCustomMode
-        ? `Custom payment: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+        ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
         : `${selectedPlan.name} subscription (${billingCycle})`;
 
       if (amountInCents <= 0) {
@@ -213,7 +219,9 @@ const SubscriptionPage = () => {
           </h2>
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
-              ? `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
+              ? isSampleMode
+                ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to Paystack.`
+                : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
               : isForcedCheckout
                 ? "Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace."
                 : hasActiveSubscription

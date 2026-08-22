@@ -1,17 +1,22 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const isMobile = useIsMobile();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", reduce ? "0%" : "8%"]);
 
   return (
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[92px] flex min-h-[58svh] w-full flex-col justify-between overflow-hidden px-6 pb-6 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[92px] flex w-full flex-col justify-between overflow-hidden px-6 pb-4 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
@@ -37,142 +42,77 @@ export function Hero() {
         </motion.div>
       </div>
 
-      {/* Sleek mobile app background (below md only) */}
-      <div
-        className="absolute inset-0 md:hidden"
-        aria-hidden="true"
-        style={{
-          background:
-            "linear-gradient(180deg, #8b1818 0%, #160404 45%, #0a0101 100%)",
-        }}
-      />
+      {/* Mobile background image — fills hero behind content, mobile only */}
+      <div className="pointer-events-none absolute inset-0 z-[1] overflow-hidden md:hidden" aria-hidden="true">
+        <motion.img
+          src="/hero.png"
+          width={1600}
+          height={1600}
+          alt=""
+          style={isMobile ? { y } : undefined}
+          className="h-full w-full object-cover opacity-25"
+        />
+        {/* Bottom darkening gradient — mobile only */}
+        <div className="absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-black/75 via-black/40 to-transparent" />
+      </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-start gap-3 pt-[110px] md:justify-between md:gap-10 md:pt-52">
-        {/* ===== MOBILE HERO (below md) ===== */}
-        <div className="flex flex-col items-center text-center md:hidden">
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15, ease }}
-            className="mb-4 text-[30px] font-extrabold leading-[1.05] tracking-[-0.02em] text-white sm:text-[36px]"
-          >
-            <span className="block whitespace-nowrap">Professional Editors</span>
-            <span className="block">for</span>
-            <span className="relative block whitespace-nowrap">
-              <span className="bg-gradient-to-r from-[#ff7a5c] to-[#f0514e] bg-clip-text text-transparent">
-                Content That Sells
-              </span>
-              <svg
-                className="absolute -bottom-1 left-0 w-full text-[#f0514e]"
-                viewBox="0 0 300 12"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-hidden="true"
-              >
-                <path
-                  d="M2 9C60 3 160 2 298 6"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease }}
-            className="mb-9 max-w-[300px] text-[13px] font-normal leading-relaxed text-white/70"
-          >
-            Premium video editing &amp; sales-focused content for social commerce platforms
-          </motion.p>
-
-          {/* Primary CTA */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.35, ease }}
-            className="mb-9 flex w-full max-w-[340px] items-center justify-center gap-2.5"
-          >
-            <a
-              href="#services"
-              onClick={(e) => {
-                e.preventDefault();
-                document
-                  .getElementById("services")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-              className="flex-1 cursor-pointer rounded-full bg-[#eb4537] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#d13c30]"
-            >
-              View Services
-            </a>
-            <Link
-              to="/pricing"
-              className="flex-1 rounded-full bg-[#1fc341] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#1aa83a]"
-            >
-              See Pricing
-            </Link>
-          </motion.div>
-
-          {/* Slim stats bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.45, ease }}
-            className="flex w-full max-w-[340px] items-center justify-between rounded-full border border-black/10 bg-white px-5 py-3"
-          >
-            <div className="flex flex-1 flex-col items-center">
-              <span className="text-sm font-extrabold leading-none text-[#ff6b5e]">2K+</span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
-                Projects
-              </span>
-            </div>
-            <span className="h-6 w-px bg-black/10" />
-            <div className="flex flex-1 flex-col items-center">
-              <span className="text-sm font-extrabold leading-none text-[#1fc341]">96%</span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
-                Success
-              </span>
-            </div>
-            <span className="h-6 w-px bg-black/10" />
-            <div className="flex flex-1 flex-col items-center">
-              <span className="text-sm font-extrabold leading-none text-[#ffd166]">1K+</span>
-              <span className="mt-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-black">
-                Clients
-              </span>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* ===== DESKTOP HERO (md+) ===== */}
-        <div className="hidden flex-col items-center gap-3 text-center md:flex md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
+      <div className="relative z-10 flex flex-grow flex-col justify-start gap-2.5 pt-[96px] md:justify-between md:gap-10 md:pt-52">
+        {/* Top group: compact mobile stack, desktop side-by-side columns */}
+        <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
           <motion.div
-            className="relative z-10 w-full max-w-[520px]"
+            className="relative z-10 w-full max-w-[320px] md:max-w-[520px]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
-            <h1 className="mb-4 text-[2rem] font-extrabold uppercase leading-[1.1] tracking-[0.5px]">
+            {/* Mobile: compact trust pill above headline */}
+            <h1 className="mb-2 text-[1.35rem] font-bold normal-case leading-[1.3] tracking-normal md:mb-4 md:text-[2rem] md:font-extrabold md:uppercase md:leading-[1.1] md:tracking-[0.5px]">
               Professional Editors
               <br />
               For Content That Sells
             </h1>
-            <p className="mb-4 max-w-[340px] text-[1rem] leading-[1.55] text-white/70">
+            <p className="mx-auto mb-3 max-w-[340px] text-[0.75rem] leading-[1.6] text-white/85 md:mx-0 md:max-w-none md:text-[1rem] md:leading-[1.55] md:text-white/70">
               Our team of editors turns your footage into polished videos made to sell your
               business online. From rough cuts to final delivery.
             </p>
+            {/* Mobile CTA pair */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.35, ease }}
+              className="flex w-full max-w-[340px] mx-auto items-center justify-center gap-2.5 md:hidden"
+            >
+              <a
+                href="#services"
+                onClick={(e) => {
+                  e.preventDefault();
+                  document
+                    .getElementById("services")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="flex-1 cursor-pointer rounded-full bg-[#eb4537] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#d13c30]"
+              >
+                View Services
+              </a>
+              <Link
+                to="/pricing"
+                className="flex-1 rounded-full bg-[#1fc341] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#1aa83a]"
+              >
+                See Pricing
+              </Link>
+            </motion.div>
+
             <Link
               to="/pricing"
-              className="inline-block rounded-full bg-brand-accent px-8 py-3.5 text-[1rem] font-semibold text-white transition-colors hover:bg-brand-hover"
+              className="hidden rounded-full bg-brand-accent px-7 py-3 text-[0.82rem] font-semibold text-white transition-colors hover:bg-brand-hover md:inline-block md:px-8 md:py-3.5 md:text-[1rem]"
             >
               Get Started
             </Link>
           </motion.div>
 
-          {/* Center subject image — desktop only */}
+          {/* Center subject image — desktop only (mobile version is the background) */}
           <div className="relative z-[2] hidden w-full max-w-[280px] mx-auto md:pointer-events-none md:absolute md:left-1/2 md:top-[58%] md:block md:w-[min(58rem,108vw)] md:-translate-x-1/2 md:-translate-y-1/2 md:mx-0 md:max-w-none">
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
@@ -191,12 +131,12 @@ export function Hero() {
 
           {/* Right column - expert editors — desktop only */}
           <motion.div
-            className="relative z-10 w-full max-w-[520px] -mt-[40px] ml-auto pl-40"
+            className="relative z-10 hidden w-full max-w-[320px] md:block md:max-w-[520px] md:-mt-[40px] md:ml-auto md:pl-40"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
-            <h2 className="mb-4 whitespace-nowrap text-[2rem] font-extrabold uppercase leading-[1.1] tracking-[0.5px] text-left">
+            <h2 className="mb-4 whitespace-nowrap text-[1.1rem] font-extrabold uppercase leading-[1.15] tracking-[0.5px] text-left md:text-[2rem] md:leading-[1.1]">
               EXPERT EDITORS
             </h2>
             <p className="mx-auto max-w-[320px] text-[0.95rem] leading-[1.5] text-white/70 md:mx-0 md:text-left">
@@ -207,50 +147,50 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Bottom area: desktop stats + partner card */}
-        <div className="hidden flex-col items-center gap-3 md:flex md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10">
-          {/* Stats group */}
+        {/* Bottom area: compact mobile strip, desktop row */}
+        <div className="flex flex-col items-center gap-3 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10">
+          {/* Stats group — compact on mobile */}
           <motion.div
-            className="flex gap-3"
+            className="grid w-full max-w-[340px] grid-cols-2 gap-3 md:flex md:w-auto md:max-w-none md:gap-3"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
           >
-            <div className="flex h-[110px] min-w-[140px] max-w-[140px] flex-col justify-between rounded-xl border border-white/10 bg-black p-4 backdrop-blur-[12px]">
-              <div className="flex items-center gap-[6px] text-[0.75rem] font-semibold leading-[1.2] text-[#a39595] opacity-80">
-                <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#d1d1d1]" />
+            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl border border-white/10 bg-black px-4 py-3 backdrop-blur-[12px] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#a39595] md:text-[0.75rem] md:opacity-80">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1d1d1] md:h-[7px] md:w-[7px]" />
                 Projects Delivered
               </div>
-              <div className="text-[2rem] font-extrabold leading-none tracking-[-0.5px]">2K+</div>
+              <div className="text-[1.25rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">2K+</div>
             </div>
 
-            <div className="flex h-[110px] min-w-[140px] max-w-[140px] flex-col justify-between rounded-xl bg-shevify-green p-4 text-[#111111]">
-              <div className="flex items-center gap-[6px] text-[0.75rem] font-semibold leading-[1.2] text-[#0b3d14] opacity-80">
-                <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-black" />
+            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl bg-shevify-green px-4 py-3 text-[#111111] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#0b3d14] md:text-[0.75rem] md:opacity-80">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black md:h-[7px] md:w-[7px]" />
                 Success Rate
               </div>
-              <div className="text-[2rem] font-extrabold leading-none tracking-[-0.5px]">96%</div>
+              <div className="text-[1.25rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">96%</div>
             </div>
           </motion.div>
 
           {/* Partner / glass info card — desktop only */}
           <motion.div
-            className="w-full max-w-[340px] rounded-2xl border border-white/10 bg-[#3a2222] p-6 backdrop-blur-[16px]"
+            className="hidden w-full max-w-[340px] rounded-2xl border border-white/10 bg-[#3a2222] p-5 backdrop-blur-[16px] md:block md:max-w-[340px] md:rounded-xl md:p-6"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6, ease }}
           >
             <div className="mb-2 flex items-start justify-between gap-2">
-              <div className="text-[1.1rem] font-bold leading-[1.4]">
+              <div className="text-[0.85rem] font-bold leading-[1.4] md:text-[1.1rem]">
                 Your Partner in Video
                 <br />
                 Growth
               </div>
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1a1010] text-[0.95rem] text-white">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1a1010] text-[0.75rem] text-white md:h-8 md:w-8 md:text-[0.95rem]">
                 {"\u2197"}
               </span>
             </div>
-            <p className="mb-4 text-[0.85rem] leading-[1.5] text-white/70">
+            <p className="mb-3 text-[0.7rem] leading-[1.5] text-white/70 md:mb-4 md:text-[0.85rem]">
               From concept to cut to campaign. We handle every stage so your stories always ship
               polished and on time.
             </p>
@@ -260,7 +200,7 @@ export function Hero() {
                 <span className="-ml-1.5 h-4 w-4 rounded-full border border-[#3a2222] bg-[#38c653]" />
                 <span className="-ml-1.5 h-4 w-4 rounded-full border border-[#3a2222] bg-[#4a90e2]" />
               </div>
-              <span className="text-[0.85rem] font-bold text-white">1000+ Happy Clients</span>
+              <span className="text-[0.85rem] font-semibold text-white md:font-bold">1000+ Happy Clients</span>
             </div>
           </motion.div>
         </div>

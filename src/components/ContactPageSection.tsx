@@ -129,6 +129,23 @@ const ContactPageSection = () => {
           </div>
         </form>
       </div>
+
+      {/* Careers — apply via email */}
+      <div className="relative z-20 mx-auto mt-5 w-full max-w-2xl rounded-lg border border-[#e0e3ea] bg-white shadow-md p-6 md:p-7 flex flex-col items-center gap-3 text-center">
+        <h3 className="text-[1.15rem] md:text-[1.3rem] font-extrabold text-[#23223a]">
+          Want to join the team?
+        </h3>
+        <p className="text-[0.95rem] leading-relaxed text-[#555] max-w-[420px]">
+          Send your application, portfolio links, and the role you're interested in straight to
+          our careers inbox.
+        </p>
+        <a
+          href="mailto:careers@shevify.com?subject=Job%20Application"
+          className="inline-flex h-11 items-center justify-center rounded-full bg-brand-accent px-8 font-extrabold text-white transition-colors hover:bg-brand-hover"
+        >
+          Apply via Email
+        </a>
+      </div>
     </section>
   );
 };

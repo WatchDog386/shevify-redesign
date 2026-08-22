@@ -138,6 +138,17 @@ export const getCustomAmount = (videoCount: number): number => {
   return getCustomVideoCount(String(videoCount)) * CUSTOM_PRICE_PER_VIDEO;
 };
 
+export const SAMPLE_MIN_VIDEO_COUNT = 1;
+
+export const getSampleVideoCount = (value: string | null | undefined, fallback = SAMPLE_MIN_VIDEO_COUNT): number => {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isNaN(parsed) || parsed < SAMPLE_MIN_VIDEO_COUNT ? fallback : parsed;
+};
+
+export const getSampleAmount = (videoCount: number): number => {
+  return getSampleVideoCount(String(videoCount)) * CUSTOM_PRICE_PER_VIDEO;
+};
+
 export const getSubscriptionAmount = (plan: SubscriptionPlan, billingCycle: BillingCycle) => {
   return billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 };
