@@ -16,7 +16,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[92px] flex w-full flex-col justify-between overflow-hidden px-6 pb-4 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[92px] flex min-h-[calc(100svh-185px)] w-full flex-col justify-between overflow-hidden px-6 pb-5 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
@@ -57,23 +57,23 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-start gap-2.5 pt-[96px] md:justify-between md:gap-10 md:pt-52">
+      <div className="relative z-10 flex flex-grow flex-col justify-between gap-5 pt-[128px] md:gap-10 md:pt-52">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
         <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
           <motion.div
-            className="relative z-10 w-full max-w-[320px] md:max-w-[520px]"
+            className="relative z-10 w-full max-w-[350px] md:max-w-[520px]"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15, ease }}
           >
             {/* Mobile: compact trust pill above headline */}
-            <h1 className="mb-2 text-[1.35rem] font-bold normal-case leading-[1.3] tracking-normal md:mb-4 md:text-[2rem] md:font-extrabold md:uppercase md:leading-[1.1] md:tracking-[0.5px]">
+            <h1 className="mb-3 text-[1.85rem] font-bold normal-case leading-[1.25] tracking-normal md:mb-4 md:text-[2rem] md:font-extrabold md:uppercase md:leading-[1.1] md:tracking-[0.5px]">
               Professional Editors
               <br />
               For Content That Sells
             </h1>
-            <p className="mx-auto mb-3 max-w-[340px] text-[0.75rem] leading-[1.6] text-white/85 md:mx-0 md:max-w-none md:text-[1rem] md:leading-[1.55] md:text-white/70">
+            <p className="mx-auto mb-8 max-w-[350px] text-[1rem] leading-[1.6] text-white/85 md:mx-0 md:mb-5 md:max-w-none md:text-[1rem] md:leading-[1.55] md:text-white/70">
               Our team of editors turns your footage into polished videos made to sell your
               business online. From rough cuts to final delivery.
             </p>
@@ -82,7 +82,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.35, ease }}
-              className="flex w-full max-w-[340px] mx-auto items-center justify-center gap-2.5 md:hidden"
+              className="flex w-full max-w-[360px] mx-auto items-center justify-center gap-3 md:hidden"
             >
               <a
                 href="#services"
@@ -92,13 +92,13 @@ export function Hero() {
                     .getElementById("services")
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
-                className="flex-1 cursor-pointer rounded-full bg-[#eb4537] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#d13c30]"
+                className="flex-1 cursor-pointer rounded-full bg-[#eb4537] py-4 text-center text-[15px] font-bold text-white transition-colors hover:bg-[#d13c30]"
               >
                 View Services
               </a>
               <Link
                 to="/pricing"
-                className="flex-1 rounded-full bg-[#1fc341] py-3 text-center text-[12px] font-bold text-white transition-colors hover:bg-[#1aa83a]"
+                className="flex-1 rounded-full bg-[#1fc341] py-4 text-center text-[15px] font-bold text-white transition-colors hover:bg-[#1aa83a]"
               >
                 See Pricing
               </Link>
@@ -148,28 +148,43 @@ export function Hero() {
         </div>
 
         {/* Bottom area: compact mobile strip, desktop row */}
-        <div className="flex flex-col items-center gap-3 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10">
+        <div className="flex flex-col items-center gap-4 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10">
+          {/* Mobile-only happy clients chip */}
+          <motion.div
+            className="flex items-center gap-2 md:hidden"
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.55, ease }}
+          >
+            <div className="flex">
+              <span className="h-5 w-5 rounded-full border border-[#3a2222] bg-[#ff6b6b]" />
+              <span className="-ml-1.5 h-5 w-5 rounded-full border border-[#3a2222] bg-[#38c653]" />
+              <span className="-ml-1.5 h-5 w-5 rounded-full border border-[#3a2222] bg-[#4a90e2]" />
+            </div>
+            <span className="text-[0.85rem] font-semibold text-white">1000+ Happy Clients</span>
+          </motion.div>
+
           {/* Stats group — compact on mobile */}
           <motion.div
-            className="grid w-full max-w-[340px] grid-cols-2 gap-3 md:flex md:w-auto md:max-w-none md:gap-3"
+            className="grid w-full max-w-[360px] grid-cols-2 gap-3 md:flex md:w-auto md:max-w-none md:gap-3"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
           >
-            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl border border-white/10 bg-black px-4 py-3 backdrop-blur-[12px] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
-              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#a39595] md:text-[0.75rem] md:opacity-80">
+            <div className="flex flex-1 h-[100px] flex-col justify-between rounded-xl border border-white/10 bg-black px-4 py-4 backdrop-blur-[12px] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+              <div className="flex items-center gap-[6px] text-[0.7rem] font-semibold leading-[1.2] text-[#a39595] md:text-[0.75rem] md:opacity-80">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d1d1d1] md:h-[7px] md:w-[7px]" />
                 Projects Delivered
               </div>
-              <div className="text-[1.25rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">2K+</div>
+              <div className="text-[2rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">2K+</div>
             </div>
 
-            <div className="flex flex-1 h-[64px] flex-col justify-between rounded-xl bg-shevify-green px-4 py-3 text-[#111111] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
-              <div className="flex items-center gap-[6px] text-[0.6rem] font-semibold leading-[1.2] text-[#0b3d14] md:text-[0.75rem] md:opacity-80">
+            <div className="flex flex-1 h-[100px] flex-col justify-between rounded-xl bg-shevify-green px-4 py-4 text-[#111111] md:h-[110px] md:min-w-[140px] md:max-w-[140px] md:rounded-xl md:p-4">
+              <div className="flex items-center gap-[6px] text-[0.7rem] font-semibold leading-[1.2] text-[#0b3d14] md:text-[0.75rem] md:opacity-80">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black md:h-[7px] md:w-[7px]" />
                 Success Rate
               </div>
-              <div className="text-[1.25rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">96%</div>
+              <div className="text-[2rem] font-extrabold leading-none tracking-[-0.5px] md:text-[2rem]">96%</div>
             </div>
           </motion.div>
 
