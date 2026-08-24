@@ -58,14 +58,6 @@ const WhatWeDo = () => {
       id="what-we-do"
       className="relative overflow-hidden bg-white px-6 py-16 text-white"
     >
-      <Link
-        to="/faq"
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-[#ff2020] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_4px_20px_rgba(255,32,32,0.4)] transition-colors hover:bg-[#e61c1c]"
-      >
-        <PlusIcon />
-        Questions? Get answers 🎁
-      </Link>
-
       <div className="mx-auto max-w-[1000px]">
         {/* Header Section */}
         <div className="mb-16 flex flex-col items-center text-center">

@@ -16,7 +16,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[92px] flex min-h-[calc(100svh-185px)] w-full flex-col justify-between overflow-hidden px-6 pb-5 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[92px] flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-3 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
@@ -57,7 +57,7 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-between gap-5 pt-[128px] md:gap-10 md:pt-52">
+      <div className="relative z-10 flex flex-grow flex-col justify-between gap-5 pt-[96px] md:gap-10 md:pt-52">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
         <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
@@ -148,7 +148,7 @@ export function Hero() {
         </div>
 
         {/* Bottom area: compact mobile strip, desktop row */}
-        <div className="flex flex-col items-center gap-4 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10">
+        <div className="flex flex-col items-center gap-2 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10 md:-mb-3">
           {/* Mobile-only happy clients chip */}
           <motion.div
             className="flex items-center gap-2 md:hidden"
@@ -166,7 +166,7 @@ export function Hero() {
 
           {/* Stats group — compact on mobile */}
           <motion.div
-            className="grid w-full max-w-[360px] grid-cols-2 gap-3 md:flex md:w-auto md:max-w-none md:gap-3"
+            className="grid w-full max-w-[360px] grid-cols-2 gap-3 -mt-2 md:flex md:w-auto md:max-w-none md:gap-3 md:mt-0"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}

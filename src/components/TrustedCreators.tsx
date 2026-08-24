@@ -153,14 +153,6 @@ const TrustedCreators = () => {
           </Link>
         </motion.div>
       </div>
-
-      {/* Floating help button */}
-      <Link
-        to="/schedule-demo"
-        className="fixed bottom-8 right-8 z-[100] flex items-center gap-2 rounded-[30px] bg-[#ff0000] px-6 py-3 text-[0.9rem] font-bold text-white shadow-[0_5px_15px_rgba(255,0,0,0.4)] transition-transform hover:scale-105"
-      >
-        <span aria-hidden="true">&#10024;</span> Questions? Get answers
-      </Link>
     </section>
   );
 };
