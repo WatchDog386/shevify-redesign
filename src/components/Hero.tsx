@@ -16,7 +16,7 @@ export function Hero() {
     <section
       ref={ref}
       id="top"
-      className="relative z-0 -mt-[92px] flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-6 pb-3 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
+      className="relative z-0 -mt-[92px] flex min-h-[calc(100svh-56px)] w-full flex-col justify-between overflow-hidden px-6 pb-3 text-white sm:px-8 md:-mt-[136px] md:min-h-[100svh] md:px-10 md:pb-10"
       style={{
         background:
           "radial-gradient(circle at 50% 30%, #8b1818 0%, #350b0b 80%)",
@@ -57,7 +57,7 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-start gap-10 pt-[96px] pb-12 md:justify-between md:gap-10 md:pt-52 md:pb-0">
+      <div className="relative z-10 flex flex-grow flex-col justify-start gap-10 pt-[96px] pb-0 md:justify-between md:gap-10 md:pt-52 md:pb-0">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
         <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
@@ -147,7 +147,7 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Bottom area: Added mt-[80px] to push it down ~3cm on mobile, resets to mt-0 on desktop */}
+        {/* Bottom area: Positioned on mobile with refined bottom clearance */}
         <div className="mt-[80px] flex flex-col items-center gap-4 md:mt-0 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10 md:-mb-3">
           {/* Mobile-only happy clients chip */}
           <motion.div
