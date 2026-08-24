@@ -57,7 +57,7 @@ export function Hero() {
       </div>
 
       {/* Main hero content */}
-      <div className="relative z-10 flex flex-grow flex-col justify-between gap-5 pt-[96px] md:gap-10 md:pt-52">
+      <div className="relative z-10 flex flex-grow flex-col justify-start gap-10 pt-[96px] pb-12 md:justify-between md:gap-10 md:pt-52 md:pb-0">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
         <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
@@ -147,11 +147,11 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* Bottom area: compact mobile strip, desktop row */}
-        <div className="flex flex-col items-center gap-2 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10 md:-mb-3">
+        {/* Bottom area: Added mt-[80px] to push it down ~3cm on mobile, resets to mt-0 on desktop */}
+        <div className="mt-[80px] flex flex-col items-center gap-4 md:mt-0 md:flex-row md:items-end md:justify-between md:gap-6 md:pl-10 md:pr-10 md:-mb-3">
           {/* Mobile-only happy clients chip */}
           <motion.div
-            className="flex items-center gap-2 md:hidden"
+            className="flex items-center gap-2 -mt-6 md:hidden"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.55, ease }}
@@ -166,7 +166,7 @@ export function Hero() {
 
           {/* Stats group — compact on mobile */}
           <motion.div
-            className="grid w-full max-w-[360px] grid-cols-2 gap-3 -mt-2 md:flex md:w-auto md:max-w-none md:gap-3 md:mt-0"
+            className="grid w-full max-w-[360px] grid-cols-2 gap-3 md:flex md:w-auto md:max-w-none md:gap-3"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45, ease }}
