@@ -85,6 +85,11 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
   }
 
+  // Validate public key format
+  if (!config.publicKey || !config.publicKey.startsWith("pk_")) {
+    throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
+  }
+
   // Log checkout configuration for debugging (excluding sensitive key)
   console.log("Paystack checkout configuration:", {
     email: config.email,
@@ -93,8 +98,17 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     reference: config.reference,
     keyPresent: !!config.publicKey,
     keyPrefix: config.publicKey?.substring(0, 8),
+    keyType: config.publicKey?.startsWith("pk_live_") ? "live" : "test",
     metadata: config.metadata,
   });
+
+  // Check for common issues before calling Paystack
+  if (config.currency === "USD" && config.publicKey.startsWith("pk_live_")) {
+    console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
+  }
+  if (amountInCents < 50) {
+    console.warn("⚠️ Amount may be too low for Paystack (minimum ~50 kobo / 0.50 NGN equivalent)");
+  }
 
   const checkoutConfig = {
     key: config.publicKey,
@@ -117,18 +131,36 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     },
   };
 
-  try {
-    const checkout = window.PaystackPop.setup(checkoutConfig);
-    checkout.openIframe();
-  } catch (error) {
-    // Enhanced error logging for Paystack 400 errors
-    console.error("PAYSTACK FULL ERROR:", error);
-    if (error && typeof error === "object" && "response" in error) {
-      const axiosError = error as { response?: { data?: unknown; status?: number } };
-      console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
-      console.error("PAYSTACK STATUS:", axiosError.response?.status);
+  // Wrap in Promise to catch async errors from Paystack inline.js
+  return new Promise<void>((resolve, reject) => {
+    try {
+      const checkout = window.PaystackPop!.setup(checkoutConfig);
+      
+      // The error often happens async after openIframe, so we use a timeout to catch it
+      const originalOpenIframe = checkout.openIframe;
+      checkout.openIframe = () => {
+        try {
+          originalOpenIframe.call(checkout);
+        } catch (syncError) {
+          console.error("PAYSTACK SYNC ERROR:", syncError);
+          reject(syncError);
+        }
+      };
+      
+      checkout.openIframe();
+      
+      // Give Paystack time to make the initial request and surface any immediate errors
+      setTimeout(() => resolve(), 1000);
+    } catch (error) {
+      // Enhanced error logging for Paystack 400 errors
+      console.error("PAYSTACK FULL ERROR:", error);
+      if (error && typeof error === "object" && "response" in error) {
+        const axiosError = error as { response?: { data?: unknown; status?: number } };
+        console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
+        console.error("PAYSTACK STATUS:", axiosError.response?.status);
+      }
+      const message = error instanceof Error ? error.message : "Failed to open checkout";
+      reject(new Error(`Paystack checkout error: ${message}`));
     }
-    const message = error instanceof Error ? error.message : "Failed to open checkout";
-    throw new Error(`Paystack checkout error: ${message}`);
-  }
+  });
 };
