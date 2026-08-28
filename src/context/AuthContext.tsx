@@ -68,12 +68,17 @@ const isMissingSubscriptionColumnError = (error: unknown): boolean => {
     return false;
   }
 
-  const candidate = error as { code?: unknown; message?: unknown; details?: unknown };
+  const candidate = error as { code?: unknown; message?: unknown; details?: unknown; hint?: unknown };
   const code = candidate.code;
-  const message = `${typeof candidate.message === "string" ? candidate.message : ""} ${typeof candidate.details === "string" ? candidate.details : ""}`.toLowerCase();
+  const message = `${typeof candidate.message === "string" ? candidate.message : ""} ${typeof candidate.details === "string" ? candidate.details : ""} ${typeof candidate.hint === "string" ? candidate.hint : ""}`.toLowerCase();
 
   // PostgREST undefined column error codes
-  if (code === "42703" || code === 42703 || code === "PGRST204" || code === 204) {
+  if (code === "42703" || code === 42703 || code === "PGRST204" || code === 204 || code === "PGRST116") {
+    return true;
+  }
+
+  // HTTP 400 with column-related errors
+  if (code === 400 || code === "400") {
     return true;
   }
 
@@ -81,13 +86,7 @@ const isMissingSubscriptionColumnError = (error: unknown): boolean => {
   if (
     message.includes("does not exist") ||
     message.includes("undefined column") ||
-    message.includes("column") && message.includes("not found")
-  ) {
-    return true;
-  }
-
-  // Explicit subscription column names
-  if (
+    message.includes("column") && message.includes("not found") ||
     message.includes("subscription_plan_id") ||
     message.includes("subscription_status") ||
     message.includes("subscription_billing_cycle") ||
