@@ -114,45 +114,51 @@ const SubscriptionPage = () => {
     setError(null);
     setMessage(null);
 
-    try {
-      const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-      const amountInCents = Math.round(selectedAmount * 100);
-      const reference = isCustomMode
-        ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}`
-        : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}`;
-      const checkoutNote = isCustomMode
-        ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-        : `${selectedPlan.name} subscription (${billingCycle})`;
+try {
+        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+        const amountInCents = Math.round(selectedAmount * 100);
+        const reference = isCustomMode
+          ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}`
+          : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}`;
+        const checkoutNote = isCustomMode
+          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+          : `${selectedPlan.name} subscription (${billingCycle})`;
 
-      if (amountInCents <= 0) {
-        throw new Error("Invalid amount. Please check your plan selection.");
-      }
+        if (amountInCents <= 0) {
+          throw new Error("Invalid amount. Please check your plan selection.");
+        }
 
-      console.log("Initiating Paystack checkout:", {
-        plan: selectedPlan.id,
-        amount: selectedAmount,
-        amountInCents,
-        currency,
-        email: session.user.email,
-        reference,
-      });
-
-      await openPaystackCheckout({
-        publicKey,
-        email: session.user.email,
-        amount: amountInCents,
-        currency,
-        reference,
-        metadata: {
-          plan_id: selectedPlan.id,
-          plan_name: selectedPlan.name,
-          billing_cycle: effectiveBillingCycle,
+        console.log("Initiating Paystack checkout:", {
+          plan: selectedPlan.id,
           amount: selectedAmount,
+          amountInCents,
           currency,
-          video_count: isCustomMode ? customVideoCount : undefined,
-          customer_name: profile?.full_name ?? session.user.email,
-        },
-        onSuccess: async (paymentReference) => {
+          email: session.user.email,
+          reference,
+          checkoutNote,
+        });
+
+        // Verify public key is loaded
+        if (!publicKey || !publicKey.startsWith("pk_")) {
+          throw new Error("Invalid Paystack public key. Check VITE_PAYSTACK_PUBLIC_KEY environment variable.");
+        }
+
+        await openPaystackCheckout({
+          publicKey,
+          email: session.user.email,
+          amount: amountInCents,
+          currency,
+          reference,
+          metadata: {
+            plan_id: selectedPlan.id,
+            plan_name: selectedPlan.name,
+            billing_cycle: effectiveBillingCycle,
+            amount: selectedAmount,
+            currency,
+            video_count: isCustomMode ? customVideoCount : undefined,
+            customer_name: profile?.full_name ?? session.user.email,
+          },
+          onSuccess: async (paymentReference) => {
           console.log("Payment successful:", paymentReference);
 
           if (supabase) {
@@ -200,6 +206,13 @@ const SubscriptionPage = () => {
         },
       });
     } catch (caughtError) {
+      // Enhanced error logging for Paystack 400 errors
+      console.error("PAYSTACK FULL ERROR:", caughtError);
+      if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
+        const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
+        console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
+        console.error("PAYSTACK STATUS:", axiosError.response?.status);
+      }
       const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
       console.error("Paystack error:", caughtError);
       setError(text);

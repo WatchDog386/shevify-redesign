@@ -85,6 +85,17 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
   }
 
+  // Log checkout configuration for debugging (excluding sensitive key)
+  console.log("Paystack checkout configuration:", {
+    email: config.email,
+    amount: amountInCents,
+    currency: config.currency,
+    reference: config.reference,
+    keyPresent: !!config.publicKey,
+    keyPrefix: config.publicKey?.substring(0, 8),
+    metadata: config.metadata,
+  });
+
   const checkoutConfig = {
     key: config.publicKey,
     email: config.email,
@@ -101,6 +112,7 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
       });
     },
     onClose: () => {
+      console.log("Paystack checkout closed by user");
       config.onClose?.();
     },
   };
@@ -109,6 +121,13 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     const checkout = window.PaystackPop.setup(checkoutConfig);
     checkout.openIframe();
   } catch (error) {
+    // Enhanced error logging for Paystack 400 errors
+    console.error("PAYSTACK FULL ERROR:", error);
+    if (error && typeof error === "object" && "response" in error) {
+      const axiosError = error as { response?: { data?: unknown; status?: number } };
+      console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
+      console.error("PAYSTACK STATUS:", axiosError.response?.status);
+    }
     const message = error instanceof Error ? error.message : "Failed to open checkout";
     throw new Error(`Paystack checkout error: ${message}`);
   }
