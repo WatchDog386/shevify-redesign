@@ -81,13 +81,20 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
 
   // Validate amount (must be positive integer in cents)
   const amountInCents = Math.round(config.amount);
-  if (amountInCents <= 0) {
-    throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
+  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
+    throw new Error(`Invalid amount. Amount must be a positive integer in smallest currency unit. Received: ${config.amount} (${amountInCents} cents)`);
   }
 
   // Validate public key format
   if (!config.publicKey || !config.publicKey.startsWith("pk_")) {
     throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
+  }
+
+  // Prevent using live key on localhost (common cause of 400)
+  const hostname = window.location.hostname.toLowerCase();
+  const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
+  if (isLocalhost && config.publicKey.startsWith('pk_live_')) {
+    throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
   }
 
   // Log checkout configuration for debugging (excluding sensitive key)

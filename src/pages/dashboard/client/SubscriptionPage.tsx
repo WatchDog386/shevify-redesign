@@ -89,137 +89,152 @@ const SubscriptionPage = () => {
     setSearchParams({ plan: planId, billing: cycle }, { replace: true });
   };
 
-  const handleCheckout = async () => {
-    if (isProcessing) {
-      return;
-    }
+const handleCheckout = async () => {
+     if (isProcessing) {
+       return;
+     }
 
-    if (!session?.user?.email) {
-      navigate(
-        isCustomMode
-          ? `/signup?mode=custom&videos=${customVideoCount}`
-          : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
-      );
-      return;
-    }
+     if (!session?.user?.email) {
+       navigate(
+         isCustomMode
+           ? `/signup?mode=custom&videos=${customVideoCount}`
+           : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
+       );
+       return;
+     }
 
-    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
+     const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
 
-    if (!publicKey) {
-      setError("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
-      return;
-    }
+     if (!publicKey) {
+       setError("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
+       return;
+     }
 
-    setIsProcessing(true);
-    setError(null);
-    setMessage(null);
+     // Additional client-side validations before calling Paystack
+     const hostname = window.location.hostname.toLowerCase();
+     const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
+     if (isLocalhost && publicKey.startsWith('pk_live_')) {
+       setError("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
+       return;
+     }
 
-try {
-        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-        const amountInCents = Math.round(selectedAmount * 100);
-        const reference = isCustomMode
-          ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}`
-          : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}`;
-        const checkoutNote = isCustomMode
-          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-          : `${selectedPlan.name} subscription (${billingCycle})`;
+     setIsProcessing(true);
+     setError(null);
+     setMessage(null);
 
-        if (amountInCents <= 0) {
-          throw new Error("Invalid amount. Please check your plan selection.");
-        }
+     try {
+       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+       if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
+         throw new Error("Selected amount is invalid or not a number.");
+       }
+       const amountInCents = Math.round(selectedAmount * 100);
+       if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
+         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${amountInCents} cents. Amount must be greater than zero.`);
+       }
 
-        console.log("Initiating Paystack checkout:", {
-          plan: selectedPlan.id,
-          amount: selectedAmount,
-          amountInCents,
-          currency,
-          email: session.user.email,
-          reference,
-          checkoutNote,
-        });
+       // Generate a unique reference (timestamp + random to avoid collisions)
+       const uniqueId = Math.random().toString(36).substring(2, 10);
+       const reference = isCustomMode
+         ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}_${uniqueId}`
+         : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}_${uniqueId}`;
 
-        // Verify public key is loaded
-        if (!publicKey || !publicKey.startsWith("pk_")) {
-          throw new Error("Invalid Paystack public key. Check VITE_PAYSTACK_PUBLIC_KEY environment variable.");
-        }
+       const checkoutNote = isCustomMode
+         ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+         : `${selectedPlan.name} subscription (${billingCycle})`;
 
-        await openPaystackCheckout({
-          publicKey,
-          email: session.user.email,
-          amount: amountInCents,
-          currency,
-          reference,
-          metadata: {
-            plan_id: selectedPlan.id,
-            plan_name: selectedPlan.name,
-            billing_cycle: effectiveBillingCycle,
-            amount: selectedAmount,
-            currency,
-            video_count: isCustomMode ? customVideoCount : undefined,
-            customer_name: profile?.full_name ?? session.user.email,
-          },
-          onSuccess: async (paymentReference) => {
-          console.log("Payment successful:", paymentReference);
+       console.log("[Paystack Debug] Initiating checkout:", {
+         plan: selectedPlan.id,
+                         amount: selectedAmount,
+         amountInCents,
+         currency,
+         email: session.user.email,
+         reference,
+         checkoutNote,
+         publicKeyPrefix: publicKey?.substring(0, 8),
+       });
 
-          if (supabase) {
-            const { error: paymentError } = await supabase
-              .from("payments")
-              .insert({
-                client_id: session.user.id,
-                amount_cents: amountInCents,
-                currency,
-                status: "paid",
-                provider: "paystack",
-                provider_reference: paymentReference,
-                note: checkoutNote,
-                paid_at: new Date().toISOString(),
-              });
+       // Final verification of public key format
+       if (!publicKey || !publicKey.startsWith("pk_")) {
+         throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
+       }
 
-            if (paymentError && paymentError.code !== "23503") {
-              console.error("Payment record error:", paymentError);
-            }
-          }
+       await openPaystackCheckout({
+         publicKey,
+         email: session.user.email,
+         amount: amountInCents,
+         currency,
+         reference,
+         metadata: {
+           plan_id: selectedPlan.id,
+           plan_name: selectedPlan.name,
+           billing_cycle: effectiveBillingCycle,
+           amount: selectedAmount,
+           currency,
+           video_count: isCustomMode ? customVideoCount : undefined,
+           customer_name: profile?.full_name ?? session.user.email,
+         },
+         onSuccess: async (paymentReference) => {
+           console.log("[Paystack Debug] Payment successful:", paymentReference);
 
-          try {
-            await activateSubscription({
-              planId: selectedPlan.id,
-              billingCycle: effectiveBillingCycle,
-              amountCents: amountInCents,
-              currency,
-              provider: "paystack",
-              providerReference: paymentReference,
-              note: checkoutNote,
-            });
-          } catch (activationError) {
-            console.error("Subscription activation error:", activationError);
-            throw activationError;
-          }
+           if (supabase) {
+             const { error: paymentError } = await supabase
+               .from("payments")
+               .insert({
+                 client_id: session.user.id,
+                 amount_cents: amountInCents,
+                 currency,
+                 status: "paid",
+                 provider: "paystack",
+                 provider_reference: paymentReference,
+                 note: checkoutNote,
+                 paid_at: new Date().toISOString(),
+               });
 
-          await refreshProfile();
+             if (paymentError && paymentError.code !== "23503") {
+               console.error("[Paystack Debug] Payment record error:", paymentError);
+             }
+           }
 
-          setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-          navigate("/dashboard/client", { replace: true });
-        },
-        onClose: () => {
-          console.log("Paystack checkout closed by user");
-          setIsProcessing(false);
-        },
-      });
-    } catch (caughtError) {
-      // Enhanced error logging for Paystack 400 errors
-      console.error("PAYSTACK FULL ERROR:", caughtError);
-      if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
-        const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
-        console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
-        console.error("PAYSTACK STATUS:", axiosError.response?.status);
-      }
-      const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
-      console.error("Paystack error:", caughtError);
-      setError(text);
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+           try {
+             await activateSubscription({
+               planId: selectedPlan.id,
+               billingCycle: effectiveBillingCycle,
+               amountCents: amountInCents,
+               currency,
+               provider: "paystack",
+               providerReference: paymentReference,
+               note: checkoutNote,
+             });
+           } catch (activationError) {
+             console.error("[Paystack Debug] Subscription activation error:", activationError);
+             throw activationError;
+           }
+
+           await refreshProfile();
+
+           setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+           navigate("/dashboard/client", { replace: true });
+         },
+         onClose: () => {
+           console.log("[Paystack Debug] Paystack checkout closed by user");
+           setIsProcessing(false);
+         },
+       });
+     } catch (caughtError: any) {
+       // Enhanced error logging for Paystack 400 errors
+       console.error("[Paystack Debug] FULL ERROR:", caughtError);
+       if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
+         const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
+         console.error("[Paystack Debug] RESPONSE:", axiosError.response?.data);
+         console.error("[Paystack Debug] STATUS:", axiosError.response?.status);
+       }
+       const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
+       console.error("[Paystack Debug] Error:", caughtError);
+       setError(text);
+     } finally {
+       setIsProcessing(false);
+     }
+   };
 
   const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 
