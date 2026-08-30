@@ -37,6 +37,7 @@ const envSchema = z.object({
   SUPABASE_URL: z.string().url(),
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  PAYSTACK_SECRET_KEY: z.string().min(1),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -76,6 +77,7 @@ if (frontendOrigins.length === 0 && frontendOriginPatterns.length === 0) {
 
 export const env = {
   ...parsedEnv.data,
+  PAYSTACK_SECRET_KEY: parsedEnv.data.PAYSTACK_SECRET_KEY,
   FRONTEND_ORIGINS: frontendOrigins,
   FRONTEND_ORIGIN_PATTERNS: frontendOriginPatterns,
 };

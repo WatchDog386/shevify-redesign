@@ -10,6 +10,7 @@ import paymentRoutes from "./routes/payments.js";
 import requestRoutes from "./routes/requests.js";
 import subscriptionRoutes from "./routes/subscriptions.js";
 import userRoutes from "./routes/users.js";
+import webhookRoutes from "./routes/webhook.js";
 
 export const app = express();
 
@@ -75,5 +76,6 @@ app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/users", userRoutes);
 
 app.use("/api", (_req, res) => {
+app.use("/api/webhook", webhookRoutes);
   res.status(404).json({ message: "API route not found" });
 });
