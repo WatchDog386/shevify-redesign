@@ -154,6 +154,32 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
         }
       };
       
+            // Temporarily intercept XMLHttpRequest to capture Paystack 400 responses
+      const originalXhrSend = XMLHttpRequest.prototype.send;
+      let xhrIntercepted = false;
+      XMLHttpRequest.prototype.send = function (body) {
+        if (this.url?.includes('paystack.co') && !xhrIntercepted) {
+          xhrIntercepted = true;
+          this.addEventListener('load', () => {
+            if (this.status === 400) {
+              console.error('PAYSTACK XHR RESPONSE:', this.response);
+              console.error('PAYSTACK XHR STATUS:', this.status);
+            }
+            // Restore original after a short delay
+            setTimeout(() => {
+              XMLHttpRequest.prototype.send = originalXhrSend;
+            }, 1000);
+          });
+          this.addEventListener('error', () => {
+            console.error('PAYSTACK XHR ERROR', this.statusText);
+            setTimeout(() => {
+              XMLHttpRequest.prototype.send = originalXhrSend;
+            }, 1000);
+          });
+        }
+        return originalXhrSend.call(this, body);
+      };
+      
       checkout.openIframe();
       
       // Give Paystack time to make the initial request and surface any immediate errors
@@ -171,3 +197,4 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     }
   });
 };
+
