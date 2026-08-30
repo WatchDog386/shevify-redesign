@@ -70,14 +70,8 @@ const createPaystackForm = (): HTMLFormElement => {
 };
 
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
-  // Ensure form exists (Paystack Inline requires this)
+  // Ensure form exists (Paystack Inline requires this) - we keep for safety but not needed for redirect
   createPaystackForm();
-
-  await ensurePaystackScript();
-
-  if (!window.PaystackPop) {
-    throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
-  }
 
   // Validate amount (must be positive integer in cents)
   const amountInCents = Math.round(config.amount);
@@ -117,84 +111,20 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     console.warn("⚠️ Amount may be too low for Paystack (minimum ~50 kobo / 0.50 NGN equivalent)");
   }
 
-  const checkoutConfig = {
-    key: config.publicKey,
-    email: config.email,
-    amount: amountInCents,
-    currency: config.currency,
-    ref: config.reference,
-    metadata: config.metadata ?? {},
-    callback: (response: { reference?: string }) => {
-      // Call the success handler asynchronously without awaiting
-      const reference = response.reference ?? config.reference;
-      console.log("Paystack callback received:", reference);
-      config.onSuccess(reference).catch((error) => {
-        console.error("Error in onSuccess handler:", error);
-      });
-    },
-    onClose: () => {
-      console.log("Paystack checkout closed by user");
-      config.onClose?.();
-    },
-  };
-
-  // Wrap in Promise to catch async errors from Paystack inline.js
-  return new Promise<void>((resolve, reject) => {
-    try {
-      const checkout = window.PaystackPop!.setup(checkoutConfig);
-      
-      // The error often happens async after openIframe, so we use a timeout to catch it
-      const originalOpenIframe = checkout.openIframe;
-      checkout.openIframe = () => {
-        try {
-          originalOpenIframe.call(checkout);
-        } catch (syncError) {
-          console.error("PAYSTACK SYNC ERROR:", syncError);
-          reject(syncError);
-        }
-      };
-      
-            // Temporarily intercept XMLHttpRequest to capture Paystack 400 responses
-      const originalXhrSend = XMLHttpRequest.prototype.send;
-      let xhrIntercepted = false;
-      XMLHttpRequest.prototype.send = function (body) {
-        if (this.url?.includes('paystack.co') && !xhrIntercepted) {
-          xhrIntercepted = true;
-          this.addEventListener('load', () => {
-            if (this.status === 400) {
-              console.error('PAYSTACK XHR RESPONSE:', this.response);
-              console.error('PAYSTACK XHR STATUS:', this.status);
-            }
-            // Restore original after a short delay
-            setTimeout(() => {
-              XMLHttpRequest.prototype.send = originalXhrSend;
-            }, 1000);
-          });
-          this.addEventListener('error', () => {
-            console.error('PAYSTACK XHR ERROR', this.statusText);
-            setTimeout(() => {
-              XMLHttpRequest.prototype.send = originalXhrSend;
-            }, 1000);
-          });
-        }
-        return originalXhrSend.call(this, body);
-      };
-      
-      checkout.openIframe();
-      
-      // Give Paystack time to make the initial request and surface any immediate errors
-      setTimeout(() => resolve(), 1000);
-    } catch (error) {
-      // Enhanced error logging for Paystack 400 errors
-      console.error("PAYSTACK FULL ERROR:", error);
-      if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as { response?: { data?: unknown; status?: number } };
-        console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
-        console.error("PAYSTACK STATUS:", axiosError.response?.status);
-      }
-      const message = error instanceof Error ? error.message : "Failed to open checkout";
-      reject(new Error(Paystack checkout error: ));
-    }
-  });
-};
-
+  // Build Paystack Standard Checkout URL
+  const baseUrl = "https://paystack.com/pay";
+  const params = new URLSearchParams();
+  params.append('key', config.publicKey);
+  params.append('email', config.email);
+  params.append('amount', amountInCents.toString());
+  params.append('currency', config.currency);
+  params.append('ref', config.reference);
+  // Metadata as JSON string
+  if (config.metadata) {
+    params.append('metadata', JSON.stringify(config.metadata));
+  }
+  // No redirect_url; Paystack will redirect back to the current page after payment
+  const url = `${baseUrl}?${params.toString()}`;
+  console.log("Redirecting to Paystack Standard Checkout:", url);
+  window.location.href = url;
+}
