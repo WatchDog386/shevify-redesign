@@ -81,8 +81,8 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
 
   // Validate amount (must be positive integer in cents)
   const amountInCents = Math.round(config.amount);
-  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
-    throw new Error(`Invalid amount. Amount must be a positive integer in smallest currency unit. Received: ${config.amount} (${amountInCents} cents)`);
+  if (amountInCents <= 0) {
+    throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
   }
 
   // Validate public key format
@@ -167,7 +167,7 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
         console.error("PAYSTACK STATUS:", axiosError.response?.status);
       }
       const message = error instanceof Error ? error.message : "Failed to open checkout";
-      reject(new Error(`Paystack checkout error: ${message}`));
+      reject(new Error(Paystack checkout error: ));
     }
   });
 };
