@@ -76,6 +76,69 @@ const SubscriptionPage = () => {
     }
   }, [hasActiveSubscription, isForcedCheckout, navigate, searchParams]);
 
+  // Handle returning from Paystack Standard checkout (redirect flow). On a
+  // successful payment Paystack appends `trxref`/`reference` to the URL; we
+  // detect it, activate the subscription, then clear the params.
+  const returnedReference = searchParams.get("trxref") ?? searchParams.get("reference");
+  const returnedStatus = searchParams.get("status");
+  useEffect(() => {
+    if (!returnedReference) return;
+    if (returnedStatus === "abandoned" || returnedStatus === "cancelled") {
+      setSearchParams({}, { replace: true });
+      setIsProcessing(false);
+      return;
+    }
+    if (isProcessing || hasActiveSubscription) {
+      setSearchParams({}, { replace: true });
+      return;
+    }
+
+    const amountCents = Math.round(selectedAmount * 100);
+    const checkoutNote = isCustomMode
+      ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+      : `${selectedPlan.name} subscription (${effectiveBillingCycle})`;
+
+    (async () => {
+      setIsProcessing(true);
+      setError(null);
+      try {
+        if (supabase) {
+          await supabase
+            .from("payments")
+            .insert({
+              client_id: session?.user?.id,
+              amount_cents: amountCents,
+              currency: import.meta.env.VITE_PAYSTACK_CURRENCY?.toUpperCase() ?? "USD",
+              status: "paid",
+              provider: "paystack",
+              provider_reference: returnedReference,
+              note: checkoutNote,
+              paid_at: new Date().toISOString(),
+            });
+        }
+        await activateSubscription({
+          planId: selectedPlan.id,
+          billingCycle: effectiveBillingCycle,
+          amountCents,
+          currency: import.meta.env.VITE_PAYSTACK_CURRENCY?.toUpperCase() ?? "USD",
+          provider: "paystack",
+          providerReference: returnedReference,
+          note: checkoutNote,
+        });
+        await refreshProfile();
+        setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+        setSearchParams({}, { replace: true });
+        navigate("/dashboard/client", { replace: true });
+      } catch (activationError) {
+        console.error("[Paystack Debug] Subscription activation error:", activationError);
+        setError(activationError instanceof Error ? activationError.message : "Unable to activate your subscription. Please try again or contact support.");
+        setSearchParams({}, { replace: true });
+        setIsProcessing(false);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [returnedReference, returnedStatus]);
+
   const handleSelectPlan = (id: string) => {
     if (isCustomMode) return;
     setPlanId(id);
@@ -165,61 +228,17 @@ const handleCheckout = async () => {
            video_count: isCustomMode ? customVideoCount : undefined,
            customer_name: profile?.full_name ?? session.user.email,
          },
-         onSuccess: async (paymentReference) => {
-           console.log("[Paystack Debug] Payment successful:", paymentReference);
-
-           if (supabase) {
-             const { error: paymentError } = await supabase
-               .from("payments")
-               .insert({
-                 client_id: session.user.id,
-                 amount_cents: amountInCents,
-                 currency,
-                 status: "paid",
-                 provider: "paystack",
-                 provider_reference: paymentReference,
-                 note: checkoutNote,
-                 paid_at: new Date().toISOString(),
-               });
-
-             if (paymentError && paymentError.code !== "23503") {
-               console.error("[Paystack Debug] Payment record error:", paymentError);
-             }
-           }
-
-           try {
-             await activateSubscription({
-               planId: selectedPlan.id,
-               billingCycle: effectiveBillingCycle,
-               amountCents: amountInCents,
-               currency,
-               provider: "paystack",
-               providerReference: paymentReference,
-               note: checkoutNote,
-             });
-           } catch (activationError) {
-             console.error("[Paystack Debug] Subscription activation error:", activationError);
-             throw activationError;
-           }
-
-           await refreshProfile();
-
-           setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-           navigate("/dashboard/client", { replace: true });
-         },
-         onClose: () => {
-           console.log("[Paystack Debug] Paystack checkout closed by user");
-           setIsProcessing(false);
-         },
+         onSuccess: () => {},
+         onClose: () => {},
        });
-     } catch (caughtError: any) {
-       // Enhanced error logging for Paystack 400 errors
-       console.error("[Paystack Debug] FULL ERROR:", caughtError);
-       if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
-         const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
-         console.error("[Paystack Debug] RESPONSE:", axiosError.response?.data);
-         console.error("[Paystack Debug] STATUS:", axiosError.response?.status);
-       }
+     } catch (caughtError: unknown) {
+        // Enhanced error logging for Paystack 400 errors
+        console.error("[Paystack Debug] FULL ERROR:", caughtError);
+        if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
+          const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
+          console.error("[Paystack Debug] RESPONSE:", axiosError.response?.data);
+          console.error("[Paystack Debug] STATUS:", axiosError.response?.status);
+        }
        const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
        console.error("[Paystack Debug] Error:", caughtError);
        setError(text);
@@ -372,7 +391,7 @@ const handleCheckout = async () => {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
+              {isProcessing ? "Redirecting to Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
               {!isProcessing && <ArrowRight className="h-4 w-4" />}
             </button>
 
