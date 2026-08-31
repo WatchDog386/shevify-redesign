@@ -239,7 +239,7 @@ const handleCheckout = async () => {
   const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 
   return (
-    <DashboardShell role="client" title="Subscription" subtitle="Review your package and complete payment with Paystack">
+    <DashboardShell role="client" title="Subscription" subtitle="Review your package and complete payment with Paystack" blockNavigation={!hasActiveSubscription}>
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">

@@ -11,6 +11,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
   Search,
   Bell,
   Menu,
@@ -29,6 +37,7 @@ import {
   UserCog,
   LogOut,
   ChevronDown,
+  Lock,
 } from "lucide-react";
 
 interface DashboardShellProps {
@@ -40,6 +49,7 @@ interface DashboardShellProps {
   hideWorkspaceHeader?: boolean;
   removeContentFrame?: boolean;
   mobileStatsMode?: "hidden" | "compact";
+  blockNavigation?: boolean;
 }
 
 type NavItem = {
@@ -92,11 +102,13 @@ const DashboardShell = ({
   hideWorkspaceHeader,
   removeContentFrame,
   mobileStatsMode = "hidden",
+  blockNavigation = false,
 }: DashboardShellProps) => {
   const navigate = useNavigate();
   const { signOut, profile } = useAuth();
   const location = useLocation();
   const isDark = true;
+  const [navBlocked, setNavBlocked] = useState(false);
 
   const displayName = useMemo(() => profile?.full_name ?? profile?.email ?? "User", [profile]);
   const initials = useMemo(() => {
@@ -127,6 +139,14 @@ const DashboardShell = ({
     return current === path || current.startsWith(`${path}/`);
   };
 
+  const handleNavigate = (path: string) => {
+    if (blockNavigation) {
+      setNavBlocked(true);
+      return;
+    }
+    navigate(path);
+  };
+
   const showPageHeader = Boolean(title || subtitle || (stats?.length ?? 0) > 0);
   const contentPaddingClass = removeContentFrame ? "px-3 sm:px-7" : "px-3 sm:px-5 py-5 sm:py-8";
 
@@ -145,7 +165,7 @@ const DashboardShell = ({
                 <button
                   key={item.path}
                   type="button"
-                  onClick={() => navigate(item.path)}
+                  onClick={() => handleNavigate(item.path)}
                   className={`w-full flex items-center justify-start gap-3 rounded-xl px-4 py-2.5 text-left text-[15px] font-semibold transition ${
                     active ? "bg-white/10 text-white border border-white/15" : "text-white/70 hover:text-white hover:bg-white/5"
                   }`}
@@ -267,6 +287,30 @@ const DashboardShell = ({
           {children}
         </div>
       </main>
+
+      <Dialog open={navBlocked} onOpenChange={setNavBlocked}>
+        <DialogContent className="sm:max-w-md border-[#1f3f68] bg-[#0e1524] text-white">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-white">
+              <Lock className="h-5 w-5 text-amber-400" />
+              Payment required
+            </DialogTitle>
+            <DialogDescription className="text-white/70">
+              You need to complete your subscription payment before you can access your dashboard.
+              Please complete the payment on this page to unlock the full client workspace.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setNavBlocked(false)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-5 py-2.5 text-sm font-semibold text-black"
+            >
+              Continue to payment
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
