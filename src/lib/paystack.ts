@@ -70,13 +70,19 @@ const createPaystackForm = (): HTMLFormElement => {
 };
 
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
-  // Ensure form exists (Paystack Inline requires this) - we keep for safety but not needed for redirect
+  // Ensure form exists (Paystack Inline requires this)
   createPaystackForm();
+
+  await ensurePaystackScript();
+
+  if (!window.PaystackPop) {
+    throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
+  }
 
   // Validate amount (must be positive integer in cents)
   const amountInCents = Math.round(config.amount);
-  if (amountInCents <= 0) {
-    throw new Error("Invalid amount. Please ensure the amount is greater than 0.");
+  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
+    throw new Error(`Invalid amount. Amount must be a positive integer in smallest currency unit. Received: ${config.amount} (${amountInCents} cents)`);
   }
 
   // Validate public key format
@@ -111,20 +117,35 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     console.warn("⚠️ Amount may be too low for Paystack (minimum ~50 kobo / 0.50 NGN equivalent)");
   }
 
-  // Build Paystack Standard Checkout URL
-  const baseUrl = "https://paystack.com/pay";
-  const params = new URLSearchParams();
-  params.append('key', config.publicKey);
-  params.append('email', config.email);
-  params.append('amount', amountInCents.toString());
-  params.append('currency', config.currency);
-  params.append('ref', config.reference);
-  // Metadata as JSON string
-  if (config.metadata) {
-    params.append('metadata', JSON.stringify(config.metadata));
-  }
-  // No redirect_url; Paystack will redirect back to the current page after payment
-  const url = `${baseUrl}?${params.toString()}`;
-  console.log("Redirecting to Paystack Standard Checkout:", url);
-  window.location.href = url;
-}
+  const checkoutConfig = {
+    key: config.publicKey,
+    email: config.email,
+    amount: amountInCents,
+    currency: config.currency,
+    ref: config.reference,
+    metadata: config.metadata ?? {},
+    callback: (response: { reference?: string }) => {
+      const reference = response.reference ?? config.reference;
+      console.log("Paystack callback received:", reference);
+      config.onSuccess(reference).catch((error) => {
+        console.error("Error in onSuccess handler:", error);
+      });
+    },
+    onClose: () => {
+      console.log("Paystack checkout closed by user");
+      config.onClose?.();
+    },
+  };
+
+  return new Promise<void>((resolve, reject) => {
+    try {
+      const checkout = window.PaystackPop!.setup(checkoutConfig);
+      checkout.openIframe();
+      setTimeout(() => resolve(), 1000);
+    } catch (error) {
+      console.error("PAYSTACK FULL ERROR:", error);
+      const message = error instanceof Error ? error.message : "Failed to open checkout";
+      reject(new Error(`Paystack checkout error: ${message}`));
+    }
+  });
+};

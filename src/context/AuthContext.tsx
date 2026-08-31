@@ -606,12 +606,62 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }: SignUpPayload): Promise<SignUpResult> => {
       setError(null);
 
+      // Try the backend signup endpoint first (uses service_role, bypasses RLS).
+      try {
+        const backendResponse = await postBackendJson<{
+          user: { id: string; email: string | null; user_metadata?: Record<string, unknown> };
+          session: { access_token: string; refresh_token: string } | null;
+          requires_email_verification?: boolean;
+        }>("/api/auth/signup", {
+          email: email.trim(),
+          password,
+          full_name: fullName.trim(),
+          role,
+        });
+
+        if (backendResponse.session) {
+          try {
+            await supabase?.auth.setSession({
+              access_token: backendResponse.session.access_token,
+              refresh_token: backendResponse.session.refresh_token,
+            });
+          } catch {
+            // Ignore — session is usable locally even if setSession fails.
+          }
+        }
+
+        const userStub: User = {
+          id: backendResponse.user.id,
+          email: backendResponse.user.email ?? null,
+          user_metadata: backendResponse.user.user_metadata ?? { full_name: fullName, role },
+          app_metadata: {},
+          aud: "authenticated",
+          created_at: new Date().toISOString(),
+        } as unknown as User;
+
+        const nextProfile = await ensureProfile(userStub, role, fullName);
+        setProfile(mergeProfileWithUser(nextProfile, userStub));
+        setUser(userStub);
+
+        if (backendResponse.session) {
+          setSession(backendResponse.session as unknown as Session);
+        } else {
+          setSession(null);
+        }
+
+        return {
+          role,
+          requiresEmailVerification: backendResponse.requires_email_verification ?? false,
+        };
+      } catch (backendError) {
+        console.warn("Backend signup failed, falling back to direct Supabase:", backendError);
+      }
+
+      // Fallback: direct Supabase signup (may fail due to RLS).
       if (!supabase) {
         throw new Error("Authentication is not configured. Supabase credentials are missing.");
       }
 
-      // Simplified signup - only set essential fields in user_metadata
-      // Subscription details will be synced after payment
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,

@@ -22,6 +22,13 @@ const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+const signupSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+  full_name: z.string().min(1).max(140),
+  role: z.enum(["client", "editor", "reviewer", "admin"]).default("client"),
+});
+
 const MAX_AVATAR_BYTES = 4 * 1024 * 1024;
 
 const extensionByMime: Record<string, string> = {
@@ -89,6 +96,95 @@ authRoutes.post("/login", async (req, res) => {
       email: data.user.email ?? null,
       user_metadata: data.user.user_metadata ?? null,
     },
+  });
+});
+
+authRoutes.post("/signup", async (req, res) => {
+  const parsed = signupSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ message: "Invalid signup payload", details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  const { email, password, full_name, role } = parsed.data;
+
+  // Create user via admin API (bypasses any auth RLS / trigger issues)
+  const { data: userData, error: createError } = await supabaseAdmin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name, role },
+  });
+
+  if (createError) {
+    res.status(400).json({ message: createError.message });
+    return;
+  }
+
+  if (!userData?.user) {
+    res.status(500).json({ message: "User creation returned no data" });
+    return;
+  }
+
+  const userId = userData.user.id;
+
+  // Create profile row via admin (bypasses RLS)
+  const { error: profileError } = await supabaseAdmin
+    .from("profiles")
+    .upsert(
+      {
+        id: userId,
+        email,
+        full_name,
+        role,
+        is_suspended: false,
+        subscription_status: "inactive",
+      },
+      { onConflict: "id" },
+    );
+
+  if (profileError) {
+    console.warn("Profile creation during signup failed:", profileError.message);
+    // Non-fatal — the auth user was created; profile can be retried on login.
+  }
+
+  // Sign the user in to return a session
+  const { data: sessionData, error: signInError } = await supabaseAdmin.auth.admin.generateLink({
+    type: "magiclink",
+    email,
+  });
+
+  // generateLink doesn't give us a session directly; use the password-based signIn
+  // approach instead: create a short-lived OTP or just sign in with the auth client.
+  // Since we know the credentials, sign in directly.
+  const { data: loginData, error: loginError } = await supabaseAuthClient.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (loginError || !loginData?.session) {
+    // User was created but we can't return a session — client will retry on login page.
+    res.json({
+      user: {
+        id: userId,
+        email,
+        user_metadata: { full_name, role },
+      },
+      session: null,
+      requires_email_verification: false,
+    });
+    return;
+  }
+
+  res.json({
+    user: {
+      id: loginData.user.id,
+      email: loginData.user.email ?? null,
+      user_metadata: loginData.user.user_metadata ?? null,
+    },
+    session: loginData.session,
+    requires_email_verification: false,
   });
 });
 
