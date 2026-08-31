@@ -90,13 +90,6 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
   }
 
-  // Prevent using live key on localhost (common cause of 400)
-  const hostname = window.location.hostname.toLowerCase();
-  const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
-  if (isLocalhost && config.publicKey.startsWith('pk_live_')) {
-    throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
-  }
-
   // Log checkout configuration for debugging (excluding sensitive key)
   console.log("Paystack checkout configuration:", {
     email: config.email,

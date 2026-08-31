@@ -110,17 +110,9 @@ const handleCheckout = async () => {
        return;
      }
 
-     // Additional client-side validations before calling Paystack
-     const hostname = window.location.hostname.toLowerCase();
-     const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
-     if (isLocalhost && publicKey.startsWith('pk_live_')) {
-       setError("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
-       return;
-     }
-
-     setIsProcessing(true);
-     setError(null);
-     setMessage(null);
+      setIsProcessing(true);
+      setError(null);
+      setMessage(null);
 
      try {
        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
