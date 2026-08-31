@@ -610,6 +610,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("Authentication is not configured. Supabase credentials are missing.");
       }
 
+      // Simplified signup - only set essential fields in user_metadata
+      // Subscription details will be synced after payment
       const { data, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -617,11 +619,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           data: {
             full_name: fullName,
             role,
-            subscription_plan_id: subscriptionPlanId ?? null,
-            subscription_billing_cycle: subscriptionBillingCycle ?? null,
-            subscription_amount_cents: subscriptionAmountCents ?? null,
-            subscription_currency: subscriptionCurrency ?? null,
-            subscription_status: "inactive",
           },
         },
       });
