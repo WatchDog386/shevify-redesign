@@ -100,6 +100,31 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     metadata: config.metadata,
   });
 
+  // Temporarily intercept XHR to capture the exact Paystack request_inline
+  // 400 response body so we can pinpoint why Paystack rejects the request.
+  const originalXhrSend = XMLHttpRequest.prototype.send;
+  let xhrIntercepted = false;
+  XMLHttpRequest.prototype.send = function (this: XMLHttpRequest, body?: Document | XMLHttpRequestBodyInit | null) {
+    const url = (this as { url?: string }).url ?? "";
+    if (url.includes("paystack.co") && !xhrIntercepted) {
+      xhrIntercepted = true;
+      this.addEventListener("load", () => {
+        console.error("[Paystack Debug] XHR status:", this.status);
+        console.error("[Paystack Debug] XHR response:", this.response);
+        setTimeout(() => {
+          XMLHttpRequest.prototype.send = originalXhrSend;
+        }, 1000);
+      });
+      this.addEventListener("error", () => {
+        console.error("[Paystack Debug] XHR network error:", this.statusText);
+        setTimeout(() => {
+          XMLHttpRequest.prototype.send = originalXhrSend;
+        }, 1000);
+      });
+    }
+    return originalXhrSend.call(this, body);
+  };
+
   const checkoutConfig = {
     key: config.publicKey,
     email: config.email,
