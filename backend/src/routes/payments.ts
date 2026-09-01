@@ -1,10 +1,29 @@
 import { Router } from "express";
 import { z } from "zod";
+import { env } from "../config/env.js";
 import { supabaseAdmin } from "../lib/supabase.js";
+import { initializePaystackTransaction } from "../lib/paystack.js";
 import { authenticate } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
 
 const paymentRoutes = Router();
+
+const initializeSchema = z.object({
+  email: z.string().email("A valid customer email is required."),
+  amount: z
+    .number()
+    .int("Amount must be an integer in the smallest currency unit (kobo/cents).")
+    .positive("Amount must be greater than zero."),
+  currency: z
+    .string()
+    .trim()
+    .min(3)
+    .max(8)
+    .default("USD")
+    .transform((currency) => currency.toUpperCase()),
+  reference: z.string().trim().min(1).max(220).optional(),
+  metadata: z.record(z.string(), z.unknown()).optional(),
+});
 
 const createPaymentSchema = z.object({
   request_id: z.string().uuid(),
@@ -19,6 +38,55 @@ const updatePaymentStatusSchema = z.object({
   status: z.enum(["pending", "paid", "failed", "refunded"]),
   provider_reference: z.string().max(220).optional(),
   note: z.string().max(2000).optional(),
+});
+
+/**
+ * POST /api/payments/initialize
+ * Creates a Paystack transaction server-side (with the secret key) and
+ * returns an `access_code` for the inline SDK.
+ *
+ * This is intentionally public (the customer is usually at checkout when
+ * this is called, possibly before sign-in). It is equivalent to Paystack's
+ * own public initialize endpoint, except it runs through our server so the
+ * real Paystack error message survives and the inline iframe never has to
+ * call `checkout/request_inline` (which rejects valid requests with a bare
+ * 400). The authoritative success check still happens server-side later via
+ * the webhook / verification endpoints.
+ */
+paymentRoutes.post("/initialize", async (req, res) => {
+  const parsed = initializeSchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ message: "Invalid initialization payload", details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  if (!env.PAYSTACK_SECRET_KEY) {
+    res.status(500).json({ message: "Paystack is not configured on the server. Set PAYSTACK_SECRET_KEY in the backend environment." });
+    return;
+  }
+
+  const payload = parsed.data;
+
+  const initialized = await initializePaystackTransaction({
+    email: payload.email,
+    amount: payload.amount,
+    currency: payload.currency,
+    reference: payload.reference,
+    metadata: payload.metadata,
+  });
+
+  if (!initialized.status || !initialized.data?.access_code) {
+    res.status(400).json({ message: initialized.message || "Paystack could not initialize this transaction." });
+    return;
+  }
+
+  res.json({
+    message: initialized.message,
+    reference: initialized.data.reference,
+    access_code: initialized.data.access_code,
+    authorization_url: initialized.data.authorization_url,
+  });
 });
 
 paymentRoutes.get("/", authenticate, async (req, res) => {

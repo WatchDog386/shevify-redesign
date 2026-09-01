@@ -289,12 +289,13 @@ const GoodsPage = () => {
     if (cartItems.length === 0) return;
 
     const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
+    // Public key is no longer required: transactions are initialized
+    // server-side with the secret key (see /api/payments/initialize).
     if (!publicKey) {
-      alert("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
-      return;
+      console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Checkout still works via server-side initialization.");
     }
 
-    let email = emailOverride ?? session?.user?.email ?? "";
+    const email = emailOverride ?? session?.user?.email ?? "";
     if (!email) {
       setProceedToPaystack(() => handleCheckout);
       setCheckoutEmail("");

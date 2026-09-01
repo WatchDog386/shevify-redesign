@@ -104,9 +104,10 @@ const handleCheckout = async () => {
 
      const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
 
+     // Public key is no longer required: transactions are initialized
+     // server-side with the secret key (see /api/payments/initialize).
      if (!publicKey) {
-       setError("Paystack public key is missing. Add VITE_PAYSTACK_PUBLIC_KEY to your environment.");
-       return;
+       console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Checkout still works via server-side initialization.");
      }
 
       setIsProcessing(true);
@@ -143,11 +144,6 @@ const handleCheckout = async () => {
          checkoutNote,
          publicKeyPrefix: publicKey?.substring(0, 8),
        });
-
-       // Final verification of public key format
-       if (!publicKey || !publicKey.startsWith("pk_")) {
-         throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
-       }
 
        await openPaystackCheckout({
          publicKey,
