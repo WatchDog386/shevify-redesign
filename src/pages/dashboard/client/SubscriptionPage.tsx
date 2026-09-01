@@ -75,47 +75,6 @@ const SubscriptionPage = () => {
     }
   }, [hasActiveSubscription, isForcedCheckout, navigate, searchParams]);
 
-  // Handle returning from Paystack Standard checkout (redirect flow). On a
-  // successful payment Paystack appends `trxref`/`reference` to the URL; we
-  // detect it and ask the backend to verify the transaction server-side. Only
-  // a confirmed success unlocks the dashboard.
-  const returnedReference = searchParams.get("trxref") ?? searchParams.get("reference");
-  const returnedStatus = searchParams.get("status");
-  useEffect(() => {
-    if (!returnedReference) return;
-    if (returnedStatus === "abandoned" || returnedStatus === "cancelled") {
-      setSearchParams({}, { replace: true });
-      setIsProcessing(false);
-      return;
-    }
-    if (isProcessing || hasActiveSubscription) {
-      setSearchParams({}, { replace: true });
-      return;
-    }
-
-    (async () => {
-      setIsProcessing(true);
-      setError(null);
-      try {
-        await verifySubscription({
-          reference: returnedReference,
-          planId: selectedPlan.id,
-          billingCycle: effectiveBillingCycle,
-        });
-        await refreshProfile();
-        setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-        setSearchParams({}, { replace: true });
-        navigate("/dashboard/client", { replace: true });
-      } catch (activationError) {
-        console.error("[Paystack Debug] Subscription verification error:", activationError);
-        setError(activationError instanceof Error ? activationError.message : "Unable to verify your payment. Please try again or contact support.");
-        setSearchParams({}, { replace: true });
-        setIsProcessing(false);
-      }
-    })();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [returnedReference, returnedStatus]);
-
   const handleSelectPlan = (id: string) => {
     if (isCustomMode) return;
     setPlanId(id);
@@ -205,8 +164,30 @@ const handleCheckout = async () => {
            video_count: isCustomMode ? customVideoCount : undefined,
            customer_name: profile?.full_name ?? session.user.email,
          },
-         onSuccess: () => {},
-         onClose: () => {},
+         onSuccess: async (paymentReference) => {
+           console.log("[Paystack Debug] Payment successful:", paymentReference);
+           setMessage("Payment received. Verifying your transaction...");
+
+           try {
+             await verifySubscription({
+               reference: paymentReference,
+               planId: selectedPlan.id,
+               billingCycle: effectiveBillingCycle,
+             });
+             await refreshProfile();
+             setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+             setSearchParams({}, { replace: true });
+             navigate("/dashboard/client", { replace: true });
+           } catch (activationError) {
+             console.error("[Paystack Debug] Subscription verification error:", activationError);
+             setError(activationError instanceof Error ? activationError.message : "Unable to verify your payment. Please try again or contact support.");
+             setIsProcessing(false);
+           }
+         },
+         onClose: () => {
+           console.log("[Paystack Debug] Paystack checkout closed by user");
+           setIsProcessing(false);
+         },
        });
      } catch (caughtError: unknown) {
         // Enhanced error logging for Paystack 400 errors
@@ -368,7 +349,7 @@ const handleCheckout = async () => {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {isProcessing ? "Redirecting to Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
+              {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
               {!isProcessing && <ArrowRight className="h-4 w-4" />}
             </button>
 
