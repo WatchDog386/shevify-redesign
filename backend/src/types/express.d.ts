@@ -7,6 +7,7 @@ declare global {
       accessToken?: string;
       user?: User;
       profile?: UserProfile;
+      rawBody?: Buffer;
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { supabaseAdmin } from "../lib/supabase.js";
+import { verifyPaystackTransaction } from "../lib/paystack.js";
 import { authenticate } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { normalizeBillingCycle, type SubscriptionStatus } from "../shared/types.js";
@@ -74,18 +75,135 @@ subscriptionRoutes.get("/me", authenticate, async (req, res) => {
 });
 
 /**
+ * POST /api/subscriptions/verify
+ * Server-side Paystack transaction verification. Called when the client
+ * returns from Paystack's redirect checkout. Verifies the reference against
+ * the Paystack API and, only on confirmed success, activates the subscription.
+ * The client can never assert its own payment state.
+ */
+subscriptionRoutes.post("/verify", authenticate, requireRole("client"), async (req, res) => {
+  const verifySchema = z.object({
+    reference: z.string().min(1).max(220),
+    plan_id: z.enum(["bronze", "silver", "gold", "custom"]),
+    billing_cycle: z.enum(["monthly", "yearly"]),
+  });
+  const parsed = verifySchema.safeParse(req.body);
+
+  if (!parsed.success) {
+    res.status(400).json({ message: "Invalid verification payload", details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  const { reference, plan_id, billing_cycle } = parsed.data;
+
+  const verified = await verifyPaystackTransaction(reference);
+
+  if (!verified) {
+    res.status(402).json({ message: "Payment could not be verified. Please confirm your payment or contact support." });
+    return;
+  }
+
+  const metadata = verified.metadata ?? {};
+  const verifiedPlan =
+    typeof metadata.plan_id === "string" ? metadata.plan_id : plan_id;
+  const verifiedCycle = metadata.billing_cycle === "yearly" ? "yearly" : billing_cycle;
+  const amountCents = typeof verified.amount === "number" ? verified.amount : 0;
+  const currency = typeof verified.currency === "string" ? verified.currency : "USD";
+
+  const now = new Date();
+  const startsAt = now.toISOString();
+  const durationDays = verifiedCycle === "yearly" ? 365 : 30;
+  const endsAt = new Date(now);
+  endsAt.setDate(endsAt.getDate() + durationDays);
+
+  const { data: profile, error: profileError } = await supabaseAdmin
+    .from("profiles")
+    .update({
+      subscription_plan_id: verifiedPlan,
+      subscription_billing_cycle: verifiedCycle,
+      subscription_amount_cents: amountCents,
+      subscription_currency: currency.toUpperCase(),
+      subscription_reference: reference,
+      subscription_status: "active" as SubscriptionStatus,
+      subscription_started_at: startsAt,
+      subscription_expires_at: endsAt.toISOString(),
+      subscription_canceled_at: null,
+      updated_at: startsAt,
+    })
+    .eq("id", req.user!.id)
+    .select(
+      "id, email, full_name, role, subscription_plan_id, subscription_billing_cycle, subscription_amount_cents, subscription_currency, subscription_reference, subscription_status, subscription_started_at, subscription_expires_at, subscription_canceled_at",
+    )
+    .single();
+
+  if (profileError || !profile) {
+    res.status(500).json({ message: "Could not activate subscription" });
+    return;
+  }
+
+  const { data: existing, error: existingError } = await supabaseAdmin
+    .from("subscription_payments")
+    .select("id")
+    .eq("provider_reference", reference)
+    .maybeSingle();
+
+  if (existingError || !existing) {
+    await supabaseAdmin.from("subscription_payments").insert({
+      client_id: req.user!.id,
+      plan_id: verifiedPlan,
+      billing_cycle: verifiedCycle,
+      amount_cents: amountCents,
+      currency: currency.toUpperCase(),
+      status: "paid",
+      provider: "paystack",
+      provider_reference: reference,
+      starts_at: startsAt,
+      ends_at: endsAt.toISOString(),
+      paid_at: verified.paid_at ?? startsAt,
+      note: `Verified via Paystack API (amount ${amountCents} ${currency})`,
+    });
+  }
+
+  res.json({
+    subscription: {
+      plan_id: profile.subscription_plan_id,
+      billing_cycle: normalizeBillingCycle(profile.subscription_billing_cycle),
+      amount_cents: profile.subscription_amount_cents,
+      currency: profile.subscription_currency,
+      reference: profile.subscription_reference,
+      status: profile.subscription_status,
+      started_at: profile.subscription_started_at,
+      expires_at: profile.subscription_expires_at,
+      canceled_at: profile.subscription_canceled_at,
+    },
+  });
+});
+
+/**
  * POST /api/subscriptions/activate
- * Marks a client's subscription as active after a successful payment.
- * This is what unlocks the rest of the client dashboard.
- *
- * Only clients can call this; reviewers and editors are system owners
- * and should not manage subscriptions through this endpoint.
+ * Marks a client's subscription as active after a successful, server-verified
+ * payment. Deprecated in favor of /verify which performs the Paystack
+ * verification server-side before activating.
  */
 subscriptionRoutes.post("/activate", authenticate, requireRole("client"), async (req, res) => {
   const parsed = activateSchema.safeParse(req.body);
 
   if (!parsed.success) {
     res.status(400).json({ message: "Invalid activation payload", details: parsed.error.flatten().fieldErrors });
+    return;
+  }
+
+  // Security: activation must always be backed by a server-verified Paystack
+  // transaction. Reject unauthenticated activations outright.
+  if (!parsed.data.provider_reference) {
+    res.status(402).json({ message: "A verified payment reference is required to activate a subscription." });
+    return;
+  }
+
+  const verified = await verifyPaystackTransaction(parsed.data.provider_reference);
+
+  if (!verified) {
+    res.status(402).json({ message: "Payment could not be verified. Please confirm your payment or contact support." });
     return;
   }
 

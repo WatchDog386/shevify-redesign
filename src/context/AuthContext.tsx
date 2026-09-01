@@ -45,6 +45,12 @@ interface ActivateSubscriptionPayload {
   durationDays?: number;
 }
 
+interface VerifySubscriptionPayload {
+  reference: string;
+  planId: SubscriptionPlanId;
+  billingCycle: BillingCycle;
+}
+
 interface AuthContextValue {
   session: Session | null;
   user: User | null;
@@ -59,6 +65,7 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   activateSubscription: (payload: ActivateSubscriptionPayload) => Promise<UserProfile>;
+  verifySubscription: (payload: VerifySubscriptionPayload) => Promise<UserProfile>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -817,6 +824,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [refreshProfile, session?.access_token],
   );
 
+  const verifySubscription = useCallback(
+    async (payload: VerifySubscriptionPayload): Promise<UserProfile> => {
+      if (!supabase) {
+        throw new Error("Authentication is not configured. Supabase credentials are missing.");
+      }
+
+      if (!session?.access_token) {
+        throw new Error("You must be signed in to verify a payment.");
+      }
+
+      // Server-side verification: the backend contacts Paystack and only
+      // activates the subscription on a confirmed successful payment.
+      const response = await postBackendJson<{ subscription: Record<string, unknown> | null }>(
+        "/api/subscriptions/verify",
+        {
+          reference: payload.reference,
+          plan_id: payload.planId,
+          billing_cycle: payload.billingCycle,
+        },
+      );
+
+      if (!response?.subscription) {
+        throw new Error("Payment could not be verified. Please confirm your payment or contact support.");
+      }
+
+      await refreshProfile();
+      const refreshed = await ensureProfile(
+        (await supabase.auth.getUser()).data.user ?? ({} as User),
+      );
+      return refreshed;
+    },
+    [refreshProfile, session?.access_token],
+  );
+
   const hasActiveSubscription = hasActiveSubscriptionAccess(profile);
   const clientAwaitingSubscription = isClientAwaitingSubscription(profile);
 
@@ -835,6 +876,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       signOut,
       refreshProfile,
       activateSubscription,
+      verifySubscription,
     }),
     [
       session,
@@ -850,6 +892,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       signOut,
       refreshProfile,
       activateSubscription,
+      verifySubscription,
     ],
   );
 

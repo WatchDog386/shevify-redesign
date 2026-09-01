@@ -65,6 +65,16 @@ app.use(
 );
 app.use(helmet());
 app.use(morgan("dev"));
+
+app.use((req, _res, next) => {
+  const chunks: Buffer[] = [];
+  req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
+  req.on("end", () => {
+    req.rawBody = Buffer.concat(chunks);
+    next();
+  });
+  req.on("error", next);
+});
 app.use(express.json({ limit: "8mb" }));
 
 app.use("/api/health", healthRoutes);
@@ -74,8 +84,8 @@ app.use("/api/requests", requestRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/webhook", webhookRoutes);
 
 app.use("/api", (_req, res) => {
-app.use("/api/webhook", webhookRoutes);
   res.status(404).json({ message: "API route not found" });
 });

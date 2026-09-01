@@ -38,6 +38,7 @@ const envSchema = z.object({
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   PAYSTACK_SECRET_KEY: z.string().min(1),
+  PAYSTACK_WEBHOOK_SECRET: z.string().min(1).optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -78,6 +79,7 @@ if (frontendOrigins.length === 0 && frontendOriginPatterns.length === 0) {
 export const env = {
   ...parsedEnv.data,
   PAYSTACK_SECRET_KEY: parsedEnv.data.PAYSTACK_SECRET_KEY,
+  PAYSTACK_WEBHOOK_SECRET: parsedEnv.data.PAYSTACK_WEBHOOK_SECRET,
   FRONTEND_ORIGINS: frontendOrigins,
   FRONTEND_ORIGIN_PATTERNS: frontendOriginPatterns,
 };

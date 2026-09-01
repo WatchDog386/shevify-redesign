@@ -3,7 +3,6 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { supabase } from "@/lib/supabase";
 import { openPaystackCheckout } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
@@ -27,7 +26,7 @@ import {
 const SubscriptionPage = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { profile, session, refreshProfile, activateSubscription, hasActiveSubscription } = useAuth();
+  const { profile, session, refreshProfile, verifySubscription, hasActiveSubscription } = useAuth();
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +77,8 @@ const SubscriptionPage = () => {
 
   // Handle returning from Paystack Standard checkout (redirect flow). On a
   // successful payment Paystack appends `trxref`/`reference` to the URL; we
-  // detect it, activate the subscription, then clear the params.
+  // detect it and ask the backend to verify the transaction server-side. Only
+  // a confirmed success unlocks the dashboard.
   const returnedReference = searchParams.get("trxref") ?? searchParams.get("reference");
   const returnedStatus = searchParams.get("status");
   useEffect(() => {
@@ -93,45 +93,22 @@ const SubscriptionPage = () => {
       return;
     }
 
-    const amountCents = Math.round(selectedAmount * 100);
-    const checkoutNote = isCustomMode
-      ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-      : `${selectedPlan.name} subscription (${effectiveBillingCycle})`;
-
     (async () => {
       setIsProcessing(true);
       setError(null);
       try {
-        if (supabase) {
-          await supabase
-            .from("payments")
-            .insert({
-              client_id: session?.user?.id,
-              amount_cents: amountCents,
-              currency: import.meta.env.VITE_PAYSTACK_CURRENCY?.toUpperCase() ?? "USD",
-              status: "paid",
-              provider: "paystack",
-              provider_reference: returnedReference,
-              note: checkoutNote,
-              paid_at: new Date().toISOString(),
-            });
-        }
-        await activateSubscription({
+        await verifySubscription({
+          reference: returnedReference,
           planId: selectedPlan.id,
           billingCycle: effectiveBillingCycle,
-          amountCents,
-          currency: import.meta.env.VITE_PAYSTACK_CURRENCY?.toUpperCase() ?? "USD",
-          provider: "paystack",
-          providerReference: returnedReference,
-          note: checkoutNote,
         });
         await refreshProfile();
         setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
         setSearchParams({}, { replace: true });
         navigate("/dashboard/client", { replace: true });
       } catch (activationError) {
-        console.error("[Paystack Debug] Subscription activation error:", activationError);
-        setError(activationError instanceof Error ? activationError.message : "Unable to activate your subscription. Please try again or contact support.");
+        console.error("[Paystack Debug] Subscription verification error:", activationError);
+        setError(activationError instanceof Error ? activationError.message : "Unable to verify your payment. Please try again or contact support.");
         setSearchParams({}, { replace: true });
         setIsProcessing(false);
       }
