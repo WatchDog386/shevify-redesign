@@ -308,7 +308,7 @@ const GoodsPage = () => {
       return;
     }
 
-    const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "KES";
+    const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
     const amountInCents = Math.round(totalPrice * 100);
     const reference = `shevify_cart_${Date.now()}`;
 

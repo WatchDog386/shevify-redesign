@@ -10,7 +10,7 @@ import {
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
-  formatKes,
+  formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
   getCustomAmount,
@@ -115,7 +115,7 @@ const handleCheckout = async () => {
       setMessage(null);
 
      try {
-       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "KES";
+       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
        if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
          throw new Error("Selected amount is invalid or not a number.");
        }
@@ -131,7 +131,7 @@ const handleCheckout = async () => {
          : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}_${uniqueId}`;
 
        const checkoutNote = isCustomMode
-         ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatKes(CUSTOM_PRICE_PER_VIDEO)} per video`
+         ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
          : `${selectedPlan.name} subscription (${billingCycle})`;
 
        console.log("[Paystack Debug] Initiating checkout:", {
@@ -213,7 +213,7 @@ const handleCheckout = async () => {
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
               ? isSampleMode
-                ? `Pay per sample video (${formatKes(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to Paystack.`
+                ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to Paystack.`
                 : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
               : isForcedCheckout
                 ? "Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace."
@@ -310,7 +310,7 @@ const handleCheckout = async () => {
               <p className="mt-1 text-2xl font-semibold text-white">{selectedPlan.name}</p>
               <p className="mt-1 text-sm text-white/70">
                 {isCustomMode
-                  ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatKes(CUSTOM_PRICE_PER_VIDEO)} each`
+                  ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each`
                   : `${getBillingCycleLabel(effectiveBillingCycle)} billing`}
               </p>
               <p className="mt-2 text-sm text-white/58">
@@ -320,7 +320,7 @@ const handleCheckout = async () => {
 
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Amount due</p>
-              <p className="mt-1 text-3xl font-bold tracking-tight text-white">{formatKes(selectedAmount)}</p>
+              <p className="mt-1 text-3xl font-bold tracking-tight text-white">{formatUsd(selectedAmount)}</p>
               <p className="mt-1 text-sm text-white/58">
                 {isCustomMode
                   ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`

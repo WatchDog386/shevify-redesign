@@ -76,7 +76,7 @@ create table if not exists public.payments (
   request_id uuid not null references public.video_requests(id) on delete cascade,
   client_id uuid not null references public.profiles(id) on delete cascade,
   amount_cents integer not null check (amount_cents > 0),
-  currency text not null default 'KES',
+  currency text not null default 'USD',
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'refunded')),
   provider text,
   provider_reference text,

@@ -3,7 +3,7 @@ import { Mail, ShieldCheck, User } from "lucide-react";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
 import { updateMyProfile } from "@/lib/dashboardApi";
-import { formatKes, getBillingCycleLabel, getCheckoutAmount, getSubscriptionPlan, subscriptionPlans } from "@/lib/subscriptionPlans";
+import { formatUsd, getBillingCycleLabel, getCheckoutAmount, getSubscriptionPlan, subscriptionPlans } from "@/lib/subscriptionPlans";
 import { normalizeUserRole } from "@/types/auth";
 
 const roleLabelMap = {
@@ -176,7 +176,7 @@ const ProfilePage = () => {
                     Billing: <span className="text-white">{profile?.subscriptionBillingCycle ? getBillingCycleLabel(profile.subscriptionBillingCycle) : "Monthly"}</span>
                   </div>
                   <div className="rounded-xl border border-white/10 bg-[#10151c] px-3 py-2 text-white/80">
-                    Amount: <span className="text-white">{subscriptionAmount ? formatKes(subscriptionAmount) : "Pending"}</span>
+                    Amount: <span className="text-white">{subscriptionAmount ? formatUsd(subscriptionAmount) : "Pending"}</span>
                   </div>
                 </>
               ) : (

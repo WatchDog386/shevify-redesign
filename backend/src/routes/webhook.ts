@@ -64,7 +64,7 @@ const applyVerifiedSubscription = async (payload: PaystackWebhookPayload) => {
   const billingCycle =
     metadata.billing_cycle === "yearly" ? "yearly" : "monthly";
   const amountCents = typeof payload.data.amount === "number" ? payload.data.amount : 0;
-  const currency = typeof payload.data.currency === "string" ? payload.data.currency : "KES";
+  const currency = typeof payload.data.currency === "string" ? payload.data.currency : "USD";
 
   const { data: profile, error: profileError } = await supabaseAdmin
     .from("profiles")

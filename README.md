@@ -29,7 +29,7 @@ VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_BACKEND_URL=http://localhost:4000
 VITE_PAYSTACK_PUBLIC_KEY=pk_test_YOUR_TEST_KEY_HERE
-VITE_PAYSTACK_CURRENCY=KES
+VITE_PAYSTACK_CURRENCY=USD
 ```
 Remember to never commit real live keys to version control; use your hosting platform’s environment variables for production.
 

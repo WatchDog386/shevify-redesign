@@ -8,7 +8,7 @@ import {
   CUSTOM_MIN_VIDEO_COUNT,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
-  formatKes,
+  formatUsd,
   getCustomAmount,
   getCustomVideoCount,
   getSampleVideoCount,
@@ -84,13 +84,13 @@ const HomePricing = () => {
                 </span>
               </div>
               <p className="mt-3 text-base font-semibold leading-tight text-[#f0514e] md:text-xl">
-                {formatKes(CUSTOM_PRICE_PER_VIDEO)} per short video edited
+                {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited
               </p>
 
               {showFeatures ? (
                 <div>
                   <p className="mt-3 text-[14px] leading-relaxed text-gray-300">
-                    Pay {formatKes(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription
+                    Pay {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short form video with no subscription
                     commitment. Orders start at {CUSTOM_MIN_VIDEO_COUNT} short videos.
                   </p>
                   <ul className="mt-4 space-y-2.5 md:space-y-3">
@@ -123,7 +123,7 @@ const HomePricing = () => {
 
               <div className="mt-6 border-t border-[#333] pt-6 lg:border-l-0">
                 <p className="text-[32px] font-light leading-none text-[#f97316] md:text-[40px]">
-                  {formatKes(customAmount)}
+                  {formatUsd(customAmount)}
                 </p>
                 <p className="mt-2 text-sm text-gray-300">
                   total for {customVideoCount} video{customVideoCount > 1 ? "s" : ""}
@@ -162,9 +162,9 @@ const HomePricing = () => {
 
                 <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-[#333] bg-[#27272a] px-4 py-3">
                   <span className="text-[13px] font-medium text-gray-300">
-                    {customVideoCount} video{customVideoCount > 1 ? "s" : ""} × {formatKes(CUSTOM_PRICE_PER_VIDEO)}
+                    {customVideoCount} video{customVideoCount > 1 ? "s" : ""} × {formatUsd(CUSTOM_PRICE_PER_VIDEO)}
                   </span>
-                  <span className="text-[16px] font-light text-[#f97316] md:text-[20px]">{formatKes(customAmount)}</span>
+                  <span className="text-[16px] font-light text-[#f97316] md:text-[20px]">{formatUsd(customAmount)}</span>
                 </div>
 
                 <button
@@ -172,7 +172,7 @@ const HomePricing = () => {
                   disabled={isCustomSubmitting}
                   className="moveco-lift-hover mt-4 inline-flex h-12 min-w-[180px] items-center justify-center gap-2 rounded-full bg-[#f0514e] px-7 py-3 text-[13px] font-medium text-white shadow-lg shadow-[#f0514e]/30 transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isCustomSubmitting ? "Redirecting..." : `Pay ${formatKes(customAmount)} Now`}
+                  {isCustomSubmitting ? "Redirecting..." : `Pay ${formatUsd(customAmount)} Now`}
                 </button>
 
                 <p className="mt-4 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px]">
@@ -191,7 +191,7 @@ const HomePricing = () => {
                 </span>
               </div>
               <p className="mt-3 text-base font-semibold leading-tight text-[#b7ff4a] md:text-xl">
-                {formatKes(CUSTOM_PRICE_PER_VIDEO)} per sample video
+                {formatUsd(CUSTOM_PRICE_PER_VIDEO)} per sample video
               </p>
               <p className="mt-3 text-[14px] leading-relaxed text-gray-300">
                 Not ready for a package? Order as many sample videos as you want — start from just{" "}
@@ -200,7 +200,7 @@ const HomePricing = () => {
 
               <div className="mt-6 border-t border-[#333] pt-6">
                 <p className="text-[32px] font-light leading-none text-[#f97316] md:text-[40px]">
-                  {formatKes(sampleAmount)}
+                  {formatUsd(sampleAmount)}
                 </p>
                 <p className="mt-2 text-sm text-gray-300">
                   total for {sampleVideoCount} sample video{sampleVideoCount > 1 ? "s" : ""}
@@ -239,9 +239,9 @@ const HomePricing = () => {
 
                 <div className="mt-3 flex max-w-[220px] items-center justify-between gap-3 rounded-[10px] border border-[#333] bg-[#27272a] px-4 py-3">
                   <span className="text-[13px] font-medium text-gray-300">
-                    {sampleVideoCount} sample video{sampleVideoCount > 1 ? "s" : ""} × {formatKes(CUSTOM_PRICE_PER_VIDEO)}
+                    {sampleVideoCount} sample video{sampleVideoCount > 1 ? "s" : ""} × {formatUsd(CUSTOM_PRICE_PER_VIDEO)}
                   </span>
-                  <span className="text-[16px] font-light text-[#f97316] md:text-[20px]">{formatKes(sampleAmount)}</span>
+                  <span className="text-[16px] font-light text-[#f97316] md:text-[20px]">{formatUsd(sampleAmount)}</span>
                 </div>
 
                 <button
