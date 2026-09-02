@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
-import { openPaystackCheckout } from "@/lib/paystack";
+import { createPaystackReference, openPaystackCheckout } from "@/lib/paystack";
 import { supabase } from "@/lib/supabase";
 
 const RED = "#f0514e";
@@ -310,7 +310,7 @@ const GoodsPage = () => {
 
     const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
     const amountInCents = Math.round(totalPrice * 100);
-    const reference = `shevify_cart_${Date.now()}`;
+    const reference = createPaystackReference("shevify", "cart", Date.now());
 
     setIsProcessing(true);
     try {
