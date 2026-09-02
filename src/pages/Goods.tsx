@@ -309,7 +309,7 @@ const GoodsPage = () => {
     }
 
     const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-    const amountInCents = Math.round(totalPrice * 100);
+    const amountInDollars = Math.round(totalPrice);
     const reference = `shevify_cart_${Date.now()}`;
 
     setIsProcessing(true);
@@ -317,7 +317,7 @@ const GoodsPage = () => {
       await openPaystackCheckout({
         publicKey,
         email,
-        amount: amountInCents,
+        amount: amountInDollars,
         currency,
         reference,
         metadata: {
@@ -341,7 +341,7 @@ const GoodsPage = () => {
                 product_id: cartItems.map((ci) => ci.productId).join(","),
                 product_name: `${cartItems.map((ci) => ci.productName).join(", ")} (x${totalItems})`,
                 variant_color: cartItems.map((ci) => ci.variant.color).join(","),
-                amount_cents: amountInCents,
+                amount_cents: amountInDollars,
                 currency,
                 status: "paid",
                 provider: "paystack",

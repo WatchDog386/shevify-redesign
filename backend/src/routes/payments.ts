@@ -12,7 +12,7 @@ const initializeSchema = z.object({
   email: z.string().email("A valid customer email is required."),
   amount: z
     .number()
-    .int("Amount must be an integer in the smallest currency unit (kobo/cents).")
+    .int("Amount must be an integer in USD.")
     .positive("Amount must be greater than zero."),
   currency: z
     .string()

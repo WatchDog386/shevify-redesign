@@ -79,10 +79,10 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  // Validate amount (must be positive integer in cents)
-  const amountInCents = Math.round(config.amount);
-  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
-    throw new Error(`Invalid amount. Amount must be a positive integer in smallest currency unit. Received: ${config.amount} (${amountInCents} cents)`);
+  // Validate amount (must be positive integer in dollars)
+  const amountInDollars = Math.round(config.amount);
+  if (!Number.isInteger(amountInDollars) || amountInDollars <= 0) {
+    throw new Error(`Invalid amount. Amount must be a positive integer in USD. Received: ${config.amount} (${amountInDollars} USD)`);
   }
 
   // Validate public key format
@@ -100,7 +100,7 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   // Log checkout configuration for debugging (excluding sensitive key)
   console.log("Paystack checkout configuration:", {
     email: config.email,
-    amount: amountInCents,
+    amount: amountInDollars,
     currency: config.currency,
     reference: config.reference,
     keyPresent: !!config.publicKey,
@@ -113,14 +113,14 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   if (config.currency === "USD" && config.publicKey.startsWith("pk_live_")) {
     console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
   }
-  if (amountInCents < 50) {
-    console.warn("⚠️ Amount may be too low for Paystack (minimum ~50 kobo / 0.50 NGN equivalent)");
+  if (amountInDollars < 1) {
+    console.warn("⚠️ Amount may be too low for Paystack (minimum $1 USD)");
   }
 
   const checkoutConfig = {
     key: config.publicKey,
     email: config.email,
-    amount: amountInCents,
+    amount: amountInDollars,
     currency: config.currency,
     ref: config.reference,
     metadata: config.metadata ?? {},

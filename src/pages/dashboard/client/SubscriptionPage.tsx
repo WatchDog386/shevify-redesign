@@ -119,9 +119,9 @@ const handleCheckout = async () => {
        if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
          throw new Error("Selected amount is invalid or not a number.");
        }
-       const amountInCents = Math.round(selectedAmount * 100);
-       if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
-         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${amountInCents} cents. Amount must be greater than zero.`);
+       const amountInDollars = Math.round(selectedAmount);
+       if (!Number.isInteger(amountInDollars) || amountInDollars <= 0) {
+         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${amountInDollars} USD. Amount must be greater than zero.`);
        }
 
        // Generate a unique reference (timestamp + random to avoid collisions)
@@ -137,7 +137,7 @@ const handleCheckout = async () => {
        console.log("[Paystack Debug] Initiating checkout:", {
          plan: selectedPlan.id,
                          amount: selectedAmount,
-         amountInCents,
+         amountInDollars,
          currency,
          email: session.user.email,
          reference,
@@ -148,7 +148,7 @@ const handleCheckout = async () => {
        await openPaystackCheckout({
          publicKey,
          email: session.user.email,
-         amount: amountInCents,
+         amount: amountInDollars,
          currency,
          reference,
          metadata: {
