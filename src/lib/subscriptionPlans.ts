@@ -3,19 +3,19 @@ export type BillingCycle = "monthly" | "yearly";
 export type SubscriptionPlanId = "bronze" | "silver" | "gold" | "custom";
 
 export const CUSTOM_PLAN_ID = "custom" as const;
-export const CUSTOM_PRICE_PER_VIDEO = 10;
+export const CUSTOM_PRICE_PER_VIDEO = 1300;
 export const CUSTOM_MIN_VIDEO_COUNT = 30;
 export const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
 export const customPlan: SubscriptionPlan = {
   id: CUSTOM_PLAN_ID,
   name: "Custom",
-  summary: "Pay-as-you-go for short form videos — $10 per video, minimum 30 short videos per order.",
+  summary: "Pay-as-you-go for short form videos — KES 1,300 per video, minimum 30 short videos per order.",
   teamLine: "Custom package",
   monthlyPrice: CUSTOM_PRICE_PER_VIDEO,
   yearlyPrice: CUSTOM_PRICE_PER_VIDEO,
   features: [
-    "Short form videos edited at $10 per video",
+    "Short form videos edited at KES 1,300 per video",
     "Minimum of 30 short videos per order",
     "No subscription commitment or hidden fees",
     "Core short form editing: cuts, transitions, captions and music",
@@ -42,8 +42,8 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Bronze",
     summary: "Starter package for creators launching consistent content.",
     teamLine: "Bronze package",
-    monthlyPrice: 649,
-    yearlyPrice: 549,
+    monthlyPrice: 84370,
+    yearlyPrice: 71370,
     features: [
       "Up to 12 short form or 4 long form videos edited per month",
       "Text overlays and transitions",
@@ -63,8 +63,8 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Silver",
     summary: "Growth package for brands scaling content output.",
     teamLine: "Silver package",
-    monthlyPrice: 949,
-    yearlyPrice: 749,
+    monthlyPrice: 123370,
+    yearlyPrice: 97370,
     features: [
       "Up to 18 Short form or 6 long form videos edited per month",
       "Advanced jump cut editing for high retention",
@@ -88,8 +88,8 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Gold",
     summary: "Premium package for high-volume production teams.",
     teamLine: "Gold package",
-    monthlyPrice: 1649,
-    yearlyPrice: 1449,
+    monthlyPrice: 214370,
+    yearlyPrice: 188370,
     features: [
       "Up to 30 Short form or 10 long form videos edited /Month",
       "Premium 4K and pro-Res export.",
@@ -112,9 +112,9 @@ export const subscriptionPlans: SubscriptionPlan[] = [
   },
 ];
 
-export const formatUsd = (value: number) => {
+export const formatKes = (value: number) => {
   const hasDecimals = !Number.isInteger(value);
-  return hasDecimals ? `$${value.toFixed(2)}` : `$${Math.round(value)}`;
+  return hasDecimals ? `KES ${value.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : `KES ${Math.round(value).toLocaleString()}`;
 };
 
 export const getSubscriptionPlan = (planId: string | null | undefined): SubscriptionPlan | undefined => {

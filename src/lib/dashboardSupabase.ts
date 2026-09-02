@@ -986,7 +986,7 @@ export const createPayment = async (
       request_id: payload.request_id,
       client_id: user.id,
       amount_cents: payload.amount_cents,
-      currency: payload.currency ?? "USD",
+      currency: payload.currency ?? "KES",
       provider: payload.provider ?? null,
       provider_reference: payload.provider_reference ?? null,
       note: payload.note ?? null,

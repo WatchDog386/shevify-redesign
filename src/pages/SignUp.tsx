@@ -28,7 +28,7 @@ import {
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
-  formatUsd,
+  formatKes,
   getBillingCycleLabel,
   getCheckoutAmount,
   getCustomVideoCount,
@@ -126,7 +126,7 @@ const SignUpPage = () => {
         subscriptionPlanId: isCustomMode ? CUSTOM_PLAN_ID : selectedPlan.id,
         subscriptionBillingCycle: isCustomMode ? "monthly" : selectedBillingCycle,
         subscriptionAmountCents: isCustomMode ? customAmount * 100 : selectedAmount * 100,
-        subscriptionCurrency: "USD",
+        subscriptionCurrency: "KES",
       });
 
       setFeedbackTone("success");
@@ -203,16 +203,16 @@ const SignUpPage = () => {
                     </h2>
                     <p className="mt-1 text-[0.88rem] text-white/70">
                       {isCustomMode
-                        ? `${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per short video edited — no subscription commitment.`
+                        ? `${formatKes(CUSTOM_PRICE_PER_VIDEO)} per short video edited — no subscription commitment.`
                         : checkoutPlan.summary}
                     </p>
                   </div>
                   <div className="text-left sm:text-right">
                     <p className="text-[0.78rem] uppercase tracking-[0.12em] text-white/45">Checkout amount</p>
-                    <p className="mt-1 text-[1.5rem] font-black text-[#b7ff4a]">{formatUsd(checkoutAmount)}</p>
+                    <p className="mt-1 text-[1.5rem] font-black text-[#b7ff4a]">{formatKes(checkoutAmount)}</p>
                     <p className="text-[0.82rem] text-white/55">
                       {isCustomMode
-                        ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each`
+                        ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatKes(CUSTOM_PRICE_PER_VIDEO)} each`
                         : checkoutBillingCycle === "yearly"
                           ? "Billed annually"
                           : "Billed monthly"}

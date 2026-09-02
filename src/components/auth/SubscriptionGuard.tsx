@@ -3,7 +3,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { CreditCard, Lock, ShieldCheck, Sparkles } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { getSubscriptionPlan } from "@/lib/subscriptionPlans";
-import { formatUsd, getBillingCycleLabel } from "@/lib/subscriptionPlans";
+import { formatKes, getBillingCycleLabel } from "@/lib/subscriptionPlans";
 
 interface SubscriptionGuardProps {
   children: ReactNode;
@@ -67,7 +67,7 @@ const LockedOverlay = () => {
               </div>
               {amount !== null && (
                 <div className="text-right">
-                  <p className="text-[20px] font-bold text-[#b7ff4a]">{formatUsd(amount)}</p>
+                  <p className="text-[20px] font-bold text-[#b7ff4a]">{formatKes(amount)}</p>
                   <p className="text-[11px] text-white/45">Already on file</p>
                 </div>
               )}

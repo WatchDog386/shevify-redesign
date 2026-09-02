@@ -13,7 +13,7 @@ alter table public.profiles
   add column if not exists subscription_plan_id text,
   add column if not exists subscription_billing_cycle text check (subscription_billing_cycle in ('monthly', 'yearly')),
   add column if not exists subscription_amount_cents integer,
-  add column if not exists subscription_currency text default 'USD',
+  add column if not exists subscription_currency text default 'KES',
   add column if not exists subscription_reference text,
   add column if not exists subscription_status text not null default 'inactive'
     check (subscription_status in ('inactive', 'pending_payment', 'active', 'past_due', 'canceled', 'expired')),
@@ -31,7 +31,7 @@ create table if not exists public.subscription_payments (
   plan_id text not null,
   billing_cycle text not null check (billing_cycle in ('monthly', 'yearly')),
   amount_cents integer not null check (amount_cents > 0),
-  currency text not null default 'USD',
+  currency text not null default 'KES',
   status text not null default 'pending'
     check (status in ('pending', 'paid', 'failed', 'refunded')),
   provider text,

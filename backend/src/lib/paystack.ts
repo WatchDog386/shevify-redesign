@@ -56,7 +56,7 @@ export const initializePaystackTransaction = async (params: {
       body: JSON.stringify({
         email: params.email,
         amount: params.amount,
-        currency: params.currency ?? "USD",
+        currency: params.currency ?? "KES",
         reference: params.reference,
         metadata: params.metadata ?? {},
       }),

@@ -110,8 +110,8 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   });
 
   // Check for common issues before calling Paystack
-  if (config.currency === "USD" && config.publicKey.startsWith("pk_live_")) {
-    console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
+  if (config.currency === "KES" && config.publicKey.startsWith("pk_live_")) {
+    console.warn("⚠️ Using LIVE key with KES currency. Ensure your Paystack account supports KES and domain is whitelisted.");
   }
   if (amountInCents < 50) {
     console.warn("⚠️ Amount may be too low for Paystack (minimum ~50 kobo / 0.50 NGN equivalent)");

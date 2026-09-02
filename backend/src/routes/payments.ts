@@ -19,7 +19,7 @@ const initializeSchema = z.object({
     .trim()
     .min(3)
     .max(8)
-    .default("USD")
+.default("KES")
     .transform((currency) => currency.toUpperCase()),
   reference: z.string().trim().min(1).max(220).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
@@ -28,7 +28,7 @@ const initializeSchema = z.object({
 const createPaymentSchema = z.object({
   request_id: z.string().uuid(),
   amount_cents: z.number().int().positive(),
-  currency: z.string().min(3).max(8).default("USD"),
+  currency: z.string().min(3).max(8).default("KES"),
   provider: z.string().max(80).optional(),
   provider_reference: z.string().max(220).optional(),
   note: z.string().max(2000).optional(),

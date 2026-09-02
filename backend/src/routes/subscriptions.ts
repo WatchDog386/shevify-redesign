@@ -12,7 +12,7 @@ const activateSchema = z.object({
   plan_id: z.enum(["bronze", "silver", "gold", "custom"]),
   billing_cycle: z.enum(["monthly", "yearly"]),
   amount_cents: z.number().int().positive(),
-  currency: z.string().min(3).max(8).default("USD"),
+  currency: z.string().min(3).max(8).default("KES"),
   provider: z.string().max(80).optional(),
   provider_reference: z.string().max(220).optional(),
   note: z.string().max(2000).optional(),
@@ -108,7 +108,7 @@ subscriptionRoutes.post("/verify", authenticate, requireRole("client"), async (r
     typeof metadata.plan_id === "string" ? metadata.plan_id : plan_id;
   const verifiedCycle = metadata.billing_cycle === "yearly" ? "yearly" : billing_cycle;
   const amountCents = typeof verified.amount === "number" ? verified.amount : 0;
-  const currency = typeof verified.currency === "string" ? verified.currency : "USD";
+  const currency = typeof verified.currency === "string" ? verified.currency : "KES";
 
   const now = new Date();
   const startsAt = now.toISOString();
@@ -327,7 +327,7 @@ subscriptionRoutes.post("/cancel", authenticate, requireRole("client"), async (r
       plan_id: profile.id,
       billing_cycle: "monthly",
       amount_cents: 0,
-      currency: "USD",
+      currency: "KES",
       status: "refunded",
       note: `Subscription canceled${reason ? `: ${reason}` : ""}`,
     });
