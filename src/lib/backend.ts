@@ -43,11 +43,16 @@ export const backendFetchJson = async <TResponse>(path: string, init?: RequestIn
   return responseBody as TResponse;
 };
 
-export const postBackendJson = async <TResponse>(path: string, body: JsonBody): Promise<TResponse> => {
+export const postBackendJson = async <TResponse>(
+  path: string,
+  body: JsonBody,
+  accessToken?: string,
+): Promise<TResponse> => {
   return backendFetchJson<TResponse>(path, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
     body: JSON.stringify(body),
   });

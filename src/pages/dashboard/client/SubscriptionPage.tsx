@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { openPaystackCheckout } from "@/lib/paystack";
+import { createPaystackReference, openPaystackCheckout } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -106,10 +106,10 @@ const handleCheckout = async () => {
 
      const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
 
-     // Public key is no longer required: transactions are initialized
-     // server-side with the secret key (see /api/payments/initialize).
+      // The Inline checkout script needs the public key. The secret key stays
+      // on the backend and is only used when verifying the completed payment.
      if (!publicKey) {
-       console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Checkout still works via server-side initialization.");
+       console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Inline checkout cannot start until it is configured.");
      }
 
       setIsProcessing(true);
@@ -134,16 +134,19 @@ const handleCheckout = async () => {
          throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
        }
 
-       // Paystack plan code (PLN_...) — required to avoid 400 when subscribing.
-       const paystackPlanCode = isCustomMode
-         ? getPaystackPlanCode(CUSTOM_PLAN_ID, "monthly")
-         : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
+        // Only subscription packages use a Paystack plan. Custom orders are
+        // intentionally one-time payments, so their calculated amount must
+        // not be overridden by a recurring plan's fixed amount.
+        const paystackPlanCode = isCustomMode
+          ? undefined
+          : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
 
-       // Generate a unique reference (timestamp + random to avoid collisions)
-       const uniqueId = Math.random().toString(36).substring(2, 10);
-       const reference = isCustomMode
-         ? `shevify_${isSampleMode ? "sample" : "custom"}_${customVideoCount}_${Date.now()}_${uniqueId}`
-         : `shevify_${selectedPlan.id}_${billingCycle}_${Date.now()}_${uniqueId}`;
+        // Paystack rejects underscores in references. Keep this value within
+        // its documented character set so Inline does not return a bare 400.
+        const uniqueId = Math.random().toString(36).substring(2, 10);
+        const reference = isCustomMode
+          ? createPaystackReference("shevify", isSampleMode ? "sample" : "custom", customVideoCount, Date.now(), uniqueId)
+          : createPaystackReference("shevify", selectedPlan.id, effectiveBillingCycle, Date.now(), uniqueId);
 
        const checkoutNote = isCustomMode
          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`

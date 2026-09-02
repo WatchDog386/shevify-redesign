@@ -781,6 +781,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             note: payload.note,
             duration_days: payload.durationDays,
           },
+          session.access_token,
         );
 
         if (response?.subscription) {
@@ -843,6 +844,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           plan_id: payload.planId,
           billing_cycle: payload.billingCycle,
         },
+        session.access_token,
       );
 
       if (!response?.subscription) {

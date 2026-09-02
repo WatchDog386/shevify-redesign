@@ -20,6 +20,26 @@ declare global {
 
 let paystackScriptPromise: Promise<void> | null = null;
 
+// Paystack accepts only letters, numbers, hyphens, periods, and equals signs
+// in a transaction reference. In particular, underscores cause its inline
+// checkout endpoint to reject the request with a 400 response.
+const PAYSTACK_REFERENCE_PATTERN = /^[A-Za-z0-9.=-]+$/;
+const PAYSTACK_REFERENCE_MAX_LENGTH = 220;
+
+export const createPaystackReference = (...parts: Array<string | number>): string => {
+  const reference = parts
+    .map((part) => String(part).trim().replace(/[^A-Za-z0-9.=-]+/g, "-"))
+    .filter(Boolean)
+    .join("-")
+    .slice(0, PAYSTACK_REFERENCE_MAX_LENGTH);
+
+  if (!reference || !PAYSTACK_REFERENCE_PATTERN.test(reference)) {
+    throw new Error("Unable to create a valid Paystack transaction reference.");
+  }
+
+  return reference;
+};
+
 const ensurePaystackScript = () => {
   if (window.PaystackPop) {
     return Promise.resolve();
@@ -84,6 +104,16 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   const amountInCents = Math.round(config.amount);
   if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
     throw new Error(`Invalid amount. Amount must be a positive integer in cents. Received: ${config.amount} (${amountInCents} cents)`);
+  }
+
+  if (
+    !config.reference ||
+    config.reference.length > PAYSTACK_REFERENCE_MAX_LENGTH ||
+    !PAYSTACK_REFERENCE_PATTERN.test(config.reference)
+  ) {
+    throw new Error(
+      "Invalid Paystack reference. Use only letters, numbers, hyphens, periods, and equals signs.",
+    );
   }
 
   // Validate public key format

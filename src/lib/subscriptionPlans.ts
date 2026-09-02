@@ -88,7 +88,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Gold",
     summary: "Premium package for high-volume production teams.",
     teamLine: "Gold package",
-    monthlyPrice: 1649,
+    monthlyPrice: 1640,
     yearlyPrice: 1449,
     features: [
       "Up to 30 Short form or 10 long form videos edited /Month",
@@ -180,9 +180,6 @@ export const paystackPlanCodes: Record<SubscriptionPlanId, Partial<Record<Billin
     monthly: "PLN_luyd1qmu5xpg859",
     yearly: "PLN_1umpjlm8twxz20d",
   },
-  custom: {
-    monthly: "PLN_kxu30wqwrqkmh1n",
-  },
 };
 
 export const paystackPlanAmountsCents: Record<SubscriptionPlanId, Partial<Record<BillingCycle, number>>> = {
@@ -197,9 +194,6 @@ export const paystackPlanAmountsCents: Record<SubscriptionPlanId, Partial<Record
   gold: {
     monthly: 164000,
     yearly: 1738800,
-  },
-  custom: {
-    monthly: 8900,
   },
 };
 
