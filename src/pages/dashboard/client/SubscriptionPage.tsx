@@ -15,6 +15,8 @@ import {
   getCheckoutAmount,
   getCustomAmount,
   getCustomVideoCount,
+  getPaystackAmountCents,
+  getPaystackPlanCode,
   getSampleAmount,
   getSampleVideoCount,
   getSubscriptionPlan,
@@ -119,10 +121,23 @@ const handleCheckout = async () => {
        if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
          throw new Error("Selected amount is invalid or not a number.");
        }
-       const amountInDollars = Math.round(selectedAmount);
-       if (!Number.isInteger(amountInDollars) || amountInDollars <= 0) {
-         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${amountInDollars} USD. Amount must be greater than zero.`);
+
+       // Paystack requires the amount in the smallest currency unit (cents).
+       // Use the dashboard-configured amount for standard subscriptions so it
+       // matches the Paystack plan exactly; fall back to the computed amount
+       // for custom mode.
+       const paystackAmountCents = isCustomMode
+         ? Math.round(selectedAmount * 100)
+         : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
+
+       if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
+         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
        }
+
+       // Paystack plan code (PLN_...) — required to avoid 400 when subscribing.
+       const paystackPlanCode = isCustomMode
+         ? getPaystackPlanCode(CUSTOM_PLAN_ID, "monthly")
+         : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
 
        // Generate a unique reference (timestamp + random to avoid collisions)
        const uniqueId = Math.random().toString(36).substring(2, 10);
@@ -137,7 +152,8 @@ const handleCheckout = async () => {
        console.log("[Paystack Debug] Initiating checkout:", {
          plan: selectedPlan.id,
                          amount: selectedAmount,
-         amountInDollars,
+         amountInCents: paystackAmountCents,
+         paystackPlanCode,
          currency,
          email: session.user.email,
          reference,
@@ -148,8 +164,9 @@ const handleCheckout = async () => {
        await openPaystackCheckout({
          publicKey,
          email: session.user.email,
-         amount: amountInDollars,
+         amount: paystackAmountCents,
          currency,
+         plan: paystackPlanCode,
          reference,
          metadata: {
            plan_id: selectedPlan.id,

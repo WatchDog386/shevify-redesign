@@ -160,3 +160,53 @@ export const getCheckoutAmount = (plan: SubscriptionPlan, billingCycle: BillingC
 export const getBillingCycleLabel = (billingCycle: BillingCycle) => {
   return billingCycle === "yearly" ? "Yearly" : "Monthly";
 };
+
+// ---------------------------------------------------------------------------
+// Paystack plan codes & amounts
+// These must match exactly the plan codes and amounts configured in the
+// Paystack dashboard (Recurring > Plans). Paystack rejects plain-text plan
+// names — it requires the PLN_ plan code.
+// ---------------------------------------------------------------------------
+export const paystackPlanCodes: Record<SubscriptionPlanId, Partial<Record<BillingCycle, string>>> = {
+  bronze: {
+    monthly: "PLN_i6ul5dise7gqdxb",
+    yearly: "PLN_zl4gkk288te6n4r",
+  },
+  silver: {
+    monthly: "PLN_8gpl0680syiwhi3",
+    yearly: "PLN_74rhjwre6hsleng",
+  },
+  gold: {
+    monthly: "PLN_luyd1qmu5xpg859",
+    yearly: "PLN_1umpjlm8twxz20d",
+  },
+  custom: {
+    monthly: "PLN_kxu30wqwrqkmh1n",
+  },
+};
+
+export const paystackPlanAmountsCents: Record<SubscriptionPlanId, Partial<Record<BillingCycle, number>>> = {
+  bronze: {
+    monthly: 64900,
+    yearly: 658800,
+  },
+  silver: {
+    monthly: 94900,
+    yearly: 898800,
+  },
+  gold: {
+    monthly: 164000,
+    yearly: 1738800,
+  },
+  custom: {
+    monthly: 8900,
+  },
+};
+
+export const getPaystackPlanCode = (planId: SubscriptionPlanId, billingCycle: BillingCycle): string | undefined => {
+  return paystackPlanCodes[planId]?.[billingCycle];
+};
+
+export const getPaystackAmountCents = (planId: SubscriptionPlanId, billingCycle: BillingCycle): number | undefined => {
+  return paystackPlanAmountsCents[planId]?.[billingCycle];
+};

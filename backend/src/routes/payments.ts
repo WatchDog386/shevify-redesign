@@ -12,7 +12,7 @@ const initializeSchema = z.object({
   email: z.string().email("A valid customer email is required."),
   amount: z
     .number()
-    .int("Amount must be an integer in USD.")
+    .int("Amount must be an integer in the smallest currency unit (cents).")
     .positive("Amount must be greater than zero."),
   currency: z
     .string()
@@ -21,6 +21,7 @@ const initializeSchema = z.object({
     .max(8)
     .default("USD")
     .transform((currency) => currency.toUpperCase()),
+  plan: z.string().trim().regex(/^PLN_/, "Plan must be a valid Paystack plan code (PLN_...).").optional(),
   reference: z.string().trim().min(1).max(220).optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
 });
@@ -72,6 +73,7 @@ paymentRoutes.post("/initialize", async (req, res) => {
     email: payload.email,
     amount: payload.amount,
     currency: payload.currency,
+    plan: payload.plan,
     reference: payload.reference,
     metadata: payload.metadata,
   });

@@ -42,6 +42,7 @@ export const initializePaystackTransaction = async (params: {
   email: string;
   amount: number;
   currency?: string;
+  plan?: string;
   reference?: string;
   metadata?: Record<string, unknown>;
 }): Promise<PaystackInitializeResponse> => {
@@ -57,6 +58,7 @@ export const initializePaystackTransaction = async (params: {
         email: params.email,
         amount: params.amount,
         currency: params.currency ?? "USD",
+        ...(params.plan ? { plan: params.plan } : {}),
         reference: params.reference,
         metadata: params.metadata ?? {},
       }),

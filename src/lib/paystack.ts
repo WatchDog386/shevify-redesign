@@ -4,6 +4,7 @@ type PaystackCheckoutConfig = {
   amount: number;
   currency: string;
   reference: string;
+  plan?: string;
   metadata?: Record<string, unknown>;
   onSuccess: (reference: string) => void | Promise<void>;
   onClose?: () => void;
@@ -79,10 +80,10 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  // Validate amount (must be positive integer in dollars)
-  const amountInDollars = Math.round(config.amount);
-  if (!Number.isInteger(amountInDollars) || amountInDollars <= 0) {
-    throw new Error(`Invalid amount. Amount must be a positive integer in USD. Received: ${config.amount} (${amountInDollars} USD)`);
+  // Validate amount (must be positive integer in cents)
+  const amountInCents = Math.round(config.amount);
+  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
+    throw new Error(`Invalid amount. Amount must be a positive integer in cents. Received: ${config.amount} (${amountInCents} cents)`);
   }
 
   // Validate public key format
@@ -100,8 +101,9 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   // Log checkout configuration for debugging (excluding sensitive key)
   console.log("Paystack checkout configuration:", {
     email: config.email,
-    amount: amountInDollars,
+    amount: amountInCents,
     currency: config.currency,
+    plan: config.plan,
     reference: config.reference,
     keyPresent: !!config.publicKey,
     keyPrefix: config.publicKey?.substring(0, 8),
@@ -113,16 +115,17 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   if (config.currency === "USD" && config.publicKey.startsWith("pk_live_")) {
     console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
   }
-  if (amountInDollars < 1) {
-    console.warn("⚠️ Amount may be too low for Paystack (minimum $1 USD)");
+  if (amountInCents < 50) {
+    console.warn("⚠️ Amount may be too low for Paystack (minimum ~$0.50 USD)");
   }
 
   const checkoutConfig = {
     key: config.publicKey,
     email: config.email,
-    amount: amountInDollars,
+    amount: amountInCents,
     currency: config.currency,
     ref: config.reference,
+    ...(config.plan ? { plan: config.plan } : {}),
     metadata: config.metadata ?? {},
     callback: (response: { reference?: string }) => {
       // Call the success handler asynchronously without awaiting
