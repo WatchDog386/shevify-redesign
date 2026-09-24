@@ -124,7 +124,8 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   // Prevent using live key on localhost (common cause of 400)
   const hostname = window.location.hostname.toLowerCase();
   const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
-  if (isLocalhost && config.publicKey.startsWith('pk_live_')) {
+  const isProductionDomain = hostname === 'shevify.com' || hostname === 'www.shevify.com';
+  if (isLocalhost && !isProductionDomain && config.publicKey.startsWith('pk_live_')) {
     throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
   }
 
