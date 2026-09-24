@@ -13,8 +13,8 @@ subscription, and how editors/reviewers always have full access.
 
 ## Database changes
 
-Run `backend/supabase/subscription_schema.sql` after the existing
-`backend/supabase/schema.sql`. It:
+Run `supabase/sql/subscription_schema.sql` after the existing
+`supabase/sql/schema.sql`. It:
 
 1. Adds subscription columns to `public.profiles`:
    - `subscription_plan_id`

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, initializePaystackTransaction } from "@/lib/paystack";
+import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -180,34 +180,15 @@ const handleCheckout = async () => {
           checkoutNote,
         });
 
-        // Initialize transaction server-side to get access_code (avoids checkout/request_inline 400 errors)
-        const { accessCode } = await initializePaystackTransaction({
-          email: session.user.email,
-          amount: paystackAmountCents,
-          currency,
-          plan: paystackPlanCode,
-          reference,
-          metadata: {
-            plan_id: selectedPlan.id,
-            plan_name: selectedPlan.name,
-            billing_cycle: effectiveBillingCycle,
-            amount: selectedAmount,
-            currency,
-            checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
-            video_count: isCustomMode ? customVideoCount : undefined,
-            customer_name: profile?.full_name ?? session.user.email,
-          },
-        });
-
-        // Open Paystack Inline checkout with access_code
-        const { openPaystackCheckout } = await import("@/lib/paystack");
         await openPaystackCheckout({
-          accessCode,
+          publicKey: getPaystackPublicKey(),
           email: session.user.email,
           amount: paystackAmountCents,
           currency,
           reference,
+          plan: paystackPlanCode,
           metadata: {
+            user_id: session.user.id,
             plan_id: selectedPlan.id,
             plan_name: selectedPlan.name,
             billing_cycle: effectiveBillingCycle,

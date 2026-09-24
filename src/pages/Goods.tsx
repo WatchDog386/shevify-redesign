@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, openPaystackCheckout, initializePaystackTransaction } from "@/lib/paystack";
+import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import { supabase } from "@/lib/supabase";
 
 const RED = "#f0514e";
@@ -307,33 +307,14 @@ const GoodsPage = () => {
 
     setIsProcessing(true);
     try {
-      // Initialize transaction server-side to get access_code (avoids checkout/request_inline 400 errors)
-      const { accessCode } = await initializePaystackTransaction({
-        email,
-        amount: amountInCents,
-        currency,
-        reference,
-        metadata: {
-          cart_items: cartItems.map((ci) => ({
-            product_id: ci.productId,
-            product_name: ci.productName,
-            variant_color: ci.variant.color,
-            quantity: ci.quantity,
-            unit_price: ci.variant.price,
-          })),
-          total_items: totalItems,
-          is_member: isMember,
-          client_id: session?.user?.id ?? null,
-        },
-      });
-
       await openPaystackCheckout({
-        accessCode,
+        publicKey: getPaystackPublicKey(),
         email,
         amount: amountInCents,
         currency,
         reference,
         metadata: {
+          checkout_mode: "cart",
           cart_items: cartItems.map((ci) => ({
             product_id: ci.productId,
             product_name: ci.productName,

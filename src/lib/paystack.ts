@@ -1,29 +1,21 @@
-import { getBackendBaseUrl } from "./backend";
-
 type PaystackCheckoutConfig = {
+  publicKey: string;
   email: string;
+  /** Amount in the smallest currency unit (cents). */
   amount: number;
   currency: string;
   reference: string;
+  /** Paystack plan code (PLN_...) for recurring subscriptions. */
   plan?: string;
   metadata?: Record<string, unknown>;
   onSuccess: (reference: string) => void | Promise<void>;
   onClose?: () => void;
-  publicKey?: string;
-  accessCode?: string;
 };
 
 type PaystackTransactionResult = { reference?: string; trxref?: string; status?: string };
 
 type PaystackPopInstance = {
-  resumeTransaction: (
-    accessCode: string,
-    callbacks?: {
-      onSuccess?: (transaction: PaystackTransactionResult) => void;
-      onCancel?: () => void;
-      onError?: (error: { message?: string }) => void;
-    },
-  ) => unknown;
+  newTransaction: (options: Record<string, unknown>) => unknown;
 };
 
 declare global {
@@ -31,6 +23,8 @@ declare global {
     PaystackPop?: new () => PaystackPopInstance;
   }
 }
+
+const PAYSTACK_SCRIPT_SRC = "https://js.paystack.co/v2/inline.js";
 
 let paystackScriptPromise: Promise<void> | null = null;
 
@@ -54,7 +48,13 @@ export const createPaystackReference = (...parts: Array<string | number>): strin
   return reference;
 };
 
-const PAYSTACK_SCRIPT_SRC = "https://js.paystack.co/v2/inline.js";
+export const getPaystackPublicKey = (): string => {
+  const key = (import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined)?.trim() ?? "";
+  if (!key.startsWith("pk_")) {
+    throw new Error("Paystack is not configured. Set VITE_PAYSTACK_PUBLIC_KEY to your pk_test_ or pk_live_ key.");
+  }
+  return key;
+};
 
 const ensurePaystackScript = () => {
   if (typeof window.PaystackPop === "function") {
@@ -85,59 +85,23 @@ const ensurePaystackScript = () => {
   return paystackScriptPromise;
 };
 
-export const initializePaystackTransaction = async (params: {
-  email: string;
-  amount: number;
-  currency?: string;
-  plan?: string;
-  reference?: string;
-  metadata?: Record<string, unknown>;
-}): Promise<{ accessCode: string; reference: string; authorizationUrl: string }> => {
-  // Use the same backend URL as every other API call (VITE_BACKEND_URL).
-  // VITE_API_BASE_URL is still honoured for older deployments.
-  const legacyBase = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim().replace(/\/$/, "") ?? "";
-  const apiBase = getBackendBaseUrl() || legacyBase;
-
-  let response: Response;
-  try {
-    response = await fetch(`${apiBase}/api/payments/initialize`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(params),
-    });
-  } catch {
-    throw new Error("Could not reach the payment server. Please check your connection and try again.");
-  }
-
-  const isJson = (response.headers.get("content-type") ?? "").includes("application/json");
-  const data = isJson ? await response.json().catch(() => null) : null;
-
-  if (!data) {
-    throw new Error(
-      `The payment server returned an unexpected response (status ${response.status}). ` +
-        "Check that VITE_BACKEND_URL points at the Shevify backend.",
-    );
-  }
-
-  if (!response.ok || !data.access_code) {
-    throw new Error(data.message || "Failed to initialize Paystack transaction");
-  }
-
-  return {
-    accessCode: data.access_code,
-    reference: data.reference,
-    authorizationUrl: data.authorization_url,
-  };
-};
-
 /**
- * Opens Paystack's checkout for a transaction that was already initialized
- * server-side. Resolves once the popup is shown; `onSuccess` / `onClose`
- * fire later when the customer finishes or dismisses it.
+ * Opens Paystack's checkout popup directly from the browser with the public
+ * key. No server is involved in starting the payment; the Supabase
+ * `paystack-webhook` Edge Function confirms it afterwards.
  */
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
-  if (!config.accessCode) {
-    throw new Error("Missing Paystack access code. Initialize the transaction on the server first.");
+  const amount = Math.round(config.amount);
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error(`Invalid amount: ${config.amount}. Amount must be a positive number of cents.`);
+  }
+
+  if (
+    !config.reference ||
+    config.reference.length > PAYSTACK_REFERENCE_MAX_LENGTH ||
+    !PAYSTACK_REFERENCE_PATTERN.test(config.reference)
+  ) {
+    throw new Error("Invalid Paystack reference. Use only letters, numbers, hyphens, periods, and equals signs.");
   }
 
   await ensurePaystackScript();
@@ -147,9 +111,15 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  const popup = new PaystackPop();
-  popup.resumeTransaction(config.accessCode, {
-    onSuccess: (transaction) => {
+  new PaystackPop().newTransaction({
+    key: config.publicKey,
+    email: config.email,
+    amount,
+    currency: config.currency,
+    reference: config.reference,
+    ...(config.plan ? { planCode: config.plan } : {}),
+    metadata: config.metadata ?? {},
+    onSuccess: (transaction: PaystackTransactionResult) => {
       const reference = transaction?.reference ?? transaction?.trxref ?? config.reference;
       Promise.resolve(config.onSuccess(reference)).catch((error) => {
         console.error("Error in Paystack onSuccess handler:", error);
@@ -158,7 +128,7 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     onCancel: () => {
       config.onClose?.();
     },
-    onError: (error) => {
+    onError: (error: { message?: string }) => {
       console.error("Paystack checkout error:", error);
     },
   });

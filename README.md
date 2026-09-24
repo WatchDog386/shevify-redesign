@@ -1,12 +1,12 @@
 # Shevify Redesign
 
-Frontend + backend architecture for a role-based video workflow platform.
+Frontend-only role-based video workflow platform, backed by Supabase.
 
 ## Architecture
 
 - Frontend (this root folder): React + Vite + Tailwind
-- Backend: `backend/` folder (Express + TypeScript)
-- Auth and database: Supabase
+- Auth, database and payment webhook: Supabase (no separate backend server)
+- Payments: Paystack Inline checkout in the browser, confirmed by the `paystack-webhook` Supabase Edge Function
 - Roles:
 1. Client dashboard
 2. Reviewer dashboard (admin allocator)
@@ -27,7 +27,6 @@ Copy `.env.example` to `.env` and set values:
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
-VITE_BACKEND_URL=http://localhost:4000
 VITE_PAYSTACK_PUBLIC_KEY=pk_test_YOUR_TEST_KEY_HERE
 VITE_PAYSTACK_CURRENCY=USD
 ```
@@ -39,43 +38,37 @@ Remember to never commit real live keys to version control; use your hosting pla
 npm run dev
 ```
 
-## Backend Setup
-
-1. Move into backend folder
-
-```bash
-cd backend
-```
-
-2. Install backend dependencies
-
-```bash
-npm install
-```
-
-3. Create backend env file
-
-Copy `backend/.env.example` to `backend/.env` and set values.
-
-4. Start backend
-
-```bash
-npm run dev
-```
-
-## Run Frontend + Backend With One Command
-
-From the project root:
-
-```bash
-npm run dev:full
-```
-
-This starts Vite (frontend) and the Express backend together in one terminal session.
-
 ## Supabase SQL
 
-Run `backend/supabase/schema.sql` in Supabase SQL editor to create tables and RLS policies.
+Run these in the Supabase SQL editor, in order:
+
+1. `supabase/sql/schema.sql` (tables and RLS policies)
+2. `supabase/sql/subscription_schema.sql` (subscription columns and history)
+
+## Paystack Payments
+
+Checkout runs entirely in the browser with `VITE_PAYSTACK_PUBLIC_KEY`. The
+secret key never reaches the frontend: subscriptions are activated only by the
+`paystack-webhook` Edge Function after Paystack confirms the charge. The
+function checks Paystack's signature and that the amount paid covers the plan.
+
+Deploy it once with the [Supabase CLI](https://supabase.com/docs/guides/cli):
+
+```bash
+supabase link --project-ref <project-ref>
+supabase secrets set PAYSTACK_SECRET_KEY=sk_live_or_test_key
+supabase functions deploy paystack-webhook --no-verify-jwt
+```
+
+Then in the Paystack dashboard (Settings > API Keys & Webhooks) set the
+webhook URL to:
+
+```
+https://<project-ref>.supabase.co/functions/v1/paystack-webhook
+```
+
+Plan prices live in both `src/lib/subscriptionPlans.ts` and
+`supabase/functions/paystack-webhook/index.ts`; keep them in sync.
 
 ## Main Routes
 
@@ -85,13 +78,3 @@ Run `backend/supabase/schema.sql` in Supabase SQL editor to create tables and RL
 3. `/dashboard/reviewer`
 4. `/dashboard/editor`
 
-- Backend
-1. `GET /api/health`
-2. `GET /api/auth/me`
-3. `GET /api/dashboard/client`
-4. `GET /api/dashboard/reviewer`
-5. `GET /api/dashboard/editor`
-6. `POST /api/requests`
-7. `PATCH /api/requests/:requestId/assign`
-8. `PATCH /api/requests/:requestId/status`
-9. `POST /api/requests/:requestId/comments`

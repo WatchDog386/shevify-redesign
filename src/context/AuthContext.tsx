@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { postBackendJson } from "@/lib/backend";
 import { normalizeAvatarUrl } from "@/lib/avatarUrl";
 import type { BillingCycle, SubscriptionPlanId } from "@/lib/subscriptionPlans";
 import {
@@ -12,6 +11,9 @@ import {
   type UserProfile,
   type UserRole,
 } from "@/types/auth";
+
+const VERIFY_TIMEOUT_MS = 60_000;
+const VERIFY_POLL_INTERVAL_MS = 2_000;
 
 interface SignInPayload {
   email: string;
@@ -534,47 +536,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       throw new Error("Authentication is not configured. Supabase credentials are missing.");
     }
 
-    let data: { session: Session | null; user: User | null } | null = null;
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-    try {
-      const response = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (response.error) {
-        throw response.error;
-      }
-
-      data = response.data as { session: Session | null; user: User | null };
-    } catch (caughtError) {
-      try {
-        const backendResponse = await postBackendJson<{
-          session: Session;
-          user: Pick<User, "id" | "email" | "user_metadata">;
-        }>("/api/auth/login", {
-          email,
-          password,
-        });
-
-        const userStub: User = {
-          id: backendResponse.user.id,
-          email: backendResponse.user.email ?? null,
-          user_metadata: backendResponse.user.user_metadata ?? {},
-          app_metadata: {},
-          aud: "authenticated",
-          created_at: new Date().toISOString(),
-        } as unknown as User;
-
-        data = {
-          session: backendResponse.session,
-          user: userStub,
-        };
-      } catch (backendError) {
-        const message = backendError instanceof Error ? backendError.message : "Unable to sign in. Please try again.";
-        const fallbackMessage = caughtError instanceof Error ? caughtError.message : message;
-        throw new Error(fallbackMessage);
-      }
+    if (signInError) {
+      throw new Error(signInError.message);
     }
 
     if (!data?.user || !data.session) {
@@ -613,58 +581,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }: SignUpPayload): Promise<SignUpResult> => {
       setError(null);
 
-      // Try the backend signup endpoint first (uses service_role, bypasses RLS).
-      try {
-        const backendResponse = await postBackendJson<{
-          user: { id: string; email: string | null; user_metadata?: Record<string, unknown> };
-          session: { access_token: string; refresh_token: string } | null;
-          requires_email_verification?: boolean;
-        }>("/api/auth/signup", {
-          email: email.trim(),
-          password,
-          full_name: fullName.trim(),
-          role,
-        });
-
-        if (backendResponse.session) {
-          try {
-            await supabase?.auth.setSession({
-              access_token: backendResponse.session.access_token,
-              refresh_token: backendResponse.session.refresh_token,
-            });
-          } catch {
-            // Ignore — session is usable locally even if setSession fails.
-          }
-        }
-
-        const userStub: User = {
-          id: backendResponse.user.id,
-          email: backendResponse.user.email ?? null,
-          user_metadata: backendResponse.user.user_metadata ?? { full_name: fullName, role },
-          app_metadata: {},
-          aud: "authenticated",
-          created_at: new Date().toISOString(),
-        } as unknown as User;
-
-        const nextProfile = await ensureProfile(userStub, role, fullName);
-        setProfile(mergeProfileWithUser(nextProfile, userStub));
-        setUser(userStub);
-
-        if (backendResponse.session) {
-          setSession(backendResponse.session as unknown as Session);
-        } else {
-          setSession(null);
-        }
-
-        return {
-          role,
-          requiresEmailVerification: backendResponse.requires_email_verification ?? false,
-        };
-      } catch (backendError) {
-        console.warn("Backend signup failed, falling back to direct Supabase:", backendError);
-      }
-
-      // Fallback: direct Supabase signup (may fail due to RLS).
       if (!supabase) {
         throw new Error("Authentication is not configured. Supabase credentials are missing.");
       }
@@ -765,39 +681,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("You must be signed in to activate a subscription.");
       }
 
-      // Try the backend activation endpoint first; this writes the
-      // subscription + a subscription_payments record atomically and
-      // also bumps auth metadata.
-      try {
-        const response = await postBackendJson<{ subscription: Record<string, unknown> | null }>(
-          "/api/subscriptions/activate",
-          {
-            plan_id: payload.planId,
-            billing_cycle: payload.billingCycle,
-            amount_cents: payload.amountCents,
-            currency: payload.currency,
-            provider: payload.provider,
-            provider_reference: payload.providerReference,
-            note: payload.note,
-            duration_days: payload.durationDays,
-          },
-          session.access_token,
-        );
-
-        if (response?.subscription) {
-          await refreshProfile();
-          const refreshed = await ensureProfile(
-            (await supabase.auth.getUser()).data.user ?? ({} as User),
-          );
-          return refreshed;
-        }
-      } catch (backendError) {
-        // Fall through to direct Supabase updates if the backend endpoint
-        // is unavailable.
-        console.warn("Backend subscription activation failed, falling back:", backendError);
-      }
-
-      // Fallback: write directly to the profile via Supabase.
+      // Write directly to the profile via Supabase.
       const { data, error } = await supabase.auth.updateUser({
         data: {
           subscription_plan_id: payload.planId,
@@ -835,27 +719,36 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("You must be signed in to verify a payment.");
       }
 
-      // Server-side verification: the backend contacts Paystack and only
-      // activates the subscription on a confirmed successful payment.
-      const response = await postBackendJson<{ subscription: Record<string, unknown> | null }>(
-        "/api/subscriptions/verify",
-        {
-          reference: payload.reference,
-          plan_id: payload.planId,
-          billing_cycle: payload.billingCycle,
-        },
-        session.access_token,
-      );
-
-      if (!response?.subscription) {
-        throw new Error("Payment could not be verified. Please confirm your payment or contact support.");
+      // The Supabase `paystack-webhook` Edge Function confirms the charge
+      // with Paystack and activates the subscription. Wait for that to land
+      // on the profile instead of trusting the browser's success callback.
+      const userId = session.user?.id;
+      if (!userId) {
+        throw new Error("You must be signed in to verify a payment.");
       }
 
-      await refreshProfile();
-      const refreshed = await ensureProfile(
-        (await supabase.auth.getUser()).data.user ?? ({} as User),
+      const deadline = Date.now() + VERIFY_TIMEOUT_MS;
+      while (Date.now() < deadline) {
+        const { data: row } = await supabase
+          .from("profiles")
+          .select("subscription_reference, subscription_status")
+          .eq("id", userId)
+          .maybeSingle();
+
+        if (row?.subscription_reference === payload.reference && row.subscription_status === "active") {
+          await refreshProfile();
+          const refreshed = await ensureProfile(
+            (await supabase.auth.getUser()).data.user ?? ({} as User),
+          );
+          return refreshed;
+        }
+
+        await new Promise((resolve) => setTimeout(resolve, VERIFY_POLL_INTERVAL_MS));
+      }
+
+      throw new Error(
+        "Your payment was received but has not been confirmed yet. Refresh this page in a minute, or contact support if your plan is still inactive.",
       );
-      return refreshed;
     },
     [refreshProfile, session?.access_token],
   );

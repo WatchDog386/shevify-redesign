@@ -4,7 +4,7 @@ Run this SQL in your Supabase SQL Editor to add subscription columns:
 
 ```sql
 -- Run this in Supabase Dashboard > SQL Editor
--- File: backend/supabase/subscription_schema.sql
+-- File: supabase/sql/subscription_schema.sql
 
 create extension if not exists "pgcrypto";
 
