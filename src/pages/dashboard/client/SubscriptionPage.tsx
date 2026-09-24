@@ -70,7 +70,7 @@ const SubscriptionPage = () => {
 
   useEffect(() => {
     const returnedReference = searchParams.get("reference") ?? searchParams.get("trxref");
-    if (!returnedReference || !session?.user?.email || !supabase || isProcessing) return;
+    if (!returnedReference || !session?.user?.email || isProcessing) return;
 
     setIsProcessing(true);
     setError(null);
@@ -218,16 +218,29 @@ const handleCheckout = async () => {
             customer_name: profile?.full_name ?? session.user.email,
           },
           onSuccess: async (paymentReference) => {
-            console.log("Payment successful, verifying:", paymentReference);
-            await verifySubscription({
-              reference: paymentReference,
-              planId: selectedPlan.id,
-              billingCycle: effectiveBillingCycle,
-            });
-            await refreshProfile();
-            setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-            setSearchParams({}, { replace: true });
-            navigate("/dashboard/client", { replace: true });
+            setIsProcessing(true);
+            setError(null);
+            setMessage("Payment received. Verifying your transaction...");
+            try {
+              await verifySubscription({
+                reference: paymentReference,
+                planId: selectedPlan.id,
+                billingCycle: effectiveBillingCycle,
+              });
+              await refreshProfile();
+              setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+              setSearchParams({}, { replace: true });
+              navigate("/dashboard/client", { replace: true });
+            } catch (verificationError) {
+              setMessage(null);
+              setError(
+                verificationError instanceof Error
+                  ? `${verificationError.message} (reference: ${paymentReference})`
+                  : `Unable to verify your payment (reference: ${paymentReference}).`,
+              );
+            } finally {
+              setIsProcessing(false);
+            }
           },
           onClose: () => {
             console.log("Paystack checkout closed by user");

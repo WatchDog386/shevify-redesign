@@ -377,7 +377,7 @@ const GoodsPage = () => {
       });
     } catch (err) {
       console.error("Paystack error:", err);
-      alert("Unable to start Paystack checkout. Please try again.");
+      alert(err instanceof Error ? err.message : "Unable to start Paystack checkout. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -475,7 +475,7 @@ const GoodsPage = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={handleCheckout}
+                      onClick={() => void handleCheckout()}
                       disabled={isProcessing}
                       className="inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#f0514e]/20 transition hover:opacity-90 disabled:opacity-60"
                     >

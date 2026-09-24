@@ -66,16 +66,18 @@ app.use(
 app.use(helmet());
 app.use(morgan("dev"));
 
-app.use((req, _res, next) => {
-  const chunks: Buffer[] = [];
-  req.on("data", (chunk) => chunks.push(Buffer.from(chunk)));
-  req.on("end", () => {
-    req.rawBody = Buffer.concat(chunks);
-    next();
-  });
-  req.on("error", next);
-});
-app.use(express.json({ limit: "8mb" }));
+// Keep a copy of the raw body for Paystack webhook signature checks. This must
+// happen inside the JSON parser: draining the request stream in a separate
+// middleware leaves nothing for express.json() to read, and every JSON POST
+// then fails with "stream is not readable".
+app.use(
+  express.json({
+    limit: "8mb",
+    verify: (req, _res, buf) => {
+      (req as express.Request).rawBody = Buffer.from(buf);
+    },
+  }),
+);
 
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
