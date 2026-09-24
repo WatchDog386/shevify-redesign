@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, openPaystackCheckout } from "@/lib/paystack";
+import { createPaystackReference, initializePaystackTransaction } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -68,6 +68,31 @@ const SubscriptionPage = () => {
     setBillingCycle(selectedBillingCycle);
   }, [selectedPlanId, selectedBillingCycle]);
 
+  useEffect(() => {
+    const returnedReference = searchParams.get("reference") ?? searchParams.get("trxref");
+    if (!returnedReference || !session?.user?.email || !supabase || isProcessing) return;
+
+    setIsProcessing(true);
+    setError(null);
+    setMessage("Payment received. Verifying your transaction...");
+
+    verifySubscription({
+      reference: returnedReference,
+      planId: selectedPlan.id,
+      billingCycle: effectiveBillingCycle,
+    })
+      .then(async () => {
+        await refreshProfile();
+        setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+        setSearchParams({}, { replace: true });
+        navigate("/dashboard/client", { replace: true });
+      })
+      .catch((verificationError) => {
+        setError(verificationError instanceof Error ? verificationError.message : "Unable to verify your payment.");
+        setIsProcessing(false);
+      });
+  }, [effectiveBillingCycle, isProcessing, navigate, refreshProfile, searchParams, selectedPlan, session?.user?.email, setSearchParams, verifySubscription]);
+
   // If the user is switching an active subscription, hide the auto-redirect
   // so they can actually modify the plan. Only auto-redirect when there is
   // no active subscription yet (i.e. first-time checkout / forced checkout).
@@ -91,48 +116,40 @@ const SubscriptionPage = () => {
   };
 
 const handleCheckout = async () => {
-     if (isProcessing) {
-       return;
-     }
+      if (isProcessing) {
+        return;
+      }
 
-     if (!session?.user?.email) {
-       navigate(
-         isCustomMode
-           ? `/signup?mode=custom&videos=${customVideoCount}`
-           : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
-       );
-       return;
-     }
-
-     const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
-
-      // The Inline checkout script needs the public key. The secret key stays
-      // on the backend and is only used when verifying the completed payment.
-     if (!publicKey) {
-       console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Inline checkout cannot start until it is configured.");
-     }
+      if (!session?.user?.email) {
+        navigate(
+          isCustomMode
+            ? `/signup?mode=custom&videos=${customVideoCount}`
+            : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
+        );
+        return;
+      }
 
       setIsProcessing(true);
       setError(null);
       setMessage(null);
 
-     try {
-       const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-       if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
-         throw new Error("Selected amount is invalid or not a number.");
-       }
+      try {
+        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+        if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
+          throw new Error("Selected amount is invalid or not a number.");
+        }
 
-       // Paystack requires the amount in the smallest currency unit (cents).
-       // Use the dashboard-configured amount for standard subscriptions so it
-       // matches the Paystack plan exactly; fall back to the computed amount
-       // for custom mode.
-       const paystackAmountCents = isCustomMode
-         ? Math.round(selectedAmount * 100)
-         : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
+        // Paystack requires the amount in the smallest currency unit (cents).
+        // Use the dashboard-configured amount for standard subscriptions so it
+        // matches the Paystack plan exactly; fall back to the computed amount
+        // for custom mode.
+        const paystackAmountCents = isCustomMode
+          ? Math.round(selectedAmount * 100)
+          : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
 
-       if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
-         throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
-       }
+        if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
+          throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
+        }
 
         // Only subscription packages use a Paystack plan. Custom orders are
         // intentionally one-time payments, so their calculated amount must
@@ -148,64 +165,75 @@ const handleCheckout = async () => {
           ? createPaystackReference("shevify", isSampleMode ? "sample" : "custom", customVideoCount, Date.now(), uniqueId)
           : createPaystackReference("shevify", selectedPlan.id, effectiveBillingCycle, Date.now(), uniqueId);
 
-       const checkoutNote = isCustomMode
-         ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-         : `${selectedPlan.name} subscription (${billingCycle})`;
+        const checkoutNote = isCustomMode
+          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+          : `${selectedPlan.name} subscription (${billingCycle})`;
 
-       console.log("[Paystack Debug] Initiating checkout:", {
-         plan: selectedPlan.id,
-                         amount: selectedAmount,
-         amountInCents: paystackAmountCents,
-         paystackPlanCode,
-         currency,
-         email: session.user.email,
-         reference,
-         checkoutNote,
-         publicKeyPrefix: publicKey?.substring(0, 8),
-       });
+        console.log("[Paystack Debug] Initiating checkout:", {
+          plan: selectedPlan.id,
+          amount: selectedAmount,
+          amountInCents: paystackAmountCents,
+          paystackPlanCode,
+          currency,
+          email: session.user.email,
+          reference,
+          checkoutNote,
+        });
 
-       await openPaystackCheckout({
-         publicKey,
-         email: session.user.email,
-         amount: paystackAmountCents,
-         currency,
-         plan: paystackPlanCode,
-         reference,
-         metadata: {
-           plan_id: selectedPlan.id,
-           plan_name: selectedPlan.name,
-           billing_cycle: effectiveBillingCycle,
-           amount: selectedAmount,
-           currency,
-           video_count: isCustomMode ? customVideoCount : undefined,
-           customer_name: profile?.full_name ?? session.user.email,
-         },
-         onSuccess: async (paymentReference) => {
-           console.log("[Paystack Debug] Payment successful:", paymentReference);
-           setMessage("Payment received. Verifying your transaction...");
+        // Initialize transaction server-side to get access_code (avoids checkout/request_inline 400 errors)
+        const { accessCode } = await initializePaystackTransaction({
+          email: session.user.email,
+          amount: paystackAmountCents,
+          currency,
+          plan: paystackPlanCode,
+          reference,
+          metadata: {
+            plan_id: selectedPlan.id,
+            plan_name: selectedPlan.name,
+            billing_cycle: effectiveBillingCycle,
+            amount: selectedAmount,
+            currency,
+            checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
+            video_count: isCustomMode ? customVideoCount : undefined,
+            customer_name: profile?.full_name ?? session.user.email,
+          },
+        });
 
-           try {
-             await verifySubscription({
-               reference: paymentReference,
-               planId: selectedPlan.id,
-               billingCycle: effectiveBillingCycle,
-             });
-             await refreshProfile();
-             setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-             setSearchParams({}, { replace: true });
-             navigate("/dashboard/client", { replace: true });
-           } catch (activationError) {
-             console.error("[Paystack Debug] Subscription verification error:", activationError);
-             setError(activationError instanceof Error ? activationError.message : "Unable to verify your payment. Please try again or contact support.");
-             setIsProcessing(false);
-           }
-         },
-         onClose: () => {
-           console.log("[Paystack Debug] Paystack checkout closed by user");
-           setIsProcessing(false);
-         },
-       });
-     } catch (caughtError: unknown) {
+        // Open Paystack Inline checkout with access_code
+        const { openPaystackCheckout } = await import("@/lib/paystack");
+        await openPaystackCheckout({
+          accessCode,
+          email: session.user.email,
+          amount: paystackAmountCents,
+          currency,
+          reference,
+          metadata: {
+            plan_id: selectedPlan.id,
+            plan_name: selectedPlan.name,
+            billing_cycle: effectiveBillingCycle,
+            amount: selectedAmount,
+            currency,
+            checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
+            video_count: isCustomMode ? customVideoCount : undefined,
+            customer_name: profile?.full_name ?? session.user.email,
+          },
+          onSuccess: async (paymentReference) => {
+            console.log("Payment successful, verifying:", paymentReference);
+            await verifySubscription({
+              reference: paymentReference,
+              planId: selectedPlan.id,
+              billingCycle: effectiveBillingCycle,
+            });
+            await refreshProfile();
+            setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+            setSearchParams({}, { replace: true });
+            navigate("/dashboard/client", { replace: true });
+          },
+          onClose: () => {
+            console.log("Paystack checkout closed by user");
+          },
+        });
+      } catch (caughtError: unknown) {
         // Enhanced error logging for Paystack 400 errors
         console.error("[Paystack Debug] FULL ERROR:", caughtError);
         if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
@@ -213,13 +241,13 @@ const handleCheckout = async () => {
           console.error("[Paystack Debug] RESPONSE:", axiosError.response?.data);
           console.error("[Paystack Debug] STATUS:", axiosError.response?.status);
         }
-       const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
-       console.error("[Paystack Debug] Error:", caughtError);
-       setError(text);
-     } finally {
-       setIsProcessing(false);
-     }
-   };
+        const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
+        console.error("[Paystack Debug] Error:", caughtError);
+        setError(text);
+      } finally {
+        setIsProcessing(false);
+      }
+    };
 
   const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 
