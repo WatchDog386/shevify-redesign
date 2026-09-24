@@ -1,5 +1,4 @@
 type PaystackCheckoutConfig = {
-  publicKey: string;
   email: string;
   amount: number;
   currency: string;
@@ -8,6 +7,8 @@ type PaystackCheckoutConfig = {
   metadata?: Record<string, unknown>;
   onSuccess: (reference: string) => void | Promise<void>;
   onClose?: () => void;
+  publicKey?: string;
+  accessCode?: string;
 };
 
 declare global {
@@ -90,6 +91,33 @@ const createPaystackForm = (): HTMLFormElement => {
   return form;
 };
 
+export const initializePaystackTransaction = async (params: {
+  email: string;
+  amount: number;
+  currency?: string;
+  plan?: string;
+  reference?: string;
+  metadata?: Record<string, unknown>;
+}): Promise<{ accessCode: string; reference: string; authorizationUrl: string }> => {
+  const apiBase = import.meta.env.VITE_API_BASE_URL ?? "";
+  const response = await fetch(`${apiBase}/api/payments/initialize`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(params),
+  });
+
+  const data = await response.json();
+  if (!response.ok || !data.access_code) {
+    throw new Error(data.message || "Failed to initialize Paystack transaction");
+  }
+
+  return {
+    accessCode: data.access_code,
+    reference: data.reference,
+    authorizationUrl: data.authorization_url,
+  };
+};
+
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   // Ensure form exists (Paystack Inline requires this)
   createPaystackForm();
@@ -116,34 +144,37 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     );
   }
 
-  // Validate public key format
-  if (!config.publicKey || !config.publicKey.startsWith("pk_")) {
-    throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
+  // Validate: either publicKey or accessCode must be provided
+  const useAccessCode = !!config.accessCode;
+  if (!useAccessCode) {
+    if (!config.publicKey || !config.publicKey.startsWith("pk_")) {
+      throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
+    }
+
+    // Prevent using live key on localhost (common cause of 400)
+    const hostname = window.location.hostname.toLowerCase();
+    const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
+    const isProductionDomain = hostname === 'shevify.com' || hostname === 'www.shevify.com';
+    if (isLocalhost && !isProductionDomain && config.publicKey.startsWith('pk_live_')) {
+      throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
+    }
   }
 
-  // Prevent using live key on localhost (common cause of 400)
-  const hostname = window.location.hostname.toLowerCase();
-  const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
-  const isProductionDomain = hostname === 'shevify.com' || hostname === 'www.shevify.com';
-  if (isLocalhost && !isProductionDomain && config.publicKey.startsWith('pk_live_')) {
-    throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
-  }
-
-  // Log checkout configuration for debugging (excluding sensitive key)
+  // Log checkout configuration for debugging
   console.log("Paystack checkout configuration:", {
     email: config.email,
     amount: amountInCents,
     currency: config.currency,
     plan: config.plan,
     reference: config.reference,
-    keyPresent: !!config.publicKey,
+    useAccessCode,
     keyPrefix: config.publicKey?.substring(0, 8),
-    keyType: config.publicKey?.startsWith("pk_live_") ? "live" : "test",
+    keyType: config.publicKey?.startsWith("pk_live_") ? "live" : config.publicKey?.startsWith("pk_test_") ? "test" : "access_code",
     metadata: config.metadata,
   });
 
   // Check for common issues before calling Paystack
-  if (config.currency === "USD" && config.publicKey.startsWith("pk_live_")) {
+  if (config.currency === "USD" && config.publicKey?.startsWith("pk_live_")) {
     console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
   }
   if (amountInCents < 50) {
@@ -151,7 +182,7 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   }
 
   const checkoutConfig = {
-    key: config.publicKey,
+    ...(useAccessCode ? { access_code: config.accessCode } : { key: config.publicKey }),
     email: config.email,
     amount: amountInCents,
     currency: config.currency,
@@ -159,7 +190,6 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     ...(config.plan ? { plan: config.plan } : {}),
     metadata: config.metadata ?? {},
     callback: (response: { reference?: string }) => {
-      // Call the success handler asynchronously without awaiting
       const reference = response.reference ?? config.reference;
       console.log("Paystack callback received:", reference);
       config.onSuccess(reference).catch((error) => {

@@ -6,7 +6,7 @@ import Navbar from "@/components/Navbar";
 import BackToHome from "@/components/BackToHome";
 import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, openPaystackCheckout } from "@/lib/paystack";
+import { createPaystackReference, openPaystackCheckout, initializePaystackTransaction } from "@/lib/paystack";
 import { supabase } from "@/lib/supabase";
 
 const RED = "#f0514e";
@@ -288,13 +288,6 @@ const GoodsPage = () => {
   const handleCheckout = async (emailOverride?: string) => {
     if (cartItems.length === 0) return;
 
-    const publicKey = import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined;
-    // Public key is no longer required: transactions are initialized
-    // server-side with the secret key (see /api/payments/initialize).
-    if (!publicKey) {
-      console.warn("[Paystack] VITE_PAYSTACK_PUBLIC_KEY is not set. Checkout still works via server-side initialization.");
-    }
-
     const email = emailOverride ?? session?.user?.email ?? "";
     if (!email) {
       setProceedToPaystack(() => handleCheckout);
@@ -314,8 +307,28 @@ const GoodsPage = () => {
 
     setIsProcessing(true);
     try {
+      // Initialize transaction server-side to get access_code (avoids checkout/request_inline 400 errors)
+      const { accessCode } = await initializePaystackTransaction({
+        email,
+        amount: amountInCents,
+        currency,
+        reference,
+        metadata: {
+          cart_items: cartItems.map((ci) => ({
+            product_id: ci.productId,
+            product_name: ci.productName,
+            variant_color: ci.variant.color,
+            quantity: ci.quantity,
+            unit_price: ci.variant.price,
+          })),
+          total_items: totalItems,
+          is_member: isMember,
+          client_id: session?.user?.id ?? null,
+        },
+      });
+
       await openPaystackCheckout({
-        publicKey,
+        accessCode,
         email,
         amount: amountInCents,
         currency,
