@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from 
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, initializePaystackTransaction } from "@/lib/paystack";
+import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -70,7 +70,7 @@ const SubscriptionPage = () => {
 
   useEffect(() => {
     const returnedReference = searchParams.get("reference") ?? searchParams.get("trxref");
-    if (!returnedReference || !session?.user?.email || !supabase || isProcessing) return;
+    if (!returnedReference || !session?.user?.email || isProcessing) return;
 
     setIsProcessing(true);
     setError(null);
@@ -180,34 +180,15 @@ const handleCheckout = async () => {
           checkoutNote,
         });
 
-        // Initialize transaction server-side to get access_code (avoids checkout/request_inline 400 errors)
-        const { accessCode } = await initializePaystackTransaction({
-          email: session.user.email,
-          amount: paystackAmountCents,
-          currency,
-          plan: paystackPlanCode,
-          reference,
-          metadata: {
-            plan_id: selectedPlan.id,
-            plan_name: selectedPlan.name,
-            billing_cycle: effectiveBillingCycle,
-            amount: selectedAmount,
-            currency,
-            checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
-            video_count: isCustomMode ? customVideoCount : undefined,
-            customer_name: profile?.full_name ?? session.user.email,
-          },
-        });
-
-        // Open Paystack Inline checkout with access_code
-        const { openPaystackCheckout } = await import("@/lib/paystack");
         await openPaystackCheckout({
-          accessCode,
+          publicKey: getPaystackPublicKey(),
           email: session.user.email,
           amount: paystackAmountCents,
           currency,
           reference,
+          plan: paystackPlanCode,
           metadata: {
+            user_id: session.user.id,
             plan_id: selectedPlan.id,
             plan_name: selectedPlan.name,
             billing_cycle: effectiveBillingCycle,
@@ -218,16 +199,31 @@ const handleCheckout = async () => {
             customer_name: profile?.full_name ?? session.user.email,
           },
           onSuccess: async (paymentReference) => {
-            console.log("Payment successful, verifying:", paymentReference);
-            await verifySubscription({
-              reference: paymentReference,
-              planId: selectedPlan.id,
-              billingCycle: effectiveBillingCycle,
-            });
-            await refreshProfile();
-            setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-            setSearchParams({}, { replace: true });
-            navigate("/dashboard/client", { replace: true });
+            setIsProcessing(true);
+            setError(null);
+            setMessage("Payment received. Verifying your transaction...");
+            try {
+              await verifySubscription({
+                reference: paymentReference,
+                planId: selectedPlan.id,
+                billingCycle: effectiveBillingCycle,
+                amountCents: paystackAmountCents,
+                currency,
+              });
+              await refreshProfile();
+              setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+              setSearchParams({}, { replace: true });
+              navigate("/dashboard/client", { replace: true });
+            } catch (verificationError) {
+              setMessage(null);
+              setError(
+                verificationError instanceof Error
+                  ? `${verificationError.message} (reference: ${paymentReference})`
+                  : `Unable to verify your payment (reference: ${paymentReference}).`,
+              );
+            } finally {
+              setIsProcessing(false);
+            }
           },
           onClose: () => {
             console.log("Paystack checkout closed by user");

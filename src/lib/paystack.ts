@@ -1,23 +1,30 @@
 type PaystackCheckoutConfig = {
+  publicKey: string;
   email: string;
+  /** Amount in the smallest currency unit (cents). */
   amount: number;
   currency: string;
   reference: string;
+  /** Paystack plan code (PLN_...) for recurring subscriptions. */
   plan?: string;
   metadata?: Record<string, unknown>;
   onSuccess: (reference: string) => void | Promise<void>;
   onClose?: () => void;
-  publicKey?: string;
-  accessCode?: string;
+};
+
+type PaystackTransactionResult = { reference?: string; trxref?: string; status?: string };
+
+type PaystackPopInstance = {
+  newTransaction: (options: Record<string, unknown>) => unknown;
 };
 
 declare global {
   interface Window {
-    PaystackPop?: {
-      setup: (config: Record<string, unknown>) => { openIframe: () => void };
-    };
+    PaystackPop?: new () => PaystackPopInstance;
   }
 }
+
+const PAYSTACK_SCRIPT_SRC = "https://js.paystack.co/v2/inline.js";
 
 let paystackScriptPromise: Promise<void> | null = null;
 
@@ -41,97 +48,52 @@ export const createPaystackReference = (...parts: Array<string | number>): strin
   return reference;
 };
 
+export const getPaystackPublicKey = (): string => {
+  const key = (import.meta.env.VITE_PAYSTACK_PUBLIC_KEY as string | undefined)?.trim() ?? "";
+  if (!key.startsWith("pk_")) {
+    throw new Error("Paystack is not configured. Set VITE_PAYSTACK_PUBLIC_KEY to your pk_test_ or pk_live_ key.");
+  }
+  return key;
+};
+
 const ensurePaystackScript = () => {
-  if (window.PaystackPop) {
+  if (typeof window.PaystackPop === "function") {
     return Promise.resolve();
   }
 
   if (!paystackScriptPromise) {
-    paystackScriptPromise = new Promise((resolve, reject) => {
-      const existingScript = document.querySelector<HTMLScriptElement>('script[src*="paystack"]');
-
-      if (existingScript && existingScript.readyState === "loaded") {
-        resolve();
-        return;
-      }
-
+    paystackScriptPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://js.paystack.co/v1/inline.js";
-      script.type = "text/javascript";
+      script.src = PAYSTACK_SCRIPT_SRC;
       script.async = true;
-
       script.onload = () => {
-        // Give Paystack time to initialize
-        setTimeout(() => {
-          if (window.PaystackPop) {
-            resolve();
-          } else {
-            reject(new Error("Paystack failed to initialize"));
-          }
-        }, 100);
+        if (typeof window.PaystackPop === "function") {
+          resolve();
+        } else {
+          reject(new Error("Paystack failed to initialize"));
+        }
       };
-
       script.onerror = () => reject(new Error("Unable to load Paystack checkout script"));
-
       document.body.appendChild(script);
+    }).catch((error) => {
+      // Allow a later click to retry loading the script.
+      paystackScriptPromise = null;
+      throw error;
     });
   }
 
   return paystackScriptPromise;
 };
 
-const createPaystackForm = (): HTMLFormElement => {
-  let form = document.querySelector<HTMLFormElement>("#paystack-form");
-  if (!form) {
-    form = document.createElement("form");
-    form.id = "paystack-form";
-    form.style.display = "none";
-    document.body.appendChild(form);
-  }
-  return form;
-};
-
-export const initializePaystackTransaction = async (params: {
-  email: string;
-  amount: number;
-  currency?: string;
-  plan?: string;
-  reference?: string;
-  metadata?: Record<string, unknown>;
-}): Promise<{ accessCode: string; reference: string; authorizationUrl: string }> => {
-  const apiBase = import.meta.env.VITE_API_BASE_URL ?? "";
-  const response = await fetch(`${apiBase}/api/payments/initialize`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(params),
-  });
-
-  const data = await response.json();
-  if (!response.ok || !data.access_code) {
-    throw new Error(data.message || "Failed to initialize Paystack transaction");
-  }
-
-  return {
-    accessCode: data.access_code,
-    reference: data.reference,
-    authorizationUrl: data.authorization_url,
-  };
-};
-
+/**
+ * Opens Paystack's checkout popup directly from the browser with the public
+ * key. No server is involved in starting the payment; the Supabase
+ * `paystack-webhook` Edge Function confirms it afterwards.
+ */
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
-  // Ensure form exists (Paystack Inline requires this)
-  createPaystackForm();
-
-  await ensurePaystackScript();
-
-  if (!window.PaystackPop) {
-    throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
-  }
-
-  // Validate amount (must be positive integer in cents)
-  const amountInCents = Math.round(config.amount);
-  if (!Number.isInteger(amountInCents) || amountInCents <= 0) {
-    throw new Error(`Invalid amount. Amount must be a positive integer in cents. Received: ${config.amount} (${amountInCents} cents)`);
+  const amount = Math.round(config.amount);
+  if (!Number.isInteger(amount) || amount <= 0) {
+    throw new Error(`Invalid amount: ${config.amount}. Amount must be a positive number of cents.`);
   }
 
   if (
@@ -139,99 +101,35 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     config.reference.length > PAYSTACK_REFERENCE_MAX_LENGTH ||
     !PAYSTACK_REFERENCE_PATTERN.test(config.reference)
   ) {
-    throw new Error(
-      "Invalid Paystack reference. Use only letters, numbers, hyphens, periods, and equals signs.",
-    );
+    throw new Error("Invalid Paystack reference. Use only letters, numbers, hyphens, periods, and equals signs.");
   }
 
-  // Validate: either publicKey or accessCode must be provided
-  const useAccessCode = !!config.accessCode;
-  if (!useAccessCode) {
-    if (!config.publicKey || !config.publicKey.startsWith("pk_")) {
-      throw new Error("Invalid Paystack public key. Must start with 'pk_test_' or 'pk_live_'");
-    }
+  await ensurePaystackScript();
 
-    // Prevent using live key on localhost (common cause of 400)
-    const hostname = window.location.hostname.toLowerCase();
-    const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname.startsWith('192.168.');
-    const isProductionDomain = hostname === 'shevify.com' || hostname === 'www.shevify.com';
-    if (isLocalhost && !isProductionDomain && config.publicKey.startsWith('pk_live_')) {
-      throw new Error("Live Paystack key cannot be used on localhost. Use a test key (pk_test_) for local development.");
-    }
+  const PaystackPop = window.PaystackPop;
+  if (typeof PaystackPop !== "function") {
+    throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  // Log checkout configuration for debugging
-  console.log("Paystack checkout configuration:", {
+  new PaystackPop().newTransaction({
+    key: config.publicKey,
     email: config.email,
-    amount: amountInCents,
+    amount,
     currency: config.currency,
-    plan: config.plan,
     reference: config.reference,
-    useAccessCode,
-    keyPrefix: config.publicKey?.substring(0, 8),
-    keyType: config.publicKey?.startsWith("pk_live_") ? "live" : config.publicKey?.startsWith("pk_test_") ? "test" : "access_code",
-    metadata: config.metadata,
-  });
-
-  // Check for common issues before calling Paystack
-  if (config.currency === "USD" && config.publicKey?.startsWith("pk_live_")) {
-    console.warn("⚠️ Using LIVE key with USD currency. Ensure your Paystack account supports USD and domain is whitelisted.");
-  }
-  if (amountInCents < 50) {
-    console.warn("⚠️ Amount may be too low for Paystack (minimum ~$0.50 USD)");
-  }
-
-  const checkoutConfig = {
-    ...(useAccessCode ? { access_code: config.accessCode } : { key: config.publicKey }),
-    email: config.email,
-    amount: amountInCents,
-    currency: config.currency,
-    ref: config.reference,
-    ...(config.plan ? { plan: config.plan } : {}),
+    ...(config.plan ? { planCode: config.plan } : {}),
     metadata: config.metadata ?? {},
-    callback: (response: { reference?: string }) => {
-      const reference = response.reference ?? config.reference;
-      console.log("Paystack callback received:", reference);
-      config.onSuccess(reference).catch((error) => {
-        console.error("Error in onSuccess handler:", error);
+    onSuccess: (transaction: PaystackTransactionResult) => {
+      const reference = transaction?.reference ?? transaction?.trxref ?? config.reference;
+      Promise.resolve(config.onSuccess(reference)).catch((error) => {
+        console.error("Error in Paystack onSuccess handler:", error);
       });
     },
-    onClose: () => {
-      console.log("Paystack checkout closed by user");
+    onCancel: () => {
       config.onClose?.();
     },
-  };
-
-  // Wrap in Promise to catch async errors from Paystack inline.js
-  return new Promise<void>((resolve, reject) => {
-    try {
-      const checkout = window.PaystackPop!.setup(checkoutConfig);
-      
-      // The error often happens async after openIframe, so we use a timeout to catch it
-      const originalOpenIframe = checkout.openIframe;
-      checkout.openIframe = () => {
-        try {
-          originalOpenIframe.call(checkout);
-        } catch (syncError) {
-          console.error("PAYSTACK SYNC ERROR:", syncError);
-          reject(syncError);
-        }
-      };
-      
-      checkout.openIframe();
-      
-      // Give Paystack time to make the initial request and surface any immediate errors
-      setTimeout(() => resolve(), 1000);
-    } catch (error) {
-      // Enhanced error logging for Paystack 400 errors
-      console.error("PAYSTACK FULL ERROR:", error);
-      if (error && typeof error === "object" && "response" in error) {
-        const axiosError = error as { response?: { data?: unknown; status?: number } };
-        console.error("PAYSTACK RESPONSE:", axiosError.response?.data);
-        console.error("PAYSTACK STATUS:", axiosError.response?.status);
-      }
-      const message = error instanceof Error ? error.message : "Failed to open checkout";
-      reject(new Error(`Paystack checkout error: ${message}`));
-    }
+    onError: (error: { message?: string }) => {
+      console.error("Paystack checkout error:", error);
+    },
   });
 };

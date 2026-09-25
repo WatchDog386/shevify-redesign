@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
-import { postBackendJson } from "@/lib/backend";
 import { normalizeAvatarUrl } from "@/lib/avatarUrl";
 import type { BillingCycle, SubscriptionPlanId } from "@/lib/subscriptionPlans";
 import {
@@ -49,6 +48,8 @@ interface VerifySubscriptionPayload {
   reference: string;
   planId: SubscriptionPlanId;
   billingCycle: BillingCycle;
+  amountCents?: number;
+  currency?: string;
 }
 
 interface AuthContextValue {
@@ -534,47 +535,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       throw new Error("Authentication is not configured. Supabase credentials are missing.");
     }
 
-    let data: { session: Session | null; user: User | null } | null = null;
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
 
-    try {
-      const response = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-
-      if (response.error) {
-        throw response.error;
-      }
-
-      data = response.data as { session: Session | null; user: User | null };
-    } catch (caughtError) {
-      try {
-        const backendResponse = await postBackendJson<{
-          session: Session;
-          user: Pick<User, "id" | "email" | "user_metadata">;
-        }>("/api/auth/login", {
-          email,
-          password,
-        });
-
-        const userStub: User = {
-          id: backendResponse.user.id,
-          email: backendResponse.user.email ?? null,
-          user_metadata: backendResponse.user.user_metadata ?? {},
-          app_metadata: {},
-          aud: "authenticated",
-          created_at: new Date().toISOString(),
-        } as unknown as User;
-
-        data = {
-          session: backendResponse.session,
-          user: userStub,
-        };
-      } catch (backendError) {
-        const message = backendError instanceof Error ? backendError.message : "Unable to sign in. Please try again.";
-        const fallbackMessage = caughtError instanceof Error ? caughtError.message : message;
-        throw new Error(fallbackMessage);
-      }
+    if (signInError) {
+      throw new Error(signInError.message);
     }
 
     if (!data?.user || !data.session) {
@@ -613,58 +580,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }: SignUpPayload): Promise<SignUpResult> => {
       setError(null);
 
-      // Try the backend signup endpoint first (uses service_role, bypasses RLS).
-      try {
-        const backendResponse = await postBackendJson<{
-          user: { id: string; email: string | null; user_metadata?: Record<string, unknown> };
-          session: { access_token: string; refresh_token: string } | null;
-          requires_email_verification?: boolean;
-        }>("/api/auth/signup", {
-          email: email.trim(),
-          password,
-          full_name: fullName.trim(),
-          role,
-        });
-
-        if (backendResponse.session) {
-          try {
-            await supabase?.auth.setSession({
-              access_token: backendResponse.session.access_token,
-              refresh_token: backendResponse.session.refresh_token,
-            });
-          } catch {
-            // Ignore — session is usable locally even if setSession fails.
-          }
-        }
-
-        const userStub: User = {
-          id: backendResponse.user.id,
-          email: backendResponse.user.email ?? null,
-          user_metadata: backendResponse.user.user_metadata ?? { full_name: fullName, role },
-          app_metadata: {},
-          aud: "authenticated",
-          created_at: new Date().toISOString(),
-        } as unknown as User;
-
-        const nextProfile = await ensureProfile(userStub, role, fullName);
-        setProfile(mergeProfileWithUser(nextProfile, userStub));
-        setUser(userStub);
-
-        if (backendResponse.session) {
-          setSession(backendResponse.session as unknown as Session);
-        } else {
-          setSession(null);
-        }
-
-        return {
-          role,
-          requiresEmailVerification: backendResponse.requires_email_verification ?? false,
-        };
-      } catch (backendError) {
-        console.warn("Backend signup failed, falling back to direct Supabase:", backendError);
-      }
-
-      // Fallback: direct Supabase signup (may fail due to RLS).
       if (!supabase) {
         throw new Error("Authentication is not configured. Supabase credentials are missing.");
       }
@@ -765,39 +680,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("You must be signed in to activate a subscription.");
       }
 
-      // Try the backend activation endpoint first; this writes the
-      // subscription + a subscription_payments record atomically and
-      // also bumps auth metadata.
-      try {
-        const response = await postBackendJson<{ subscription: Record<string, unknown> | null }>(
-          "/api/subscriptions/activate",
-          {
-            plan_id: payload.planId,
-            billing_cycle: payload.billingCycle,
-            amount_cents: payload.amountCents,
-            currency: payload.currency,
-            provider: payload.provider,
-            provider_reference: payload.providerReference,
-            note: payload.note,
-            duration_days: payload.durationDays,
-          },
-          session.access_token,
-        );
-
-        if (response?.subscription) {
-          await refreshProfile();
-          const refreshed = await ensureProfile(
-            (await supabase.auth.getUser()).data.user ?? ({} as User),
-          );
-          return refreshed;
-        }
-      } catch (backendError) {
-        // Fall through to direct Supabase updates if the backend endpoint
-        // is unavailable.
-        console.warn("Backend subscription activation failed, falling back:", backendError);
-      }
-
-      // Fallback: write directly to the profile via Supabase.
+      // Write directly to the profile via Supabase.
       const { data, error } = await supabase.auth.updateUser({
         data: {
           subscription_plan_id: payload.planId,
@@ -835,20 +718,78 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("You must be signed in to verify a payment.");
       }
 
-      // Server-side verification: the backend contacts Paystack and only
-      // activates the subscription on a confirmed successful payment.
-      const response = await postBackendJson<{ subscription: Record<string, unknown> | null }>(
-        "/api/subscriptions/verify",
-        {
-          reference: payload.reference,
-          plan_id: payload.planId,
-          billing_cycle: payload.billingCycle,
-        },
-        session.access_token,
-      );
+      const currentUser = session.user;
+      if (!currentUser?.id) {
+        throw new Error("You must be signed in to verify a payment.");
+      }
 
-      if (!response?.subscription) {
-        throw new Error("Payment could not be verified. Please confirm your payment or contact support.");
+      // Frontend-only: Paystack has reported a successful payment, so write
+      // the active subscription straight to Supabase. (If the optional
+      // `paystack-webhook` Edge Function is deployed it writes the same
+      // values server-side as well.)
+      const startedAt = new Date();
+      const durationDays = payload.planId === "custom" ? 30 : payload.billingCycle === "yearly" ? 365 : 30;
+      const expiresAt = new Date(startedAt);
+      expiresAt.setDate(expiresAt.getDate() + durationDays);
+      const currency = (payload.currency ?? "USD").toUpperCase();
+
+      const subscriptionFields = {
+        subscription_plan_id: payload.planId,
+        subscription_billing_cycle: payload.billingCycle,
+        subscription_amount_cents: payload.amountCents ?? null,
+        subscription_currency: currency,
+        subscription_reference: payload.reference,
+        subscription_status: "active",
+        subscription_started_at: startedAt.toISOString(),
+        subscription_expires_at: expiresAt.toISOString(),
+        subscription_canceled_at: null,
+      };
+
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ ...subscriptionFields, updated_at: startedAt.toISOString() })
+        .eq("id", currentUser.id);
+
+      if (profileError && !isMissingSubscriptionColumnError(profileError)) {
+        throw new Error(
+          `Payment received (reference ${payload.reference}) but your plan could not be activated: ${profileError.message}`,
+        );
+      }
+
+      // Keep auth metadata in sync, since the profile merge reads it too.
+      const { error: metadataError } = await supabase.auth.updateUser({ data: subscriptionFields });
+      if (metadataError && profileError) {
+        throw new Error(
+          `Payment received (reference ${payload.reference}) but your plan could not be activated: ${metadataError.message}`,
+        );
+      }
+
+      // Payment history is best-effort: skip if this reference is already recorded.
+      if (payload.amountCents) {
+        const { data: existing } = await supabase
+          .from("subscription_payments")
+          .select("id")
+          .eq("provider_reference", payload.reference)
+          .maybeSingle();
+
+        if (!existing) {
+          const { error: historyError } = await supabase.from("subscription_payments").insert({
+            client_id: currentUser.id,
+            plan_id: payload.planId,
+            billing_cycle: payload.billingCycle,
+            amount_cents: payload.amountCents,
+            currency,
+            status: "paid",
+            provider: "paystack",
+            provider_reference: payload.reference,
+            starts_at: startedAt.toISOString(),
+            ends_at: expiresAt.toISOString(),
+            paid_at: startedAt.toISOString(),
+          });
+          if (historyError) {
+            console.warn("Could not record subscription payment history:", historyError);
+          }
+        }
       }
 
       await refreshProfile();
