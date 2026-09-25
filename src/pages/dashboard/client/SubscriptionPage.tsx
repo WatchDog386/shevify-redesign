@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { useAuth } from "@/context/AuthContext";
 import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
+import { CHARGE_CURRENCY, USD_TO_KES_RATE, formatKes, usdToChargeSubunits, usdToKes } from "@/lib/checkoutCurrency";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -15,8 +16,6 @@ import {
   getCheckoutAmount,
   getCustomAmount,
   getCustomVideoCount,
-  getPaystackAmountCents,
-  getPaystackPlanCode,
   getSampleAmount,
   getSampleVideoCount,
   getSubscriptionPlan,
@@ -134,29 +133,22 @@ const handleCheckout = async () => {
       setMessage(null);
 
       try {
-        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+        const currency = CHARGE_CURRENCY;
         if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
           throw new Error("Selected amount is invalid or not a number.");
         }
 
-        // Paystack requires the amount in the smallest currency unit (cents).
-        // Use the dashboard-configured amount for standard subscriptions so it
-        // matches the Paystack plan exactly; fall back to the computed amount
-        // for custom mode.
-        const paystackAmountCents = isCustomMode
-          ? Math.round(selectedAmount * 100)
-          : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
+        // Prices are in USD; Paystack charges the converted KES amount (in
+        // cents) so the money settles into the business KES account.
+        const paystackAmountCents = usdToChargeSubunits(selectedAmount);
 
         if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
           throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
         }
 
-        // Only subscription packages use a Paystack plan. Custom orders are
-        // intentionally one-time payments, so their calculated amount must
-        // not be overridden by a recurring plan's fixed amount.
-        const paystackPlanCode = isCustomMode
-          ? undefined
-          : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
+        // No Paystack plan code: the configured plans are USD plans, which
+        // can't be charged in KES. Each checkout is a one-time payment and the
+        // app activates the subscription itself after payment.
 
         // Paystack rejects underscores in references. Keep this value within
         // its documented character set so Inline does not return a bare 400.
@@ -173,7 +165,6 @@ const handleCheckout = async () => {
           plan: selectedPlan.id,
           amount: selectedAmount,
           amountInCents: paystackAmountCents,
-          paystackPlanCode,
           currency,
           email: session.user.email,
           reference,
@@ -186,13 +177,13 @@ const handleCheckout = async () => {
           amount: paystackAmountCents,
           currency,
           reference,
-          plan: paystackPlanCode,
           metadata: {
             user_id: session.user.id,
             plan_id: selectedPlan.id,
             plan_name: selectedPlan.name,
             billing_cycle: effectiveBillingCycle,
-            amount: selectedAmount,
+            amount_usd: selectedAmount,
+            usd_to_kes_rate: USD_TO_KES_RATE,
             currency,
             checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
             video_count: isCustomMode ? customVideoCount : undefined,
@@ -365,6 +356,9 @@ const handleCheckout = async () => {
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Amount due</p>
               <p className="mt-1 text-3xl font-bold tracking-tight text-white">{formatUsd(selectedAmount)}</p>
+              <p className="mt-1 text-sm font-semibold text-white/80">
+                Charged as {formatKes(usdToKes(selectedAmount))}
+              </p>
               <p className="mt-1 text-sm text-white/58">
                 {isCustomMode
                   ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`
