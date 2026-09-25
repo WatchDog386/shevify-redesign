@@ -19,6 +19,7 @@ const WhyPage = lazy(() => import("./pages/Why"));
 const VideoShowcasePage = lazy(() => import("./pages/VideoShowcase"));
 const LoginPage = lazy(() => import("./pages/Login"));
 const SignUpPage = lazy(() => import("./pages/SignUp"));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallback"));
 const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicy"));
 const TermsOfServicePage = lazy(() => import("./pages/TermsOfService"));
 const ScheduleDemoPage = lazy(() => import("./pages/ScheduleDemo"));
@@ -47,7 +48,7 @@ const EditorFeedbackPage = lazy(() => import("./pages/dashboard/editor/EditorFee
 import YoutubeAdModal from "./components/YoutubeAdModal";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
-import { getDashboardPath, isClientAwaitingSubscription } from "@/types/auth";
+import { clearPendingOAuth, getPostAuthDestination, readPendingOAuth } from "@/lib/oauthRedirect";
 
 const queryClient = new QueryClient();
 const appPreloadDurationMs = 900;
@@ -149,9 +150,10 @@ const DashboardRedirect = () => {
 };
 
 /**
- * Catches the OAuth return no matter which page Supabase redirected to
- * (e.g. the site root with "#access_token=...") and routes the user to
- * their dashboard, mirroring the email login flow.
+ * Finishes "Continue with Google" wherever Supabase lands the user (normally
+ * /auth/callback, but the site root if the callback URL isn't on Supabase's
+ * redirect allow-list): once the profile is loaded, continue to checkout or
+ * the dashboard exactly like the email flow.
  */
 const OAuthRedirect = () => {
   const { user, profile } = useAuth();
@@ -159,22 +161,21 @@ const OAuthRedirect = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash.includes("access_token=")) return;
     if (!user || !profile) return;
-
-    // Strip the OAuth tokens from the URL so a refresh can't re-trigger this.
-    window.history.replaceState(null, "", window.location.pathname + window.location.search);
-
-    if (profile.role === "client" && isClientAwaitingSubscription(profile)) {
-      navigate("/dashboard/client/subscription?reason=subscription_required", { replace: true });
-      return;
-    }
-
-    navigate(getDashboardPath(profile.role), { replace: true });
-  }, [user, profile, navigate, location.pathname, location.search]);
+    if (location.pathname === "/auth/callback") return; // handled by the page itself
+    const pending = readPendingOAuth();
+    if (!pending) return;
+    clearPendingOAuth();
+    navigate(getPostAuthDestination(profile, pending.checkoutQuery), { replace: true });
+  }, [user, profile, navigate, location.pathname]);
 
   return null;
+};
+
+/** Like <Navigate>, but keeps the query string (e.g. ?plan=gold&billing=monthly). */
+const RedirectKeepingSearch = ({ to }: { to: string }) => {
+  const location = useLocation();
+  return <Navigate to={`${to}${location.search}`} replace />;
 };
 
 const AnimatedRoutes = () => {
@@ -198,6 +199,7 @@ const AnimatedRoutes = () => {
         <Route path="/contact" element={<PageTransition><Suspense fallback={null}><ContactPage /></Suspense></PageTransition>} />
         <Route path="/login" element={<PageTransition><Suspense fallback={null}><LoginPage /></Suspense></PageTransition>} />
         <Route path="/signup" element={<PageTransition><Suspense fallback={null}><SignUpPage /></Suspense></PageTransition>} />
+        <Route path="/auth/callback" element={<Suspense fallback={null}><AuthCallbackPage /></Suspense>} />
         <Route path="/privacy-policy" element={<PageTransition><Suspense fallback={null}><PrivacyPolicyPage /></Suspense></PageTransition>} />
         <Route path="/terms" element={<PageTransition><Suspense fallback={null}><TermsOfServicePage /></Suspense></PageTransition>} />
           <Route path="/policy" element={<Navigate to="/privacy-policy" replace />} />
@@ -220,7 +222,7 @@ const AnimatedRoutes = () => {
               </ProtectedRoute>
             }
           />
-          <Route path="/subscription" element={<Navigate to="/dashboard/client/subscription" replace />} />
+          <Route path="/subscription" element={<RedirectKeepingSearch to="/dashboard/client/subscription" />} />
           <Route
             path="/dashboard"
             element={

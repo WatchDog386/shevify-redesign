@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { AuthError, Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { normalizeAvatarUrl } from "@/lib/avatarUrl";
+import { clearPendingOAuth, savePendingOAuth } from "@/lib/oauthRedirect";
 import type { BillingCycle, SubscriptionPlanId } from "@/lib/subscriptionPlans";
 import {
   hasActiveSubscriptionAccess,
@@ -62,7 +63,8 @@ interface AuthContextValue {
   isClientAwaitingSubscription: boolean;
   signIn: (payload: SignInPayload) => Promise<UserRole>;
   signUp: (payload: SignUpPayload) => Promise<SignUpResult>;
-  signInWithGoogle: (redirectTo?: string) => Promise<void>;
+  /** Starts Google OAuth. `checkoutQuery` (plan, billing, mode, videos) is restored after the redirect. */
+  signInWithGoogle: (checkoutQuery?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
   activateSubscription: (payload: ActivateSubscriptionPayload) => Promise<UserProfile>;
@@ -615,21 +617,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     [],
   );
 
-  const signInWithGoogle = useCallback(async (redirectTo?: string): Promise<void> => {
+  const signInWithGoogle = useCallback(async (checkoutQuery?: string): Promise<void> => {
     setError(null);
 
     if (!supabase) {
       throw new Error("Authentication is not configured. Supabase credentials are missing.");
     }
 
+    savePendingOAuth(checkoutQuery ?? "");
+
     const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: redirectTo ?? window.location.origin + "/login",
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: { prompt: "select_account" },
       },
     });
 
     if (oauthError) {
+      clearPendingOAuth();
       throw new Error(oauthError.message);
     }
   }, []);
@@ -798,7 +804,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       );
       return refreshed;
     },
-    [refreshProfile, session?.access_token],
+    [refreshProfile, session?.access_token, session?.user],
   );
 
   const hasActiveSubscription = hasActiveSubscriptionAccess(profile);

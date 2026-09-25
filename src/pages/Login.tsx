@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { getDashboardPath, isClientAwaitingSubscription } from "@/types/auth";
+import { pickCheckoutQuery } from "@/lib/oauthRedirect";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
@@ -114,7 +115,7 @@ const LoginPage = () => {
     setFeedbackTone(null);
 
     try {
-      await signInWithGoogle();
+      await signInWithGoogle(pickCheckoutQuery(window.location.search));
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to sign in with Google. Please try again.";
       setFeedbackTone("error");
