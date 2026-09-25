@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
+import { getPostAuthDestination } from "@/lib/oauthRedirect";
 
 const GoogleIcon = () => (
   <svg viewBox="0 0 24 24" className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
@@ -75,11 +76,15 @@ const SignUpPage = () => {
     setShowConfirmPassword(false);
   }, []);
 
+  const checkoutQuery = isCustomMode
+    ? `mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}`
+    : `plan=${selectedPlan.id}&billing=${selectedBillingCycle}`;
+
   useEffect(() => {
-    if (user && profile) {
-      navigate(`/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`, { replace: true });
+    if (user && profile && !isSubmitting) {
+      navigate(getPostAuthDestination(profile, checkoutQuery), { replace: true });
     }
-  }, [user, profile, navigate, selectedPlan.id, selectedBillingCycle]);
+  }, [user, profile, isSubmitting, navigate, checkoutQuery]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -136,12 +141,7 @@ const SignUpPage = () => {
           : "Account created. Opening your subscription checkout...",
       );
 
-      navigate(
-        isCustomMode
-          ? `/subscription?mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}`
-          : `/subscription?plan=${selectedPlan.id}&billing=${selectedBillingCycle}`,
-        { replace: true },
-      );
+      navigate(`/dashboard/client/subscription?${checkoutQuery}`, { replace: true });
     } catch (caughtError) {
       const message = caughtError instanceof Error ? caughtError.message : "Unable to create your account.";
       setFeedbackTone("error");
@@ -160,8 +160,7 @@ const SignUpPage = () => {
     try {
       // Preserve the selected plan/billing so the OAuth redirect can
       // continue the signup straight into the subscription checkout.
-      const currentQuery = window.location.search;
-      await signInWithGoogle(`${window.location.origin}/signup${currentQuery}`);
+      await signInWithGoogle(checkoutQuery);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unable to continue with Google. Please try again.";
       setFeedbackTone("error");

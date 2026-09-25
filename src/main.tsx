@@ -1,3 +1,5 @@
+// Must load first: records OAuth errors from the URL before Supabase clears it.
+import "./lib/oauthRedirect";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
