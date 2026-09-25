@@ -25,6 +25,15 @@ declare global {
 }
 
 const PAYSTACK_SCRIPT_SRC = "https://js.paystack.co/v2/inline.js";
+const LOAD_TIMEOUT_MS = 15000;
+
+/** Paystack refused to start the checkout; `message` is Paystack's own reason. */
+export class PaystackCheckoutError extends Error {
+  constructor(message: string) {
+    super(`Paystack: ${message}`);
+    this.name = "PaystackCheckoutError";
+  }
+}
 
 let paystackScriptPromise: Promise<void> | null = null;
 
@@ -87,8 +96,8 @@ const ensurePaystackScript = () => {
 
 /**
  * Opens Paystack's checkout popup directly from the browser with the public
- * key. No server is involved in starting the payment; the Supabase
- * `paystack-webhook` Edge Function confirms it afterwards.
+ * key. Resolves once the popup is showing, and rejects with Paystack's own
+ * error message if Paystack refuses the transaction.
  */
 export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
   const amount = Math.round(config.amount);
@@ -111,25 +120,58 @@ export const openPaystackCheckout = async (config: PaystackCheckoutConfig) => {
     throw new Error("Paystack checkout is unavailable. Please refresh and try again.");
   }
 
-  new PaystackPop().newTransaction({
-    key: config.publicKey,
-    email: config.email,
-    amount,
-    currency: config.currency,
-    reference: config.reference,
-    ...(config.plan ? { planCode: config.plan } : {}),
-    metadata: config.metadata ?? {},
-    onSuccess: (transaction: PaystackTransactionResult) => {
-      const reference = transaction?.reference ?? transaction?.trxref ?? config.reference;
-      Promise.resolve(config.onSuccess(reference)).catch((error) => {
-        console.error("Error in Paystack onSuccess handler:", error);
+  const startTransaction = (plan: string | undefined, reference: string) =>
+    new Promise<void>((resolve, reject) => {
+      let settled = false;
+      const settle = (error?: Error) => {
+        if (settled) return;
+        settled = true;
+        if (error) reject(error);
+        else resolve();
+      };
+      // Some Paystack builds never call onLoad; don't leave the button spinning.
+      window.setTimeout(() => settle(), LOAD_TIMEOUT_MS);
+
+      new PaystackPop().newTransaction({
+        key: config.publicKey,
+        email: config.email,
+        amount,
+        currency: config.currency,
+        reference,
+        ...(plan ? { planCode: plan } : {}),
+        metadata: config.metadata ?? {},
+        onLoad: () => settle(),
+        onSuccess: (transaction: PaystackTransactionResult) => {
+          settle();
+          const paidReference = transaction?.reference ?? transaction?.trxref ?? reference;
+          Promise.resolve(config.onSuccess(paidReference)).catch((error) => {
+            console.error("Error in Paystack onSuccess handler:", error);
+          });
+        },
+        onCancel: () => {
+          settle();
+          config.onClose?.();
+        },
+        onError: (error: { message?: string } | string | undefined) => {
+          const message =
+            (typeof error === "string" ? error : error?.message) || "Paystack could not start this payment.";
+          console.error("Paystack checkout error:", message, error);
+          settle(new PaystackCheckoutError(message));
+        },
       });
-    },
-    onCancel: () => {
-      config.onClose?.();
-    },
-    onError: (error: { message?: string }) => {
-      console.error("Paystack checkout error:", error);
-    },
-  });
+    });
+
+  try {
+    await startTransaction(config.plan, config.reference);
+  } catch (error) {
+    if (!config.plan) throw error;
+    // A plan code that doesn't exist for this key (test vs live) or whose
+    // currency/amount doesn't match makes Paystack reject the whole checkout
+    // with a 400. Fall back to a one-time charge for the same amount; the
+    // app activates the subscription itself after payment.
+    console.warn(
+      `Paystack rejected plan ${config.plan} (${error instanceof Error ? error.message : error}); retrying as a one-time payment.`,
+    );
+    await startTransaction(undefined, `${config.reference}-1`);
+  }
 };
