@@ -207,6 +207,8 @@ const handleCheckout = async () => {
                 reference: paymentReference,
                 planId: selectedPlan.id,
                 billingCycle: effectiveBillingCycle,
+                amountCents: paystackAmountCents,
+                currency,
               });
               await refreshProfile();
               setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);

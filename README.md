@@ -5,8 +5,8 @@ Frontend-only role-based video workflow platform, backed by Supabase.
 ## Architecture
 
 - Frontend (this root folder): React + Vite + Tailwind
-- Auth, database and payment webhook: Supabase (no separate backend server)
-- Payments: Paystack Inline checkout in the browser, confirmed by the `paystack-webhook` Supabase Edge Function
+- Auth and database: Supabase, called directly from the frontend (no backend server)
+- Payments: Paystack Inline checkout in the browser
 - Roles:
 1. Client dashboard
 2. Reviewer dashboard (admin allocator)
@@ -47,12 +47,19 @@ Run these in the Supabase SQL editor, in order:
 
 ## Paystack Payments
 
-Checkout runs entirely in the browser with `VITE_PAYSTACK_PUBLIC_KEY`. The
-secret key never reaches the frontend: subscriptions are activated only by the
-`paystack-webhook` Edge Function after Paystack confirms the charge. The
-function checks Paystack's signature and that the amount paid covers the plan.
+There is no backend server. Checkout runs entirely in the browser with
+`VITE_PAYSTACK_PUBLIC_KEY` (Paystack Inline v2). When Paystack reports a
+successful payment, the frontend writes the active subscription straight to
+Supabase (`profiles` and `subscription_payments`).
 
-Deploy it once with the [Supabase CLI](https://supabase.com/docs/guides/cli):
+Required env vars (Vercel / `.env`): `VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY`, `VITE_PAYSTACK_PUBLIC_KEY`, `VITE_PAYSTACK_CURRENCY`.
+
+### Optional: server-side confirmation webhook
+
+`supabase/functions/paystack-webhook` is an optional Supabase Edge Function
+that confirms each charge with Paystack's signature and checks the amount paid
+covers the plan before activating it. To use it:
 
 ```bash
 supabase link --project-ref <project-ref>
@@ -60,15 +67,10 @@ supabase secrets set PAYSTACK_SECRET_KEY=sk_live_or_test_key
 supabase functions deploy paystack-webhook --no-verify-jwt
 ```
 
-Then in the Paystack dashboard (Settings > API Keys & Webhooks) set the
-webhook URL to:
-
-```
-https://<project-ref>.supabase.co/functions/v1/paystack-webhook
-```
-
-Plan prices live in both `src/lib/subscriptionPlans.ts` and
-`supabase/functions/paystack-webhook/index.ts`; keep them in sync.
+Then set the Paystack webhook URL (Settings > API Keys & Webhooks) to
+`https://<project-ref>.supabase.co/functions/v1/paystack-webhook`.
+Plan prices live in both `src/lib/subscriptionPlans.ts` and the function; keep
+them in sync.
 
 ## Main Routes
 

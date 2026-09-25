@@ -12,9 +12,6 @@ import {
   type UserRole,
 } from "@/types/auth";
 
-const VERIFY_TIMEOUT_MS = 60_000;
-const VERIFY_POLL_INTERVAL_MS = 2_000;
-
 interface SignInPayload {
   email: string;
   password: string;
@@ -51,6 +48,8 @@ interface VerifySubscriptionPayload {
   reference: string;
   planId: SubscriptionPlanId;
   billingCycle: BillingCycle;
+  amountCents?: number;
+  currency?: string;
 }
 
 interface AuthContextValue {
@@ -719,36 +718,85 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         throw new Error("You must be signed in to verify a payment.");
       }
 
-      // The Supabase `paystack-webhook` Edge Function confirms the charge
-      // with Paystack and activates the subscription. Wait for that to land
-      // on the profile instead of trusting the browser's success callback.
-      const userId = session.user?.id;
-      if (!userId) {
+      const currentUser = session.user;
+      if (!currentUser?.id) {
         throw new Error("You must be signed in to verify a payment.");
       }
 
-      const deadline = Date.now() + VERIFY_TIMEOUT_MS;
-      while (Date.now() < deadline) {
-        const { data: row } = await supabase
-          .from("profiles")
-          .select("subscription_reference, subscription_status")
-          .eq("id", userId)
-          .maybeSingle();
+      // Frontend-only: Paystack has reported a successful payment, so write
+      // the active subscription straight to Supabase. (If the optional
+      // `paystack-webhook` Edge Function is deployed it writes the same
+      // values server-side as well.)
+      const startedAt = new Date();
+      const durationDays = payload.planId === "custom" ? 30 : payload.billingCycle === "yearly" ? 365 : 30;
+      const expiresAt = new Date(startedAt);
+      expiresAt.setDate(expiresAt.getDate() + durationDays);
+      const currency = (payload.currency ?? "USD").toUpperCase();
 
-        if (row?.subscription_reference === payload.reference && row.subscription_status === "active") {
-          await refreshProfile();
-          const refreshed = await ensureProfile(
-            (await supabase.auth.getUser()).data.user ?? ({} as User),
-          );
-          return refreshed;
-        }
+      const subscriptionFields = {
+        subscription_plan_id: payload.planId,
+        subscription_billing_cycle: payload.billingCycle,
+        subscription_amount_cents: payload.amountCents ?? null,
+        subscription_currency: currency,
+        subscription_reference: payload.reference,
+        subscription_status: "active",
+        subscription_started_at: startedAt.toISOString(),
+        subscription_expires_at: expiresAt.toISOString(),
+        subscription_canceled_at: null,
+      };
 
-        await new Promise((resolve) => setTimeout(resolve, VERIFY_POLL_INTERVAL_MS));
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .update({ ...subscriptionFields, updated_at: startedAt.toISOString() })
+        .eq("id", currentUser.id);
+
+      if (profileError && !isMissingSubscriptionColumnError(profileError)) {
+        throw new Error(
+          `Payment received (reference ${payload.reference}) but your plan could not be activated: ${profileError.message}`,
+        );
       }
 
-      throw new Error(
-        "Your payment was received but has not been confirmed yet. Refresh this page in a minute, or contact support if your plan is still inactive.",
+      // Keep auth metadata in sync, since the profile merge reads it too.
+      const { error: metadataError } = await supabase.auth.updateUser({ data: subscriptionFields });
+      if (metadataError && profileError) {
+        throw new Error(
+          `Payment received (reference ${payload.reference}) but your plan could not be activated: ${metadataError.message}`,
+        );
+      }
+
+      // Payment history is best-effort: skip if this reference is already recorded.
+      if (payload.amountCents) {
+        const { data: existing } = await supabase
+          .from("subscription_payments")
+          .select("id")
+          .eq("provider_reference", payload.reference)
+          .maybeSingle();
+
+        if (!existing) {
+          const { error: historyError } = await supabase.from("subscription_payments").insert({
+            client_id: currentUser.id,
+            plan_id: payload.planId,
+            billing_cycle: payload.billingCycle,
+            amount_cents: payload.amountCents,
+            currency,
+            status: "paid",
+            provider: "paystack",
+            provider_reference: payload.reference,
+            starts_at: startedAt.toISOString(),
+            ends_at: expiresAt.toISOString(),
+            paid_at: startedAt.toISOString(),
+          });
+          if (historyError) {
+            console.warn("Could not record subscription payment history:", historyError);
+          }
+        }
+      }
+
+      await refreshProfile();
+      const refreshed = await ensureProfile(
+        (await supabase.auth.getUser()).data.user ?? ({} as User),
       );
+      return refreshed;
     },
     [refreshProfile, session?.access_token],
   );
