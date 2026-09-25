@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import { supabase } from "@/lib/supabase";
+import { CHARGE_CURRENCY, formatKes, usdToChargeSubunits, usdToKes } from "@/lib/checkoutCurrency";
 
 const RED = "#f0514e";
 const INK = "#161616";
@@ -301,8 +302,8 @@ const GoodsPage = () => {
       return;
     }
 
-    const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-    const amountInCents = Math.round(totalPrice * 100);
+    const currency = CHARGE_CURRENCY;
+    const amountInCents = usdToChargeSubunits(totalPrice);
     const reference = createPaystackReference("shevify", "cart", Date.now());
 
     setIsProcessing(true);
@@ -580,6 +581,7 @@ const GoodsPage = () => {
                     <span>Total</span>
                     <span className="text-[#f0514e]">${totalPrice.toFixed(2)}</span>
                   </div>
+                  <p className="mt-1 text-right text-xs text-gray-400">Charged as {formatKes(usdToKes(totalPrice))}</p>
                 </div>
 
                 <button
