@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import { supabase } from "@/lib/supabase";
+import { PAYSTACK_CHARGE_CURRENCY, toPaystackChargeAmount } from "@/lib/subscriptionPlans";
 
 const RED = "#f0514e";
 const INK = "#161616";
@@ -301,8 +302,10 @@ const GoodsPage = () => {
       return;
     }
 
-    const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
-    const amountInCents = Math.round(totalPrice * 100);
+    // Prices are in USD; Paystack charges (and we record) the converted amount.
+    const currency = PAYSTACK_CHARGE_CURRENCY;
+    const usdAmountCents = Math.round(totalPrice * 100);
+    const amountInCents = toPaystackChargeAmount(usdAmountCents);
     const reference = createPaystackReference("shevify", "cart", Date.now());
 
     setIsProcessing(true);
@@ -315,6 +318,7 @@ const GoodsPage = () => {
         reference,
         metadata: {
           checkout_mode: "cart",
+          usd_amount_cents: usdAmountCents,
           cart_items: cartItems.map((ci) => ({
             product_id: ci.productId,
             product_name: ci.productName,

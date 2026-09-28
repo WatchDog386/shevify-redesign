@@ -117,6 +117,32 @@ export const formatUsd = (value: number) => {
   return hasDecimals ? `$${value.toFixed(2)}` : `$${Math.round(value)}`;
 };
 
+// ---------------------------------------------------------------------------
+// Charge currency
+// Prices are shown and stored in USD, but Paystack charges in KES because the
+// USD payout account is still in review. USD cents are converted at a fixed
+// rate and rounded up to a whole shilling. Set PAYSTACK_CHARGE_CURRENCY back
+// to "USD" once Paystack approves the USD account.
+// Keep in sync with supabase/functions/paystack-webhook/index.ts.
+// ---------------------------------------------------------------------------
+export const PAYSTACK_CHARGE_CURRENCY = "KES" as "KES" | "USD";
+export const USD_TO_KES_RATE = 150;
+
+/** Converts a USD amount in cents to the amount Paystack charges, in its smallest unit. */
+export const toPaystackChargeAmount = (usdCents: number): number => {
+  if (PAYSTACK_CHARGE_CURRENCY === "USD") {
+    return usdCents;
+  }
+  return Math.ceil((usdCents * USD_TO_KES_RATE) / 100) * 100;
+};
+
+export const formatPaystackCharge = (chargeAmount: number) => {
+  const value = chargeAmount / 100;
+  return PAYSTACK_CHARGE_CURRENCY === "USD"
+    ? formatUsd(value)
+    : `KES ${value.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
+};
+
 export const getSubscriptionPlan = (planId: string | null | undefined): SubscriptionPlan | undefined => {
   if (!planId) {
     return undefined;

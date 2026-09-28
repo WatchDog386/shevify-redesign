@@ -10,6 +10,7 @@ import {
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
+  formatPaystackCharge,
   formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
@@ -20,7 +21,10 @@ import {
   getSampleAmount,
   getSampleVideoCount,
   getSubscriptionPlan,
+  PAYSTACK_CHARGE_CURRENCY,
   subscriptionPlans,
+  toPaystackChargeAmount,
+  USD_TO_KES_RATE,
   type BillingCycle,
   type SubscriptionPlan,
 } from "@/lib/subscriptionPlans";
@@ -134,27 +138,27 @@ const handleCheckout = async () => {
       setMessage(null);
 
       try {
-        const currency = (import.meta.env.VITE_PAYSTACK_CURRENCY as string | undefined)?.toUpperCase() ?? "USD";
+        const currency = PAYSTACK_CHARGE_CURRENCY;
         if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
           throw new Error("Selected amount is invalid or not a number.");
         }
 
-        // Paystack requires the amount in the smallest currency unit (cents).
-        // Use the dashboard-configured amount for standard subscriptions so it
-        // matches the Paystack plan exactly; fall back to the computed amount
-        // for custom mode.
-        const paystackAmountCents = isCustomMode
+        // Prices are in USD cents. Use the dashboard-configured amount for
+        // standard subscriptions; fall back to the computed amount for custom
+        // mode. Paystack is then charged in PAYSTACK_CHARGE_CURRENCY.
+        const usdAmountCents = isCustomMode
           ? Math.round(selectedAmount * 100)
           : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
+        const paystackAmountCents = toPaystackChargeAmount(usdAmountCents);
 
         if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
-          throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} cents. Amount must be greater than zero.`);
+          throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} ${currency} subunits. Amount must be greater than zero.`);
         }
 
-        // Only subscription packages use a Paystack plan. Custom orders are
-        // intentionally one-time payments, so their calculated amount must
-        // not be overridden by a recurring plan's fixed amount.
-        const paystackPlanCode = isCustomMode
+        // Only subscription packages use a Paystack plan, and only when
+        // charging in USD: the PLN_ codes are USD plans, which Paystack rejects
+        // for a KES charge. Custom orders are always one-time payments.
+        const paystackPlanCode = isCustomMode || currency !== "USD"
           ? undefined
           : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
 
@@ -193,6 +197,7 @@ const handleCheckout = async () => {
             plan_name: selectedPlan.name,
             billing_cycle: effectiveBillingCycle,
             amount: selectedAmount,
+            usd_amount_cents: usdAmountCents,
             currency,
             checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
             video_count: isCustomMode ? customVideoCount : undefined,
@@ -207,8 +212,10 @@ const handleCheckout = async () => {
                 reference: paymentReference,
                 planId: selectedPlan.id,
                 billingCycle: effectiveBillingCycle,
-                amountCents: paystackAmountCents,
-                currency,
+                amountCents: usdAmountCents,
+                currency: "USD",
+                paidAmount: paystackAmountCents,
+                paidCurrency: currency,
               });
               await refreshProfile();
               setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
@@ -370,6 +377,11 @@ const handleCheckout = async () => {
                   ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`
                   : `Billed ${effectiveBillingCycle === "yearly" ? "once per year" : "monthly"}`}
               </p>
+              {PAYSTACK_CHARGE_CURRENCY !== "USD" && (
+                <p className="mt-2 text-sm text-white/58">
+                  Charged as {formatPaystackCharge(toPaystackChargeAmount(Math.round(selectedAmount * 100)))} (1 USD = {USD_TO_KES_RATE} KES)
+                </p>
+              )}
               <p className="mt-2 text-sm text-white/58">Account: {profile?.full_name ?? session?.user?.email ?? "Pending"}</p>
             </div>
           </div>

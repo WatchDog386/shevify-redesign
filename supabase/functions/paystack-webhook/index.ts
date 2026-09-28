@@ -31,6 +31,17 @@ const CUSTOM_PRICE_PER_VIDEO_CENTS = 1000;
 const CUSTOM_MIN_VIDEO_COUNT = 30;
 const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
+// Prices are in USD but checkout may charge KES at a fixed rate, rounded up
+// to a whole shilling. Must match toPaystackChargeAmount in the frontend.
+const USD_TO_KES_RATE = 150;
+
+/** The minimum a charge in `currency` must be to cover `usdCents`, or null if unsupported. */
+const toChargeAmount = (usdCents: number, currency: string): number | null => {
+  if (currency === "USD") return usdCents;
+  if (currency === "KES") return Math.ceil((usdCents * USD_TO_KES_RATE) / 100) * 100;
+  return null;
+};
+
 type PaystackCharge = {
   reference?: string | null;
   status?: string | null;
@@ -77,23 +88,28 @@ const parseMetadata = (metadata: PaystackCharge["metadata"]): Record<string, unk
 };
 
 /** Returns the plan to activate, or null when the amount does not cover it. */
-const resolvePurchase = (metadata: Record<string, unknown>, amountCents: number) => {
+const resolvePurchase = (metadata: Record<string, unknown>, amountCents: number, currency: string) => {
   const mode = metadata.checkout_mode;
   const videoCount = Number(metadata.video_count);
+  const covers = (usdCents: number) => {
+    const required = toChargeAmount(usdCents, currency);
+    return required !== null && amountCents >= required;
+  };
 
   if (mode === "custom" || mode === "sample") {
     const minCount = mode === "custom" ? CUSTOM_MIN_VIDEO_COUNT : 1;
     if (!Number.isInteger(videoCount) || videoCount < minCount) return null;
-    if (amountCents < videoCount * CUSTOM_PRICE_PER_VIDEO_CENTS) return null;
-    return { planId: "custom", billingCycle: "monthly", durationDays: CUSTOM_ACCESS_DURATION_DAYS };
+    const usdCents = videoCount * CUSTOM_PRICE_PER_VIDEO_CENTS;
+    if (!covers(usdCents)) return null;
+    return { planId: "custom", billingCycle: "monthly", durationDays: CUSTOM_ACCESS_DURATION_DAYS, usdCents };
   }
 
   if (mode === "subscription") {
     const planId = String(metadata.plan_id ?? "");
     const billingCycle = metadata.billing_cycle === "yearly" ? "yearly" : "monthly";
-    const expected = PLAN_AMOUNTS_CENTS[planId]?.[billingCycle];
-    if (!expected || amountCents < expected) return null;
-    return { planId, billingCycle, durationDays: billingCycle === "yearly" ? 365 : 30 };
+    const usdCents = PLAN_AMOUNTS_CENTS[planId]?.[billingCycle];
+    if (!usdCents || !covers(usdCents)) return null;
+    return { planId, billingCycle, durationDays: billingCycle === "yearly" ? 365 : 30, usdCents };
   }
 
   return null;
@@ -120,8 +136,8 @@ const activateSubscription = async (charge: PaystackCharge) => {
   if (!reference || charge.status !== "success") return "ignored: not a successful charge";
   if (metadata.checkout_mode === "cart") return "ignored: goods order";
 
-  const purchase = resolvePurchase(metadata, amountCents);
-  if (!purchase) return `rejected: amount ${amountCents} does not cover the purchase`;
+  const purchase = resolvePurchase(metadata, amountCents, currency);
+  if (!purchase) return `rejected: ${currency} ${amountCents} does not cover the purchase`;
 
   const profileId = await findProfileId(metadata, charge.customer?.email);
   if (!profileId) return "rejected: no matching profile";
@@ -142,8 +158,10 @@ const activateSubscription = async (charge: PaystackCharge) => {
     .update({
       subscription_plan_id: purchase.planId,
       subscription_billing_cycle: purchase.billingCycle,
-      subscription_amount_cents: amountCents,
-      subscription_currency: currency,
+      // The profile keeps the USD plan price; the payment row below records
+      // what was actually charged.
+      subscription_amount_cents: purchase.usdCents,
+      subscription_currency: "USD",
       subscription_reference: reference,
       subscription_status: "active",
       subscription_started_at: startsAt.toISOString(),

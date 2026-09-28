@@ -49,8 +49,12 @@ interface VerifySubscriptionPayload {
   reference: string;
   planId: SubscriptionPlanId;
   billingCycle: BillingCycle;
+  /** Plan price stored on the profile (USD cents). */
   amountCents?: number;
   currency?: string;
+  /** What Paystack actually charged, when it differs from the plan price (e.g. KES). */
+  paidAmount?: number;
+  paidCurrency?: string;
 }
 
 interface AuthContextValue {
@@ -783,8 +787,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             client_id: currentUser.id,
             plan_id: payload.planId,
             billing_cycle: payload.billingCycle,
-            amount_cents: payload.amountCents,
-            currency,
+            amount_cents: payload.paidAmount ?? payload.amountCents,
+            currency: (payload.paidCurrency ?? currency).toUpperCase(),
             status: "paid",
             provider: "paystack",
             provider_reference: payload.reference,
