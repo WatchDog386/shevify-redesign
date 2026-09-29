@@ -7,6 +7,9 @@ export const CUSTOM_PRICE_PER_VIDEO = 10;
 export const CUSTOM_MIN_VIDEO_COUNT = 30;
 export const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
+export const DONATION_AMOUNT_KES = 50;
+export const DONATION_AMOUNT_CENTS = DONATION_AMOUNT_KES * 100;
+
 export const customPlan: SubscriptionPlan = {
   id: CUSTOM_PLAN_ID,
   name: "Custom",

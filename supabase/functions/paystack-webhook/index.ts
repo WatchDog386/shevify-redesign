@@ -30,6 +30,7 @@ const PLAN_AMOUNTS_CENTS: Record<string, Record<string, number>> = {
 const CUSTOM_PRICE_PER_VIDEO_CENTS = 1000;
 const CUSTOM_MIN_VIDEO_COUNT = 30;
 const CUSTOM_ACCESS_DURATION_DAYS = 30;
+const DONATION_AMOUNT_CENTS = 5000;
 
 // Prices are in USD but checkout may charge KES at a fixed rate, rounded up
 // to a whole shilling. Must match toPaystackChargeAmount in the frontend.
@@ -96,6 +97,11 @@ const resolvePurchase = (metadata: Record<string, unknown>, amountCents: number,
     return required !== null && amountCents >= required;
   };
 
+  if (mode === "donation") {
+    if (currency !== "KES" || amountCents < DONATION_AMOUNT_CENTS) return null;
+    return { planId: "donation", billingCycle: "monthly", durationDays: 0, usdCents: 0, isDonation: true };
+  }
+
   if (mode === "custom" || mode === "sample") {
     const minCount = mode === "custom" ? CUSTOM_MIN_VIDEO_COUNT : 1;
     if (!Number.isInteger(videoCount) || videoCount < minCount) return null;
@@ -150,6 +156,26 @@ const activateSubscription = async (charge: PaystackCharge) => {
   if (existing) return "ignored: already processed";
 
   const startsAt = new Date();
+
+  // Donations are recorded as payments but do not activate a subscription.
+  if (purchase.isDonation) {
+    const { error: paymentError } = await supabaseAdmin.from("subscription_payments").insert({
+      client_id: profileId,
+      plan_id: "donation",
+      billing_cycle: "monthly",
+      amount_cents: amountCents,
+      currency,
+      status: "paid",
+      provider: "paystack",
+      provider_reference: reference,
+      starts_at: startsAt.toISOString(),
+      ends_at: startsAt.toISOString(),
+      paid_at: charge.paid_at ?? startsAt.toISOString(),
+    });
+    if (paymentError) throw paymentError;
+    return "donation recorded";
+  }
+
   const endsAt = new Date(startsAt);
   endsAt.setDate(endsAt.getDate() + purchase.durationDays);
 
