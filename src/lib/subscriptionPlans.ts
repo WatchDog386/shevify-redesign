@@ -7,9 +7,6 @@ export const CUSTOM_PRICE_PER_VIDEO = 10;
 export const CUSTOM_MIN_VIDEO_COUNT = 30;
 export const CUSTOM_ACCESS_DURATION_DAYS = 30;
 
-export const DONATION_AMOUNT_KES = 50;
-export const DONATION_AMOUNT_CENTS = DONATION_AMOUNT_KES * 100;
-
 export const customPlan: SubscriptionPlan = {
   id: CUSTOM_PLAN_ID,
   name: "Custom",
@@ -122,28 +119,18 @@ export const formatUsd = (value: number) => {
 
 // ---------------------------------------------------------------------------
 // Charge currency
-// Prices are shown and stored in USD, but Paystack charges in KES because the
-// USD payout account is still in review. USD cents are converted at a fixed
-// rate and rounded up to a whole shilling. Set PAYSTACK_CHARGE_CURRENCY back
-// to "USD" once Paystack approves the USD account.
+// All prices are in USD. Paystack charges in USD.
 // Keep in sync with supabase/functions/paystack-webhook/index.ts.
 // ---------------------------------------------------------------------------
-export const PAYSTACK_CHARGE_CURRENCY = "KES" as "KES" | "USD";
-export const USD_TO_KES_RATE = 150;
+export const PAYSTACK_CHARGE_CURRENCY = "USD" as const;
 
 /** Converts a USD amount in cents to the amount Paystack charges, in its smallest unit. */
 export const toPaystackChargeAmount = (usdCents: number): number => {
-  if (PAYSTACK_CHARGE_CURRENCY === "USD") {
-    return usdCents;
-  }
-  return Math.ceil((usdCents * USD_TO_KES_RATE) / 100) * 100;
+  return usdCents;
 };
 
 export const formatPaystackCharge = (chargeAmount: number) => {
-  const value = chargeAmount / 100;
-  return PAYSTACK_CHARGE_CURRENCY === "USD"
-    ? formatUsd(value)
-    : `KES ${value.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
+  return formatUsd(chargeAmount / 100);
 };
 
 export const getSubscriptionPlan = (planId: string | null | undefined): SubscriptionPlan | undefined => {

@@ -10,9 +10,6 @@ import {
   CUSTOM_PLAN_ID,
   CUSTOM_PRICE_PER_VIDEO,
   customPlan,
-  DONATION_AMOUNT_CENTS,
-  DONATION_AMOUNT_KES,
-  formatPaystackCharge,
   formatUsd,
   getBillingCycleLabel,
   getCheckoutAmount,
@@ -26,7 +23,6 @@ import {
   PAYSTACK_CHARGE_CURRENCY,
   subscriptionPlans,
   toPaystackChargeAmount,
-  USD_TO_KES_RATE,
   type BillingCycle,
   type SubscriptionPlan,
 } from "@/lib/subscriptionPlans";
@@ -43,9 +39,8 @@ const SubscriptionPage = () => {
   const isForcedCheckout = reason === "subscription_required";
 
   const rawCheckoutMode = searchParams.get("mode");
-  const isDonationMode = rawCheckoutMode === "donation";
   const isSampleMode = rawCheckoutMode === "sample";
-  const isCustomMode = !isDonationMode && (rawCheckoutMode === "custom" || isSampleMode || profile?.subscriptionPlanId === CUSTOM_PLAN_ID);
+  const isCustomMode = rawCheckoutMode === "custom" || isSampleMode || profile?.subscriptionPlanId === CUSTOM_PLAN_ID;
   const customVideoCount = isSampleMode
     ? getSampleVideoCount(searchParams.get("videos"))
     : getCustomVideoCount(searchParams.get("videos"), CUSTOM_MIN_VIDEO_COUNT);
@@ -58,23 +53,17 @@ const SubscriptionPage = () => {
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(selectedBillingCycle);
 
   const selectedPlan: SubscriptionPlan = useMemo(() => {
-    if (isDonationMode) {
-      return customPlan;
-    }
     if (isCustomMode) {
       return customPlan;
     }
     return getSubscriptionPlan(planId) ?? subscriptionPlans[1];
-  }, [isCustomMode, isDonationMode, planId]);
+  }, [isCustomMode, planId]);
 
   const effectiveBillingCycle: BillingCycle = isCustomMode ? "monthly" : billingCycle;
 
   const selectedAmount = useMemo(() => {
-    if (isDonationMode) {
-      return DONATION_AMOUNT_KES;
-    }
     return isCustomMode ? customAmount : getCheckoutAmount(selectedPlan, billingCycle);
-  }, [customAmount, isCustomMode, isDonationMode, billingCycle, selectedPlan]);
+  }, [customAmount, isCustomMode, billingCycle, selectedPlan]);
 
   useEffect(() => {
     setPlanId(selectedPlanId);
@@ -135,11 +124,9 @@ const handleCheckout = async () => {
 
       if (!session?.user?.email) {
         navigate(
-          isDonationMode
-            ? "/signup?mode=donation"
-            : isCustomMode
-              ? `/signup?mode=custom&videos=${customVideoCount}`
-              : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
+          isCustomMode
+            ? `/signup?mode=custom&videos=${customVideoCount}`
+            : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
         );
         return;
       }
@@ -157,39 +144,32 @@ const handleCheckout = async () => {
         // Prices are in USD cents. Use the dashboard-configured amount for
         // standard subscriptions; fall back to the computed amount for custom
         // mode. Paystack is then charged in PAYSTACK_CHARGE_CURRENCY.
-        // Donations are charged directly in KES at a fixed amount.
-        const usdAmountCents = isDonationMode
-          ? DONATION_AMOUNT_CENTS
-          : isCustomMode
-            ? Math.round(selectedAmount * 100)
-            : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
-        const paystackAmountCents = isDonationMode ? DONATION_AMOUNT_CENTS : toPaystackChargeAmount(usdAmountCents);
+        const usdAmountCents = isCustomMode
+          ? Math.round(selectedAmount * 100)
+          : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
+        const paystackAmountCents = toPaystackChargeAmount(usdAmountCents);
 
         if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
           throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} ${currency} subunits. Amount must be greater than zero.`);
         }
 
         // Only subscription packages use a Paystack plan, and only when
-        // charging in USD: the PLN_ codes are USD plans, which Paystack rejects
-        // for a KES charge. Custom orders and donations are always one-time payments.
-        const paystackPlanCode = isCustomMode || isDonationMode || currency !== "USD"
+        // charging in USD: the PLN_ codes are USD plans. Custom orders are
+        // always one-time payments.
+        const paystackPlanCode = isCustomMode || currency !== "USD"
           ? undefined
           : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
 
         // Paystack rejects underscores in references. Keep this value within
         // its documented character set so Inline does not return a bare 400.
         const uniqueId = Math.random().toString(36).substring(2, 10);
-        const reference = isDonationMode
-          ? createPaystackReference("shevify", "donation", DONATION_AMOUNT_KES, Date.now(), uniqueId)
-          : isCustomMode
-            ? createPaystackReference("shevify", isSampleMode ? "sample" : "custom", customVideoCount, Date.now(), uniqueId)
-            : createPaystackReference("shevify", selectedPlan.id, effectiveBillingCycle, Date.now(), uniqueId);
+        const reference = isCustomMode
+          ? createPaystackReference("shevify", isSampleMode ? "sample" : "custom", customVideoCount, Date.now(), uniqueId)
+          : createPaystackReference("shevify", selectedPlan.id, effectiveBillingCycle, Date.now(), uniqueId);
 
-        const checkoutNote = isDonationMode
-          ? `Donation: KES ${DONATION_AMOUNT_KES}`
-          : isCustomMode
-            ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-            : `${selectedPlan.name} subscription (${billingCycle})`;
+        const checkoutNote = isCustomMode
+          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
+          : `${selectedPlan.name} subscription (${billingCycle})`;
 
         console.log("[Paystack Debug] Initiating checkout:", {
           plan: selectedPlan.id,
@@ -217,7 +197,7 @@ const handleCheckout = async () => {
               amount: selectedAmount,
               usd_amount_cents: usdAmountCents,
               currency,
-              checkout_mode: isDonationMode ? "donation" : isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
+              checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
               video_count: isCustomMode ? customVideoCount : undefined,
               customer_name: profile?.full_name ?? session.user.email,
             },
@@ -226,11 +206,6 @@ const handleCheckout = async () => {
             setError(null);
             setMessage("Payment received. Verifying your transaction...");
             try {
-              if (isDonationMode) {
-                setMessage(`Thank you for your donation of KES ${DONATION_AMOUNT_KES}! Your support means a lot to us.`);
-                setSearchParams({}, { replace: true });
-                return;
-              }
               await verifySubscription({
                 reference: paymentReference,
                 planId: selectedPlan.id,
@@ -282,12 +257,10 @@ const handleCheckout = async () => {
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
-            {isDonationMode ? "Make a donation" : isForcedCheckout ? "Activate your account" : isCustomMode ? "Complete your custom payment" : hasActiveSubscription ? "Change your plan" : "Complete your subscription checkout"}
+            {isForcedCheckout ? "Activate your account" : isCustomMode ? "Complete your custom payment" : hasActiveSubscription ? "Change your plan" : "Complete your subscription checkout"}
           </h2>
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
-            {isDonationMode
-              ? `Support our work with a one-time donation of KES ${DONATION_AMOUNT_KES}. Every contribution helps us keep creating.`
-              : isCustomMode
+            {isCustomMode
                 ? isSampleMode
                   ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to Paystack.`
                   : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
@@ -311,7 +284,7 @@ const handleCheckout = async () => {
           )}
 
           {/* ===== Plan selector — make "Change plan" actually change the price ===== */}
-          {!isCustomMode && !isDonationMode && (
+          {!isCustomMode && (
             <div className="mt-6">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Choose your package</p>
@@ -383,36 +356,30 @@ const handleCheckout = async () => {
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Selected package</p>
-              <p className="mt-1 text-2xl font-semibold text-white">{isDonationMode ? "Donation" : selectedPlan.name}</p>
+              <p className="mt-1 text-2xl font-semibold text-white">{selectedPlan.name}</p>
               <p className="mt-1 text-sm text-white/70">
-                {isDonationMode
-                  ? "One-time contribution"
-                  : isCustomMode
+                {isCustomMode
                     ? `${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each`
                     : `${getBillingCycleLabel(effectiveBillingCycle)} billing`}
               </p>
               <p className="mt-2 text-sm text-white/58">
-                {isDonationMode
-                  ? "Your support helps us keep creating amazing content."
-                  : selectedPlan.summary}
+                {selectedPlan.summary}
               </p>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white/5 px-4 py-4">
               <p className="text-[11px] uppercase tracking-[0.12em] text-white/45">Amount due</p>
               <p className="mt-1 text-3xl font-bold tracking-tight text-white">
-                {isDonationMode ? `KES ${DONATION_AMOUNT_KES}` : formatUsd(selectedAmount)}
+                {formatUsd(selectedAmount)}
               </p>
               <p className="mt-1 text-sm text-white/58">
-                {isDonationMode
-                  ? "Billed once · thank you for your support"
-                  : isCustomMode
+                {isCustomMode
                     ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`
                     : `Billed ${effectiveBillingCycle === "yearly" ? "once per year" : "monthly"}`}
               </p>
-              {PAYSTACK_CHARGE_CURRENCY !== "USD" && !isDonationMode && (
+              {PAYSTACK_CHARGE_CURRENCY !== "USD" && (
                 <p className="mt-2 text-sm text-white/58">
-                  Charged as {formatPaystackCharge(toPaystackChargeAmount(Math.round(selectedAmount * 100)))} (1 USD = {USD_TO_KES_RATE} KES)
+                  Charged as {formatPaystackCharge(toPaystackChargeAmount(Math.round(selectedAmount * 100)))}
                 </p>
               )}
               <p className="mt-2 text-sm text-white/58">Account: {profile?.full_name ?? session?.user?.email ?? "Pending"}</p>
@@ -434,7 +401,7 @@ const handleCheckout = async () => {
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {isProcessing ? "Opening Paystack..." : isDonationMode ? "Donate KES 50" : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
+              {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
               {!isProcessing && <ArrowRight className="h-4 w-4" />}
             </button>
 

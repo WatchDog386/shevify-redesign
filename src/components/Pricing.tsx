@@ -274,34 +274,6 @@ const Pricing = () => {
             );
           })}
         </div>
-
-        <div className="mt-12 max-w-5xl mx-auto">
-          <div className="bg-[#27272a] rounded-2xl p-6 md:p-8 border border-[#333] flex flex-col md:flex-row items-center justify-between gap-6">
-            <div>
-              <h3 className="text-xl font-bold text-white mb-2">Support Our Work</h3>
-              <p className="text-[13px] text-gray-400 max-w-md">
-                Love what we do? Make a one-time donation of KES 50 to help us keep creating amazing content for creators everywhere.
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                const target = session?.user
-                  ? "/dashboard/client/subscription?mode=donation"
-                  : "/login?mode=donation";
-                toast({
-                  title: session?.user ? "Thank you for your support" : "Redirecting",
-                  description: session?.user
-                    ? "Taking you to complete your donation."
-                    : "Please sign in to complete your donation.",
-                });
-                navigate(target);
-              }}
-              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-[#b7ff4a] px-6 py-3 text-sm font-bold text-black transition-transform hover:-translate-y-0.5"
-            >
-              Donate KES 50
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );
