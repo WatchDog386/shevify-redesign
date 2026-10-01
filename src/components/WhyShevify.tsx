@@ -100,7 +100,7 @@ const FeatureCard = ({ item, index, className = "" }: { item: Feature; index: nu
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      className={`group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-[2px] bg-black sm:min-h-[400px] ${className}`}
+      className={`group relative flex h-full min-h-[240px] flex-col justify-end overflow-hidden rounded-[2px] bg-black sm:min-h-[270px] ${className}`}
     >
       <img
         src={item.img}
@@ -112,11 +112,11 @@ const FeatureCard = ({ item, index, className = "" }: { item: Feature; index: nu
         {item.category}
       </span>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent" />
-      <div className="relative z-10 p-4 md:p-5">
-        <h3 className="text-base font-semibold leading-tight text-white md:text-xl">
+      <div className="relative z-10 p-3.5 md:p-4">
+        <h3 className="text-[15px] font-semibold leading-tight text-white md:text-[17px]">
           {item.title}
         </h3>
-        <p className={`mt-2 text-[12px] font-medium leading-relaxed text-white/80 ${expanded ? "" : "line-clamp-2"}`}>
+        <p className={`mt-1.5 text-[11px] font-medium leading-relaxed text-white/80 ${expanded ? "" : "line-clamp-2"}`}>
           {item.description}
         </p>
         <button
@@ -138,24 +138,24 @@ const WhyShevify = () => {
   return (
     <section
       id="why"
-      className="relative overflow-hidden bg-[#f2f3f5] py-10 md:py-24"
+      className="relative overflow-hidden bg-[#f2f3f5] py-6 md:py-12"
     >
       <div className="mx-auto max-w-[1400px] px-4 lg:px-8">
         {/* Header Section */}
-        <div className="mb-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-12">
+        <div className="mb-5 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between md:mb-7">
           <motion.h2
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="text-xl font-light leading-[1.1] text-[#111] md:text-[44px]"
+            className="text-lg font-light leading-[1.1] text-[#111] md:text-[34px]"
           >
             Why <span className="font-semibold text-[#e53935]">Shevify</span>?
           </motion.h2>
         </div>
 
         {/* Features Grid - rows of 3 on desktop, last two centered */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
           {features.map((item, idx) => (
             <FeatureCard
               key={item.title}

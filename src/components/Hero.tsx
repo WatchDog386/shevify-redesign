@@ -113,7 +113,7 @@ export function Hero() {
           </motion.div>
 
           {/* Center subject image — desktop only (mobile version is the background) */}
-          <div className="relative z-[2] hidden w-full max-w-[280px] mx-auto md:pointer-events-none md:absolute md:left-1/2 md:bottom-0 md:block md:w-[min(58rem,108vw)] md:translate-x-[-50%] md:translate-y-[3rem] md:mx-0 md:max-w-none">
+          <div className="relative z-[2] hidden w-full max-w-[280px] mx-auto md:pointer-events-none md:absolute md:left-1/2 md:bottom-0 md:block md:w-[58rem] md:translate-x-[-50%] md:translate-y-[3rem] md:mx-0 md:max-w-none">
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -124,7 +124,7 @@ export function Hero() {
                 width={1600}
                 height={1600}
                 alt="Shevify video editing company"
-                className="h-auto w-full max-h-[86svh] object-contain object-bottom drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+                className="h-auto w-full max-w-[100vw] object-contain object-bottom drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)] md:max-h-[min(58rem,calc(100svh-14rem))]"
               />
             </motion.div>
           </div>

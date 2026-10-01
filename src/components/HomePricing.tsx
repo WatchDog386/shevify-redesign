@@ -74,6 +74,24 @@ const HomePricing = () => {
     >
       <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
         <div className="relative mx-auto w-full max-w-[1120px]">
+          {/* Header: heading + "View More Packages" kept above the cards so it stays visible without scrolling */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:mb-8">
+            <div>
+              <h2 className="text-[22px] font-black leading-tight tracking-[-0.5px] text-black md:text-[32px]">
+                Pay as you go
+              </h2>
+              <p className="mt-1 text-[12px] font-medium text-[#5b6166] md:text-[14px]">
+                No contracts. Pay only for the videos you need.
+              </p>
+            </div>
+            <Link
+              to="/pricing"
+              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-6 py-3 text-[13px] font-bold text-white shadow-lg shadow-[#f0514e]/40 transition hover:bg-[#d43a38] md:px-8 md:py-3.5 md:text-[15px]"
+            >
+              View More Packages
+            </Link>
+          </div>
+
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
             {/* ===== Custom card — far left ===== */}
             <div className="moveco-lift-hover relative overflow-hidden rounded-none border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] p-6 shadow-[0_12px_28px_rgba(0,0,0,0.35)] md:p-8">
@@ -257,15 +275,6 @@ const HomePricing = () => {
                 </p>
               </div>
             </div>
-          </div>
-
-          <div className="mt-8 flex justify-center pb-2">
-            <Link
-              to="/pricing"
-              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-10 py-4 text-[15px] font-bold text-white shadow-lg shadow-[#f0514e]/40 transition hover:bg-[#d43a38]"
-            >
-              View More Packages
-            </Link>
           </div>
         </div>
       </div>
