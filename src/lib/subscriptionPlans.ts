@@ -42,10 +42,10 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     name: "Bronze",
     summary: "Starter package for creators launching consistent content.",
     teamLine: "Bronze package",
-    monthlyPrice: 649,
+    monthlyPrice: 749,
     yearlyPrice: 549,
     features: [
-      "Up to 12 short form or 4 long form videos edited per month",
+      "Up to 80 short form or 5 long form videos edited per month",
       "Text overlays and transitions",
       "Royalty-free background music",
       "Simple color correction-exposure/contrast",
@@ -66,7 +66,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     monthlyPrice: 949,
     yearlyPrice: 749,
     features: [
-      "Up to 18 Short form or 6 long form videos edited per month",
+      "Up to 100 Short form or 6 long form videos edited per month",
       "Advanced jump cut editing for high retention",
       "Customized motion graphics and lower third",
       "Curated sound design",
@@ -91,7 +91,7 @@ export const subscriptionPlans: SubscriptionPlan[] = [
     monthlyPrice: 1640,
     yearlyPrice: 1449,
     features: [
-      "Up to 30 Short form or 10 long form videos edited /Month",
+      "Up to 200 Short form or 8 long form videos edited /Month",
       "Premium 4K and pro-Res export.",
       "Complex 2/3D motion graphics and animations",
       "Full audio mastering and professional mixing",
@@ -200,7 +200,7 @@ export const paystackPlanCodes: Record<SubscriptionPlanId, Partial<Record<Billin
 
 export const paystackPlanAmountsCents: Record<SubscriptionPlanId, Partial<Record<BillingCycle, number>>> = {
   bronze: {
-    monthly: 64900,
+    monthly: 74900,
     yearly: 658800,
   },
   silver: {

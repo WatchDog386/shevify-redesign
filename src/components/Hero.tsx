@@ -59,7 +59,7 @@ export function Hero() {
       {/* Main hero content */}
       <div className="relative z-10 flex flex-grow flex-col justify-start gap-10 pt-[96px] pb-0 md:justify-between md:gap-10 md:pt-52 md:pb-0">
         {/* Top group: compact mobile stack, desktop side-by-side columns */}
-        <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
+        <div className="flex flex-col items-center gap-3 text-center md:static md:flex-row md:items-center md:justify-between md:gap-4 md:pl-10 md:pr-10 md:text-left">
           {/* Left column - hero text */}
           <motion.div
             className="relative z-10 w-full max-w-[350px] md:max-w-[520px]"
@@ -113,7 +113,7 @@ export function Hero() {
           </motion.div>
 
           {/* Center subject image — desktop only (mobile version is the background) */}
-          <div className="relative z-[2] hidden w-full max-w-[280px] mx-auto md:pointer-events-none md:absolute md:left-1/2 md:top-[58%] md:block md:w-[min(58rem,108vw)] md:-translate-x-1/2 md:-translate-y-1/2 md:mx-0 md:max-w-none">
+          <div className="relative z-[2] hidden w-full max-w-[280px] mx-auto md:pointer-events-none md:absolute md:left-1/2 md:bottom-0 md:block md:w-[min(58rem,108vw)] md:translate-x-[-50%] md:translate-y-[3rem] md:mx-0 md:max-w-none">
             <motion.div
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -124,7 +124,7 @@ export function Hero() {
                 width={1600}
                 height={1600}
                 alt="Shevify video editing company"
-                className="h-auto w-full max-h-[118svh] object-contain drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
+                className="h-auto w-full max-h-[86svh] object-contain object-bottom drop-shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
               />
             </motion.div>
           </div>

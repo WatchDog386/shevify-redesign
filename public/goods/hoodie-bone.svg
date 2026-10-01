@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" width="800" height="1000" role="img" aria-label="Shevify hoodie">
+  <defs>
+    <clipPath id="body"><path d="M400 140 C345 140 305 178 300 232 C250 240 208 262 190 306 C168 356 150 470 132 700 C128 736 152 762 188 766 L196 700 C210 560 224 470 244 410 L252 872 C252 890 266 900 284 900 L516 900 C534 900 548 890 548 872 L556 410 C576 470 590 560 604 700 L612 766 C648 762 672 736 668 700 C650 470 632 356 610 306 C592 262 550 240 500 232 C495 178 455 140 400 140 Z" /></clipPath>
+  </defs>
+  <path d="M400 140 C345 140 305 178 300 232 C250 240 208 262 190 306 C168 356 150 470 132 700 C128 736 152 762 188 766 L196 700 C210 560 224 470 244 410 L252 872 C252 890 266 900 284 900 L516 900 C534 900 548 890 548 872 L556 410 C576 470 590 560 604 700 L612 766 C648 762 672 736 668 700 C650 470 632 356 610 306 C592 262 550 240 500 232 C495 178 455 140 400 140 Z" fill="#ece4d6" />
+  <g clip-path="url(#body)">
+    <path d="M604 120 L820 120 L820 1010 L470 1010 Z" fill="#000000" opacity="0.09" />
+    <path d="M176 320 L244 410 L196 700 L120 700 Z" fill="#000000" opacity="0.07" />
+    <path d="M624 320 L556 410 L604 700 L680 700 Z" fill="#000000" opacity="0.07" />
+
+    <rect x="248" y="852" width="304" height="52" rx="12" fill="#a5a096" />
+
+    <path d="M272 852 V726 a26 26 0 0 1 26 -26 h204 a26 26 0 0 1 26 26 V852 Z" fill="#a5a096" opacity="0.5" />
+    <path d="M272 726 a26 26 0 0 1 26 -26 h204 a26 26 0 0 1 26 26" fill="none" stroke="#89847c" stroke-width="3" opacity="0.55" />
+
+    <g transform="rotate(-4 166 726)">
+      <rect x="126" y="682" width="82" height="94" rx="16" fill="#a5a096" />
+    </g>
+    <g transform="rotate(4 634 726)">
+      <rect x="592" y="682" width="82" height="94" rx="16" fill="#a5a096" />
+    </g>
+
+    <path d="M400 140 C345 140 305 178 300 232 L500 232 C495 178 455 140 400 140 Z" fill="#76726b" opacity="0.45" />
+    <ellipse cx="400" cy="248" rx="88" ry="46" fill="#76726b" />
+    <ellipse cx="400" cy="240" rx="68" ry="30" fill="#3d3b38" />
+
+    <rect x="372" y="266" width="9" height="118" rx="4.5" fill="#f4efe7" />
+    <rect x="419" y="266" width="9" height="118" rx="4.5" fill="#f4efe7" />
+    <circle cx="376.5" cy="392" r="7" fill="#22c55e" />
+    <circle cx="423.5" cy="392" r="7" fill="#22c55e" />
+  </g>
+  
+    <text
+      x="400"
+      y="500"
+      text-anchor="middle"
+      font-family="Arial, Helvetica, sans-serif"
+      font-size="50"
+      font-weight="700"
+      letter-spacing="0.5"
+      fill="#161616"
+    >shevi<tspan fill="#22c55e">fy</tspan></text>
+  <path d="M400 140 C345 140 305 178 300 232 C250 240 208 262 190 306 C168 356 150 470 132 700 C128 736 152 762 188 766 L196 700 C210 560 224 470 244 410 L252 872 C252 890 266 900 284 900 L516 900 C534 900 548 890 548 872 L556 410 C576 470 590 560 604 700 L612 766 C648 762 672 736 668 700 C650 470 632 356 610 306 C592 262 550 240 500 232 C495 178 455 140 400 140 Z" fill="none" stroke="#827d76" stroke-width="3" opacity="0.45" />
+</svg>

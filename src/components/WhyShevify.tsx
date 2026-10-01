@@ -83,7 +83,15 @@ const getCategoryStyles = (category: string) => {
   return `${base} bg-[#e53935] text-white`;
 };
 
-const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
+const LAST_ROW_START = 6;
+
+const getGridPlacement = (idx: number) => {
+  if (idx < LAST_ROW_START) return "lg:col-span-2";
+  if (idx === LAST_ROW_START) return "lg:col-span-2 lg:col-start-2";
+  return "lg:col-span-2 lg:col-start-4";
+};
+
+const FeatureCard = ({ item, index, className = "" }: { item: Feature; index: number; className?: string }) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -92,7 +100,7 @@ const FeatureCard = ({ item, index }: { item: Feature; index: number }) => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      className="group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-[2px] bg-black sm:min-h-[400px]"
+      className={`group relative flex h-full min-h-[340px] flex-col justify-end overflow-hidden rounded-[2px] bg-black sm:min-h-[400px] ${className}`}
     >
       <img
         src={item.img}
@@ -146,10 +154,15 @@ const WhyShevify = () => {
           </motion.h2>
         </div>
 
-        {/* Features Grid - rows of 2 */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6">
+        {/* Features Grid - rows of 3 on desktop, last two centered */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-6">
           {features.map((item, idx) => (
-            <FeatureCard key={item.title} item={item} index={idx} />
+            <FeatureCard
+              key={item.title}
+              item={item}
+              index={idx}
+              className={getGridPlacement(idx)}
+            />
           ))}
         </div>
       </div>

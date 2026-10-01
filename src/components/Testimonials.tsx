@@ -209,19 +209,71 @@ const Testimonials = () => {
           </div>
         </div>
 
-        {/* Desktop grid — cards sweep in staggered on scroll */}
-        <div className="relative z-[2] hidden grid-cols-1 gap-5 md:grid md:grid-cols-2 lg:grid-cols-3">
-          {testimonials.map((item, i) => (
-            <motion.div
-              key={item.role}
-              initial={{ opacity: 0, x: 60 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.55, delay: i * 0.15, ease }}
+        {/* Desktop slideshow — three cards slide in at a time */}
+        <div className="relative z-[2] hidden md:block">
+          <div className="relative overflow-hidden">
+            <AnimatePresence initial={false} custom={direction} mode="popLayout">
+              <motion.div
+                key={index}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.45, ease }}
+                className="grid grid-cols-3 gap-5"
+              >
+                {[0, 1, 2].map((offset) => {
+                  const item = testimonials[(index + offset) % testimonials.length];
+                  return <TestimonialCard key={`${index}-${item.role}`} item={item} />;
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Controls */}
+          <div className="mt-8 flex items-center justify-center gap-6">
+            <button
+              type="button"
+              aria-label="Previous testimonials"
+              onClick={() => {
+                goTo(index - 1, -1);
+                resetTimer();
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
             >
-              <TestimonialCard item={item} />
-            </motion.div>
-          ))}
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+
+            <div className="flex items-center gap-2">
+              {testimonials.map((_, dotIndex) => (
+                <button
+                  key={dotIndex}
+                  type="button"
+                  aria-label={`Go to testimonial ${dotIndex + 1}`}
+                  onClick={() => {
+                    goTo(dotIndex, dotIndex > index ? 1 : -1);
+                    resetTimer();
+                  }}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    dotIndex === index ? "w-6 bg-[#f0514e]" : "w-2 bg-white/25"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              aria-label="Next testimonials"
+              onClick={() => {
+                goTo(index + 1, 1);
+                resetTimer();
+              }}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </div>
     </section>

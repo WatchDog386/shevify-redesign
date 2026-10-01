@@ -14,11 +14,11 @@ const plans = [
     id: "bronze",
     name: "Bronze",
     desc: "Starter package for creators launching consistent content.",
-    monthly: 649,
+    monthly: 749,
     yearly: 549,
     popular: false,
     features: [
-      "Up to 12 short form or 4 long form videos edited per month",
+      "Up to 80 short form or 5 long form videos edited per month",
       "Text overlays and transitions",
       "Royalty-free background music",
       "Simple color correction-exposure/contrast",
@@ -39,7 +39,7 @@ const plans = [
     yearly: 749,
     popular: true,
     features: [
-      "Up to 18 Short form or 6 long form videos edited per month",
+      "Up to 100 Short form or 6 long form videos edited per month",
       "Advanced jump cut editing for high retention",
       "Customized motion graphics and lower third",
       "Curated sound design",
@@ -64,7 +64,7 @@ const plans = [
     yearly: 1449,
     popular: false,
     features: [
-      "Up to 30 Short form or 10 long form videos edited /Month",
+      "Up to 200 Short form or 8 long form videos edited /Month",
       "Premium 4K and pro-Res export.",
       "Complex 2/3D motion graphics and animations",
       "Full audio mastering and professional mixing",
@@ -160,9 +160,7 @@ const Pricing = () => {
             >
               Yearly
             </button>
-            <span className="bg-[#f0514e]/20 text-[#f0514e] text-[10px] font-bold px-2 py-0.5 rounded-md leading-none">
-              Save up to {Math.max(...plans.map((p) => savings(p.monthly, p.yearly)))}%
-            </span>
+
           </div>
         </div>
 
@@ -198,12 +196,11 @@ const Pricing = () => {
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-bold text-white">{plan.name}</h3>
-                      {plan.popular && !current && (
-                        <span className="bg-[#f0514e] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg leading-none">
-                          Most Popular
-                        </span>
-                      )}
+
                     </div>
+                    <span className="bg-[#f0514e] text-white text-[10px] font-bold px-2 py-1 rounded-md leading-none">
+                      Save {save}%
+                    </span>
                   </div>
 
                   <div className="mb-4">
@@ -214,7 +211,6 @@ const Pricing = () => {
                     {yearly && (
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[12px] text-gray-400 line-through">${plan.monthly}/mo</span>
-                        <span className="bg-[#f0514e] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-md leading-none">Save {save}%</span>
                       </div>
                     )}
                     <p className="text-[12px] text-gray-400 mt-0.5">

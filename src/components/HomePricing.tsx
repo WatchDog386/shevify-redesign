@@ -76,7 +76,7 @@ const HomePricing = () => {
         <div className="relative mx-auto w-full max-w-[1120px]">
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
             {/* ===== Custom card — far left ===== */}
-            <div className="moveco-lift-hover relative overflow-hidden rounded-2xl border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] p-6 shadow-[0_12px_28px_rgba(0,0,0,0.35)] md:p-8">
+            <div className="moveco-lift-hover relative overflow-hidden rounded-none border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] p-6 shadow-[0_12px_28px_rgba(0,0,0,0.35)] md:p-8">
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="text-xl font-bold text-white">Custom</h3>
                 <span className="rounded-full bg-[#f0514e] px-2.5 py-1 text-[10px] font-bold leading-none text-white">
@@ -121,7 +121,7 @@ const HomePricing = () => {
                 </button>
               )}
 
-              <div className="mt-6 border-t border-[#333] pt-6 lg:border-l-0">
+              <div className="mt-6 lg:border-l-0">
                 <p className="text-[32px] font-light leading-none text-[#f97316] md:text-[40px]">
                   {formatUsd(customAmount)}
                 </p>
@@ -183,7 +183,7 @@ const HomePricing = () => {
             </div>
 
             {/* ===== Request Sample Video card — right ===== */}
-            <div className="moveco-lift-hover relative overflow-hidden rounded-2xl border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] p-6 shadow-[0_12px_28px_rgba(0,0,0,0.35)] md:p-8">
+            <div className="moveco-lift-hover relative overflow-hidden rounded-none border border-[#333] bg-gradient-to-r from-[#27272a] to-[#1e1e22] p-6 shadow-[0_12px_28px_rgba(0,0,0,0.35)] md:p-8">
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="text-xl font-bold text-white">Request Sample Video</h3>
                 <span className="rounded-full bg-[#b7ff4a] px-2.5 py-1 text-[10px] font-bold leading-none text-black">
@@ -198,7 +198,7 @@ const HomePricing = () => {
                 1, with no upper limit and no subscription.
               </p>
 
-              <div className="mt-6 border-t border-[#333] pt-6">
+              <div className="mt-6">
                 <p className="text-[32px] font-light leading-none text-[#f97316] md:text-[40px]">
                   {formatUsd(sampleAmount)}
                 </p>
@@ -262,7 +262,7 @@ const HomePricing = () => {
           <div className="mt-8 flex justify-center pb-2">
             <Link
               to="/pricing"
-              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#f0514e] bg-transparent px-7 py-3 text-[13px] font-medium text-[#f0514e] transition hover:bg-[#f0514e]/10"
+              className="moveco-lift-hover inline-flex items-center justify-center gap-2 rounded-full bg-[#f0514e] px-10 py-4 text-[15px] font-bold text-white shadow-lg shadow-[#f0514e]/40 transition hover:bg-[#d43a38]"
             >
               View More Packages
             </Link>
