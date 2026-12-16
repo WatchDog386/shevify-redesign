@@ -82,8 +82,8 @@ const HomePricing = () => {
     toast({
       title: session ? "Opening checkout" : "Choose your package",
       description: session
-        ? "Review your package and choose Paystack or PayPal at checkout."
-        : "Create your account, then choose Paystack or PayPal at checkout.",
+        ? "Review your package and continue to PayPal checkout."
+        : "Create your account, then continue to PayPal checkout.",
     });
     navigate(`${checkoutPath}?${query}`);
   };
@@ -91,7 +91,7 @@ const HomePricing = () => {
     return (
     <section
       id="pricing"
-      className="relative overflow-hidden bg-[#f2f3f5] pt-6 pb-0 font-sans transition-colors md:pt-10 lg:pt-14"
+      className="relative overflow-hidden bg-[#f2f3f5] pt-6 pb-16 font-sans transition-colors md:pt-10 md:pb-20 lg:pt-14 lg:pb-24"
     >
       <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
         <div className="relative mx-auto w-full max-w-[1120px]">
@@ -298,7 +298,7 @@ const HomePricing = () => {
                   Subscription packages
                 </h2>
                 <p className="mt-1 text-[12px] font-medium text-[#5b6166] md:text-[14px]">
-                  Compare every package here, then choose Paystack or PayPal at checkout.
+                  Compare every package here, then continue to PayPal checkout.
                 </p>
               </div>
               <div className="inline-flex w-fit items-center gap-1 rounded-full border border-black/10 bg-white p-1 shadow-sm">

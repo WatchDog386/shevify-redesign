@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
+import { ArrowLeft, Check, CheckCircle2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import PayPalCheckoutButtons from "@/components/PayPalCheckoutButtons";
 import { useAuth } from "@/context/AuthContext";
-import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
 import { capturePayPalOrder, createPayPalOrder } from "@/lib/paypal";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
@@ -17,14 +16,10 @@ import {
   getCheckoutAmount,
   getCustomAmount,
   getCustomVideoCount,
-  getPaystackAmountCents,
-  getPaystackPlanCode,
   getSampleAmount,
   getSampleVideoCount,
   getSubscriptionPlan,
-  PAYSTACK_CHARGE_CURRENCY,
   subscriptionPlans,
-  toPaystackChargeAmount,
   type BillingCycle,
   type SubscriptionPlan,
 } from "@/lib/subscriptionPlans";
@@ -36,10 +31,6 @@ const SubscriptionPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [paymentMethod, setPaymentMethod] = useState<"paystack" | "paypal">(() =>
-    searchParams.get("payment") === "paypal" ? "paypal" : "paystack",
-  );
-
   const reason = searchParams.get("reason");
   const isForcedCheckout = reason === "subscription_required";
 
@@ -116,7 +107,7 @@ const SubscriptionPage = () => {
     nextParams.set("plan", id);
     nextParams.set("billing", billingCycle);
     setSearchParams(nextParams, { replace: true });
-    setMessage(`Plan switched to ${getSubscriptionPlan(id)?.name ?? id}. Confirm the new amount and choose how to pay.`);
+    setMessage(`Plan switched to ${getSubscriptionPlan(id)?.name ?? id}. Confirm the new amount and continue to PayPal.`);
     setError(null);
   };
 
@@ -127,146 +118,6 @@ const SubscriptionPage = () => {
     nextParams.set("billing", cycle);
     setSearchParams(nextParams, { replace: true });
   };
-
-  const handleSelectPaymentMethod = (method: "paystack" | "paypal") => {
-    setPaymentMethod(method);
-    const nextParams = new URLSearchParams(searchParams);
-    nextParams.set("payment", method);
-    setSearchParams(nextParams, { replace: true });
-  };
-
-const handleCheckout = async () => {
-      if (isProcessing) {
-        return;
-      }
-
-      if (!session?.user?.email) {
-        navigate(
-          isCustomMode
-            ? `/signup?mode=custom&videos=${customVideoCount}`
-            : `/signup?plan=${selectedPlan.id}&billing=${billingCycle}`,
-        );
-        return;
-      }
-
-      setIsProcessing(true);
-      setError(null);
-      setMessage(null);
-
-      try {
-        const currency = PAYSTACK_CHARGE_CURRENCY;
-        if (!selectedAmount || typeof selectedAmount !== 'number' || isNaN(selectedAmount)) {
-          throw new Error("Selected amount is invalid or not a number.");
-        }
-
-        // Prices are in USD cents. Use the dashboard-configured amount for
-        // standard subscriptions; fall back to the computed amount for custom
-        // mode. Paystack is then charged in PAYSTACK_CHARGE_CURRENCY.
-        const usdAmountCents = isCustomMode
-          ? Math.round(selectedAmount * 100)
-          : (getPaystackAmountCents(selectedPlan.id, effectiveBillingCycle) ?? Math.round(selectedAmount * 100));
-        const paystackAmountCents = toPaystackChargeAmount(usdAmountCents);
-
-        if (!Number.isInteger(paystackAmountCents) || paystackAmountCents <= 0) {
-          throw new Error(`Invalid amount calculated: ${selectedAmount} => ${paystackAmountCents} ${currency} subunits. Amount must be greater than zero.`);
-        }
-
-        // Only subscription packages use a Paystack plan, and only when
-        // charging in USD: the PLN_ codes are USD plans. Custom orders are
-        // always one-time payments.
-        const paystackPlanCode = isCustomMode || currency !== "USD"
-          ? undefined
-          : getPaystackPlanCode(selectedPlan.id, effectiveBillingCycle);
-
-        // Paystack rejects underscores in references. Keep this value within
-        // its documented character set so Inline does not return a bare 400.
-        const uniqueId = Math.random().toString(36).substring(2, 10);
-        const reference = isCustomMode
-          ? createPaystackReference("shevify", isSampleMode ? "sample" : "custom", customVideoCount, Date.now(), uniqueId)
-          : createPaystackReference("shevify", selectedPlan.id, effectiveBillingCycle, Date.now(), uniqueId);
-
-        const checkoutNote = isCustomMode
-          ? `${isSampleMode ? "Sample payment" : "Custom payment"}: ${customVideoCount} video${customVideoCount > 1 ? "s" : ""} at ${formatUsd(CUSTOM_PRICE_PER_VIDEO)} per video`
-          : `${selectedPlan.name} subscription (${billingCycle})`;
-
-        console.log("[Paystack Debug] Initiating checkout:", {
-          plan: selectedPlan.id,
-          amount: selectedAmount,
-          amountInCents: paystackAmountCents,
-          paystackPlanCode,
-          currency,
-          email: session.user.email,
-          reference,
-          checkoutNote,
-        });
-
-        await openPaystackCheckout({
-          publicKey: getPaystackPublicKey(),
-          email: session.user.email,
-          amount: paystackAmountCents,
-          currency,
-          reference,
-          plan: paystackPlanCode,
-            metadata: {
-              user_id: session.user.id,
-              plan_id: selectedPlan.id,
-              plan_name: selectedPlan.name,
-              billing_cycle: effectiveBillingCycle,
-              amount: selectedAmount,
-              usd_amount_cents: usdAmountCents,
-              currency,
-              checkout_mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
-              video_count: isCustomMode ? customVideoCount : undefined,
-              customer_name: profile?.full_name ?? session.user.email,
-            },
-          onSuccess: async (paymentReference) => {
-            setIsProcessing(true);
-            setError(null);
-            setMessage("Payment received. Verifying your transaction...");
-            try {
-              await verifySubscription({
-                reference: paymentReference,
-                planId: selectedPlan.id,
-                billingCycle: effectiveBillingCycle,
-                amountCents: usdAmountCents,
-                currency: "USD",
-                paidAmount: paystackAmountCents,
-                paidCurrency: currency,
-              });
-              await refreshProfile();
-              setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
-              setSearchParams({}, { replace: true });
-              navigate("/dashboard/client", { replace: true });
-            } catch (verificationError) {
-              setMessage(null);
-              setError(
-                verificationError instanceof Error
-                  ? `${verificationError.message} (reference: ${paymentReference})`
-                  : `Unable to verify your payment (reference: ${paymentReference}).`,
-              );
-            } finally {
-              setIsProcessing(false);
-            }
-          },
-          onClose: () => {
-            console.log("Paystack checkout closed by user");
-          },
-        });
-      } catch (caughtError: unknown) {
-        // Enhanced error logging for Paystack 400 errors
-        console.error("[Paystack Debug] FULL ERROR:", caughtError);
-        if (caughtError && typeof caughtError === "object" && "response" in caughtError) {
-          const axiosError = caughtError as { response?: { data?: unknown; status?: number } };
-          console.error("[Paystack Debug] RESPONSE:", axiosError.response?.data);
-          console.error("[Paystack Debug] STATUS:", axiosError.response?.status);
-        }
-        const text = caughtError instanceof Error ? caughtError.message : "Unable to start Paystack checkout.";
-        console.error("[Paystack Debug] Error:", caughtError);
-        setError(text);
-      } finally {
-        setIsProcessing(false);
-      }
-    };
 
   const handlePayPalCreateOrder = useCallback(async () => {
     if (!session?.user?.id) {
@@ -324,7 +175,7 @@ const handleCheckout = async () => {
   const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 
   return (
-    <DashboardShell role="client" title="Subscription" subtitle="Review your package and choose Paystack or PayPal" blockNavigation={!hasActiveSubscription}>
+    <DashboardShell role="client" title="Subscription" subtitle="Review your package and pay securely with PayPal" blockNavigation={!hasActiveSubscription}>
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
@@ -333,13 +184,13 @@ const handleCheckout = async () => {
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
                 ? isSampleMode
-                  ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and choose how to pay.`
-                  : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and choose how to pay.`
+                  ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to PayPal.`
+                  : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to PayPal.`
                 : isForcedCheckout
-                  ? "Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace."
+                  ? "Your dashboard is locked until your subscription is active. Complete your PayPal payment to unlock the full client workspace."
                   : hasActiveSubscription
                     ? "Select a new package below — the checkout amount will update to the new price."
-                    : "Your package is selected already. Confirm the amount and choose how to pay."}
+                    : "Your package is selected already. Confirm the amount and continue to PayPal."}
           </p>
 
           {message && (
@@ -448,11 +299,6 @@ const handleCheckout = async () => {
                     ? `Billed once · unlocks ${CUSTOM_ACCESS_DURATION_DAYS} days of editing`
                     : `Billed ${effectiveBillingCycle === "yearly" ? "once per year" : "monthly"}`}
               </p>
-              {PAYSTACK_CHARGE_CURRENCY !== "USD" && (
-                <p className="mt-2 text-sm text-white/58">
-                  Charged as {formatPaystackCharge(toPaystackChargeAmount(Math.round(selectedAmount * 100)))}
-                </p>
-              )}
               <p className="mt-2 text-sm text-white/58">Account: {profile?.full_name ?? session?.user?.email ?? "Pending"}</p>
             </div>
           </div>
@@ -464,32 +310,14 @@ const handleCheckout = async () => {
             </div>
           ) : null}
 
-          <section className="mt-6" aria-labelledby="payment-method-heading">
-            <p id="payment-method-heading" className="mb-3 text-[11px] uppercase tracking-[0.12em] text-white/45">Payment method</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => handleSelectPaymentMethod("paystack")}
-                aria-pressed={paymentMethod === "paystack"}
-                className={`rounded-2xl border px-4 py-4 text-left transition ${paymentMethod === "paystack" ? "border-[#b7ff4a]/60 bg-[#b7ff4a]/10" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
-              >
-                <span className="block font-semibold text-white">Paystack</span>
-                <span className="mt-1 block text-sm text-white/55">Pay securely with Paystack</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPaymentMethod("paypal")}
-                aria-pressed={paymentMethod === "paypal"}
-                className={`rounded-2xl border px-4 py-4 text-left transition ${paymentMethod === "paypal" ? "border-[#b7ff4a]/60 bg-[#b7ff4a]/10" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
-              >
-                <span className="block font-semibold text-white">PayPal</span>
-                <span className="mt-1 block text-sm text-white/55">Pay with your PayPal account</span>
-              </button>
+          <section className="mt-6" aria-labelledby="paypal-checkout-heading">
+            <div className="mb-3 flex items-center gap-3">
+              <img src="/paypal.png" alt="PayPal" className="h-12 w-12 shrink-0 object-contain" />
+              <p id="paypal-checkout-heading" className="text-[11px] uppercase tracking-[0.12em] text-white/65">
+                Pay with PayPal
+              </p>
             </div>
-          </section>
-
-          {paymentMethod === "paypal" ? (
-            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
               <PayPalCheckoutButtons
                 createOrder={handlePayPalCreateOrder}
                 onApprove={handlePayPalApprove}
@@ -497,22 +325,9 @@ const handleCheckout = async () => {
                 onError={handlePayPalError}
               />
             </div>
-          ) : null}
+          </section>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            {paymentMethod === "paystack" ? (
-              <button
-                type="button"
-                onClick={() => void handleCheckout()}
-                disabled={isProcessing}
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-                {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
-                {!isProcessing && <ArrowRight className="h-4 w-4" />}
-              </button>
-            ) : null}
-
             <button
               type="button"
               onClick={() => navigate("/pricing")}

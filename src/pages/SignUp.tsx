@@ -70,7 +70,6 @@ const SignUpPage = () => {
   const checkoutPlan = isCustomMode ? customPlan : selectedPlan;
   const checkoutBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
   const checkoutAmount = isCustomMode ? customAmount : selectedAmount;
-  const paymentMethod = searchParams.get("payment") === "paypal" ? "paypal" : "paystack";
 
   useEffect(() => {
     setShowPassword(false);
@@ -78,8 +77,8 @@ const SignUpPage = () => {
   }, []);
 
   const checkoutQuery = isCustomMode
-    ? `mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}&payment=${paymentMethod}`
-    : `plan=${selectedPlan.id}&billing=${selectedBillingCycle}&payment=${paymentMethod}`;
+    ? `mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}`
+    : `plan=${selectedPlan.id}&billing=${selectedBillingCycle}`;
 
   useEffect(() => {
     if (user && profile && !isSubmitting) {

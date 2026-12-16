@@ -97,7 +97,7 @@ const LockedOverlay = () => {
         <div className="mt-6 grid gap-2 rounded-2xl border border-white/10 bg-white/5 p-4 text-[13px] text-white/72">
           <div className="flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 text-[#b7ff4a]" />
-            <p>Choose Paystack or PayPal for secure subscription checkout.</p>
+            <p>Pay securely with PayPal to activate your subscription.</p>
           </div>
           <div className="flex items-start gap-2">
             <ShieldCheck className="mt-0.5 h-4 w-4 text-[#b7ff4a]" />
