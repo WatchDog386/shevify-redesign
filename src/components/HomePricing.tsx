@@ -15,6 +15,7 @@ import {
 } from "@/lib/subscriptionPlans";
 
 const HomePricing = () => {
+  const [paymentMethod, setPaymentMethod] = useState<"paystack" | "paypal">("paystack");
   const [customVideoCount, setCustomVideoCount] = useState(CUSTOM_MIN_VIDEO_COUNT);
   const [isCustomSubmitting, setIsCustomSubmitting] = useState(false);
   const [showFeatures, setShowFeatures] = useState(false);
@@ -44,12 +45,12 @@ const HomePricing = () => {
 
     if (session) {
       toast({ title: "Redirecting", description: `Opening your ${count} video custom checkout.` });
-      navigate(`/subscription?mode=custom&videos=${count}`);
+      navigate(`/subscription?mode=custom&videos=${count}&payment=${paymentMethod}`);
       return;
     }
 
     toast({ title: "Redirecting", description: `Please create your account to pay for ${count} edited video${count > 1 ? "s" : ""}.` });
-    navigate(`/signup?mode=custom&videos=${count}`);
+    navigate(`/signup?mode=custom&videos=${count}&payment=${paymentMethod}`);
   };
 
   const handleSamplePay = () => {
@@ -59,12 +60,12 @@ const HomePricing = () => {
 
     if (session) {
       toast({ title: "Redirecting", description: `Opening your ${count} sample video checkout.` });
-      navigate(`/subscription?mode=sample&videos=${count}`);
+      navigate(`/subscription?mode=sample&videos=${count}&payment=${paymentMethod}`);
       return;
     }
 
     toast({ title: "Redirecting", description: `Please create your account to order ${count} sample video${count > 1 ? "s" : ""}.` });
-    navigate(`/signup?mode=sample&videos=${count}`);
+    navigate(`/signup?mode=sample&videos=${count}&payment=${paymentMethod}`);
   };
 
     return (
@@ -90,6 +91,31 @@ const HomePricing = () => {
             >
               View More Packages
             </Link>
+          </div>
+
+          <div className="mb-6 flex flex-col gap-3 rounded-2xl border border-black/10 bg-white/80 p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold text-[#202428]">Choose how to pay</p>
+              <p className="mt-0.5 text-xs text-[#5b6166]">Your choice will be ready at checkout after you sign in.</p>
+            </div>
+            <div className="grid grid-cols-2 gap-2 sm:min-w-[280px]">
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("paystack")}
+                aria-pressed={paymentMethod === "paystack"}
+                className={`rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${paymentMethod === "paystack" ? "border-[#00a868] bg-[#00c27a] text-white shadow-sm" : "border-black/10 bg-white text-[#333] hover:bg-gray-50"}`}
+              >
+                Paystack
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaymentMethod("paypal")}
+                aria-pressed={paymentMethod === "paypal"}
+                className={`rounded-xl border px-5 py-2.5 text-sm font-bold transition-colors ${paymentMethod === "paypal" ? "border-[#003087] bg-[#003087] text-white shadow-sm" : "border-black/10 bg-white text-[#003087] hover:bg-blue-50"}`}
+              >
+                PayPal
+              </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
@@ -190,7 +216,7 @@ const HomePricing = () => {
                   disabled={isCustomSubmitting}
                   className="moveco-lift-hover mt-4 inline-flex h-12 min-w-[180px] items-center justify-center gap-2 rounded-full bg-[#f0514e] px-7 py-3 text-[13px] font-medium text-white shadow-lg shadow-[#f0514e]/30 transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isCustomSubmitting ? "Redirecting..." : `Pay ${formatUsd(customAmount)} Now`}
+                  {isCustomSubmitting ? "Redirecting..." : `Continue with ${paymentMethod === "paypal" ? "PayPal" : "Paystack"}`}
                 </button>
 
                 <p className="mt-4 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px]">
@@ -267,7 +293,7 @@ const HomePricing = () => {
                   disabled={isSampleSubmitting}
                   className="moveco-lift-hover mt-4 inline-flex h-12 min-w-[180px] items-center justify-center gap-2 rounded-full bg-brand-accent px-7 py-3 text-[13px] font-medium text-white shadow-lg shadow-brand-accent/30 transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {isSampleSubmitting ? "Redirecting..." : `Request ${sampleVideoCount} Sample Video${sampleVideoCount > 1 ? "s" : ""}`}
+                  {isSampleSubmitting ? "Redirecting..." : `Continue with ${paymentMethod === "paypal" ? "PayPal" : "Paystack"}`}
                 </button>
 
                 <p className="mt-4 max-w-[430px] text-[11px] leading-[1.55] text-white/80 md:text-[12px]">

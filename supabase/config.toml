@@ -2,3 +2,6 @@
 # Paystack's own HMAC signature instead.
 [functions.paystack-webhook]
 verify_jwt = false
+
+[functions.paypal-checkout]
+verify_jwt = true

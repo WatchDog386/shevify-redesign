@@ -2,7 +2,7 @@ import { getDashboardPath, isClientAwaitingSubscription, type UserProfile } from
 
 /**
  * "Continue with Google" leaves the app and comes back on a fresh page load,
- * so the checkout context (plan, billing, custom order size) is kept in
+ * so the checkout context (plan, billing, custom order size, payment method) is kept in
  * localStorage across the redirect. After Supabase restores the session,
  * `getPostAuthDestination` sends the user exactly where the email flow would.
  */
@@ -51,7 +51,7 @@ export const clearPendingOAuth = () => {
 export const pickCheckoutQuery = (search: string): string => {
   const source = new URLSearchParams(search);
   const kept = new URLSearchParams();
-  for (const key of ["plan", "billing", "mode", "videos"]) {
+  for (const key of ["plan", "billing", "mode", "videos", "payment"]) {
     const value = source.get(key);
     if (value) kept.set(key, value);
   }

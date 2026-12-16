@@ -32,11 +32,8 @@ const LoginPage = () => {
   const { signIn, signInWithGoogle, profile, user } = useAuth();
 
   const checkoutParams = () => {
-    const params = new URLSearchParams({ reason: "subscription_required" });
-    const plan = searchParams.get("plan");
-    const billing = searchParams.get("billing");
-    if (plan) params.set("plan", plan);
-    if (billing) params.set("billing", billing);
+    const params = new URLSearchParams(pickCheckoutQuery(window.location.search));
+    params.set("reason", "subscription_required");
     return params.toString();
   };
 

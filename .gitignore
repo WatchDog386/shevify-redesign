@@ -13,6 +13,7 @@ dist-ssr
 *.timestamp-*.mjs
 *.local
 .env
+supabase/.temp/
 
 # Editor directories and files
 .vscode/*

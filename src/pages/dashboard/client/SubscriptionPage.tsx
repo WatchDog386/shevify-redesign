@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, CreditCard, Loader2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import DashboardShell from "@/components/dashboard/DashboardShell";
+import PayPalCheckoutButtons from "@/components/PayPalCheckoutButtons";
 import { useAuth } from "@/context/AuthContext";
 import { createPaystackReference, getPaystackPublicKey, openPaystackCheckout } from "@/lib/paystack";
+import { capturePayPalOrder, createPayPalOrder } from "@/lib/paypal";
 import {
   CUSTOM_ACCESS_DURATION_DAYS,
   CUSTOM_MIN_VIDEO_COUNT,
@@ -34,6 +36,9 @@ const SubscriptionPage = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<"paystack" | "paypal">(() =>
+    searchParams.get("payment") === "paypal" ? "paypal" : "paystack",
+  );
 
   const reason = searchParams.get("reason");
   const isForcedCheckout = reason === "subscription_required";
@@ -107,14 +112,27 @@ const SubscriptionPage = () => {
   const handleSelectPlan = (id: string) => {
     if (isCustomMode) return;
     setPlanId(id);
-    setSearchParams({ plan: id, billing: billingCycle }, { replace: true });
-    setMessage(`Plan switched to ${getSubscriptionPlan(id)?.name ?? id}. Confirm the new amount and continue to Paystack.`);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("plan", id);
+    nextParams.set("billing", billingCycle);
+    setSearchParams(nextParams, { replace: true });
+    setMessage(`Plan switched to ${getSubscriptionPlan(id)?.name ?? id}. Confirm the new amount and choose how to pay.`);
     setError(null);
   };
 
   const handleSwitchBilling = (cycle: BillingCycle) => {
     setBillingCycle(cycle);
-    setSearchParams({ plan: planId, billing: cycle }, { replace: true });
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("plan", planId);
+    nextParams.set("billing", cycle);
+    setSearchParams(nextParams, { replace: true });
+  };
+
+  const handleSelectPaymentMethod = (method: "paystack" | "paypal") => {
+    setPaymentMethod(method);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("payment", method);
+    setSearchParams(nextParams, { replace: true });
   };
 
 const handleCheckout = async () => {
@@ -250,10 +268,63 @@ const handleCheckout = async () => {
       }
     };
 
+  const handlePayPalCreateOrder = useCallback(async () => {
+    if (!session?.user?.id) {
+      throw new Error("Sign in to continue with PayPal.");
+    }
+
+    setIsProcessing(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const orderId = await createPayPalOrder({
+        mode: isSampleMode ? "sample" : isCustomMode ? "custom" : "subscription",
+        plan_id: selectedPlan.id,
+        billing_cycle: effectiveBillingCycle,
+        ...(isCustomMode ? { video_count: customVideoCount } : {}),
+      });
+      setMessage("PayPal order created. Complete payment in the PayPal window.");
+      return orderId;
+    } catch (checkoutError) {
+      const text = checkoutError instanceof Error ? checkoutError.message : "Unable to start PayPal checkout.";
+      setError(text);
+      throw checkoutError;
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [customVideoCount, effectiveBillingCycle, isCustomMode, isSampleMode, selectedPlan.id, session?.user?.id]);
+
+  const handlePayPalApprove = useCallback(async ({ orderID }: { orderID: string }) => {
+    setIsProcessing(true);
+    setError(null);
+    setMessage("Payment received. Confirming your PayPal payment...");
+    try {
+      await capturePayPalOrder(orderID);
+      await refreshProfile();
+      setMessage(`Payment completed for ${selectedPlan.name}. Your dashboard is now unlocked.`);
+      navigate("/dashboard/client", { replace: true });
+    } catch (checkoutError) {
+      setMessage(null);
+      setError(checkoutError instanceof Error ? checkoutError.message : "Unable to confirm your PayPal payment.");
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [navigate, refreshProfile, selectedPlan.name]);
+
+  const handlePayPalCancel = useCallback(() => {
+    setIsProcessing(false);
+    setMessage("PayPal checkout was canceled. You can try again when you are ready.");
+  }, []);
+
+  const handlePayPalError = useCallback((checkoutError: unknown) => {
+    setIsProcessing(false);
+    setError(checkoutError instanceof Error ? checkoutError.message : "PayPal checkout could not be completed.");
+  }, []);
+
   const monthlyAmount = (plan: SubscriptionPlan) => billingCycle === "yearly" ? plan.yearlyPrice : plan.monthlyPrice;
 
   return (
-    <DashboardShell role="client" title="Subscription" subtitle="Review your package and complete payment with Paystack" blockNavigation={!hasActiveSubscription}>
+    <DashboardShell role="client" title="Subscription" subtitle="Review your package and choose Paystack or PayPal" blockNavigation={!hasActiveSubscription}>
       <div className="bg-[radial-gradient(circle_at_top_left,rgba(183,255,74,0.14),transparent_30%),radial-gradient(circle_at_top_right,rgba(126,58,242,0.18),transparent_24%),linear-gradient(180deg,#10151c_0%,#0b1018_100%)] px-4 py-6 sm:px-6 sm:py-8">
         <div className="mx-auto w-full max-w-[980px]">
           <h2 className="text-[30px] font-semibold tracking-tight text-white sm:text-[38px]">
@@ -262,13 +333,13 @@ const handleCheckout = async () => {
           <p className="mt-2 text-sm text-white/68 sm:text-[15px]">
             {isCustomMode
                 ? isSampleMode
-                  ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and continue to Paystack.`
-                  : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and continue to Paystack.`
+                  ? `Pay per sample video (${formatUsd(CUSTOM_PRICE_PER_VIDEO)} each — order as few as 1). Confirm the amount and choose how to pay.`
+                  : `Pay per short video edited (min. ${CUSTOM_MIN_VIDEO_COUNT}). Confirm the amount and choose how to pay.`
                 : isForcedCheckout
                   ? "Your dashboard is locked until your subscription is active. Complete payment to unlock the full client workspace."
                   : hasActiveSubscription
                     ? "Select a new package below — the checkout amount will update to the new price."
-                    : "Your package is selected already. Confirm amount and continue to Paystack."}
+                    : "Your package is selected already. Confirm the amount and choose how to pay."}
           </p>
 
           {message && (
@@ -393,17 +464,54 @@ const handleCheckout = async () => {
             </div>
           ) : null}
 
+          <section className="mt-6" aria-labelledby="payment-method-heading">
+            <p id="payment-method-heading" className="mb-3 text-[11px] uppercase tracking-[0.12em] text-white/45">Payment method</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => handleSelectPaymentMethod("paystack")}
+                aria-pressed={paymentMethod === "paystack"}
+                className={`rounded-2xl border px-4 py-4 text-left transition ${paymentMethod === "paystack" ? "border-[#b7ff4a]/60 bg-[#b7ff4a]/10" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+              >
+                <span className="block font-semibold text-white">Paystack</span>
+                <span className="mt-1 block text-sm text-white/55">Pay securely with Paystack</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectPaymentMethod("paypal")}
+                aria-pressed={paymentMethod === "paypal"}
+                className={`rounded-2xl border px-4 py-4 text-left transition ${paymentMethod === "paypal" ? "border-[#b7ff4a]/60 bg-[#b7ff4a]/10" : "border-white/10 bg-white/5 hover:bg-white/10"}`}
+              >
+                <span className="block font-semibold text-white">PayPal</span>
+                <span className="mt-1 block text-sm text-white/55">Pay with your PayPal account</span>
+              </button>
+            </div>
+          </section>
+
+          {paymentMethod === "paypal" ? (
+            <div className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-5">
+              <PayPalCheckoutButtons
+                createOrder={handlePayPalCreateOrder}
+                onApprove={handlePayPalApprove}
+                onCancel={handlePayPalCancel}
+                onError={handlePayPalError}
+              />
+            </div>
+          ) : null}
+
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => void handleCheckout()}
-              disabled={isProcessing}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
-              {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
-              {!isProcessing && <ArrowRight className="h-4 w-4" />}
-            </button>
+            {paymentMethod === "paystack" ? (
+              <button
+                type="button"
+                onClick={() => void handleCheckout()}
+                disabled={isProcessing}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#b7ff4a_0%,#d8ff86_100%)] px-6 py-3.5 text-sm font-semibold text-black shadow-[0_14px_24px_rgba(183,255,74,0.18)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+                {isProcessing ? "Opening Paystack..." : hasActiveSubscription ? "Pay & switch plan" : "Continue to Paystack"}
+                {!isProcessing && <ArrowRight className="h-4 w-4" />}
+              </button>
+            ) : null}
 
             <button
               type="button"

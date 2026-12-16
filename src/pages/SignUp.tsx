@@ -70,6 +70,7 @@ const SignUpPage = () => {
   const checkoutPlan = isCustomMode ? customPlan : selectedPlan;
   const checkoutBillingCycle: BillingCycle = isCustomMode ? "monthly" : selectedBillingCycle;
   const checkoutAmount = isCustomMode ? customAmount : selectedAmount;
+  const paymentMethod = searchParams.get("payment") === "paypal" ? "paypal" : "paystack";
 
   useEffect(() => {
     setShowPassword(false);
@@ -77,8 +78,8 @@ const SignUpPage = () => {
   }, []);
 
   const checkoutQuery = isCustomMode
-    ? `mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}`
-    : `plan=${selectedPlan.id}&billing=${selectedBillingCycle}`;
+    ? `mode=${isSampleMode ? "sample" : "custom"}&videos=${customVideoCount}&payment=${paymentMethod}`
+    : `plan=${selectedPlan.id}&billing=${selectedBillingCycle}&payment=${paymentMethod}`;
 
   useEffect(() => {
     if (user && profile && !isSubmitting) {
@@ -386,7 +387,7 @@ const SignUpPage = () => {
                 <p className="text-[0.85rem] sm:text-[0.95rem] text-white/70">
                   Already have an account?{" "}
                   <Link
-                    to="/login"
+                    to={`/login?${checkoutQuery}`}
                     className="font-semibold text-[#7E3AF2] hover:text-[#9d75f7]"
 
                   >
