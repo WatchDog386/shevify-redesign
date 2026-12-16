@@ -91,7 +91,7 @@ const HomePricing = () => {
     return (
     <section
       id="pricing"
-      className="relative overflow-hidden bg-[#f2f3f5] pt-6 pb-16 font-sans transition-colors md:pt-10 md:pb-20 lg:pt-14 lg:pb-24"
+      className="relative overflow-hidden bg-[#f2f3f5] pt-6 pb-24 font-sans transition-colors md:pt-10 md:pb-28 lg:pt-14 lg:pb-32"
     >
       <div className="relative z-20 mx-auto flex w-full max-w-[1240px] flex-col px-3 md:px-6">
         <div className="relative mx-auto w-full max-w-[1120px]">
