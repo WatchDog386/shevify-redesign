@@ -8,7 +8,12 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const PAYPAL_CLIENT_ID = Deno.env.get("PAYPAL_CLIENT_ID") ?? "";
 const PAYPAL_CLIENT_SECRET = Deno.env.get("PAYPAL_CLIENT_SECRET") ?? "";
-const PAYPAL_ENV = (Deno.env.get("PAYPAL_ENV") ?? "sandbox").toLowerCase();
+const paypalEnvSetting = (Deno.env.get("PAYPAL_ENV") ?? "sandbox").trim().toLowerCase();
+const PAYPAL_ENV = ["live", "production"].includes(paypalEnvSetting)
+  ? "live"
+  : ["", "sandbox", "test"].includes(paypalEnvSetting)
+    ? "sandbox"
+    : null;
 const PAYPAL_API_BASE = PAYPAL_ENV === "live"
   ? "https://api-m.paypal.com"
   : "https://api-m.sandbox.paypal.com";
@@ -89,6 +94,9 @@ const getPayPalAccessToken = async () => {
   if (!PAYPAL_CLIENT_ID || !PAYPAL_CLIENT_SECRET) {
     throw new Error("PayPal server credentials are not configured.");
   }
+  if (!PAYPAL_ENV) {
+    throw new Error("PAYPAL_ENV must be set to sandbox or live (production is also accepted).");
+  }
 
   const response = await fetch(`${PAYPAL_API_BASE}/v1/oauth2/token`, {
     method: "POST",
@@ -98,9 +106,20 @@ const getPayPalAccessToken = async () => {
     },
     body: "grant_type=client_credentials",
   });
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok || typeof data.access_token !== "string") {
-    throw new Error("PayPal authentication failed.");
+    console.error("[paypal-checkout] PayPal OAuth rejected the configured credentials.", {
+      environment: PAYPAL_ENV,
+      httpStatus: response.status,
+      paypalError: typeof data.error === "string" ? data.error : undefined,
+      correlationId: typeof data.correlation_id === "string" ? data.correlation_id : undefined,
+    });
+
+    if (response.status === 401 || data.error === "invalid_client") {
+      const environmentName = PAYPAL_ENV === "live" ? "Live" : "Sandbox";
+      throw new Error(`PayPal rejected the ${environmentName} API credentials. Use the client ID and secret from the same ${environmentName} app, then set PAYPAL_ENV=${PAYPAL_ENV}.`);
+    }
+    throw new Error("PayPal could not authenticate the API request. Check the PayPal credentials and environment in Supabase.");
   }
   return data.access_token as string;
 };
